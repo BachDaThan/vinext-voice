@@ -5,8 +5,8 @@ import ai.onnxruntime.OrtSession
 
 /**
  * ONNX Runtime backend configuration — NNAPI (NPU) with transparent CPU
- * fallback, INT8-ready session setup. Used by the phase-3.2 ONNX
- * synthesizer (VieNeu/Kokoro); the provider-selection policy is unit-tested
+ * fallback, INT8-ready session setup. Used by
+ * synth/OrtNanoGraphs (CPU only); the provider-selection policy is unit-tested
  * TODAY (OrtBackendTest) because it is pure logic.
  *
  * Disaster #3 (device without NNAPI/NPU): [select] + [sessionOptions] —

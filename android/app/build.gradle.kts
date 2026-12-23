@@ -9,8 +9,8 @@
 //     src/espeak/cpp (vendored espeak-ng source, see android/README.md).
 //     Without the flag there is no externalNativeBuild block at all, so no NDK
 //     is required and no `.so` can be missing at runtime.
-//   * ONNX synthesis (VieNeu/Kokoro PCM) is phase 3.2 — the service reports
-//     ERROR_SYNTHESIS until then; nothing in this file pretends otherwise.
+//   * Synthesis runs VieNeu Nano on ONNX Runtime (prebuilt AAR); the weights
+//     are downloaded in the app, never packaged.
 
 plugins {
     id("com.android.application")
@@ -27,8 +27,8 @@ android {
         applicationId = "com.vinext.voice"
         minSdk = 21
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-scaffold"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     buildFeatures {
@@ -75,7 +75,7 @@ android {
 }
 
 dependencies {
-    // ONNX Runtime (MIT) — NNAPI/CPU sessions for the phase-3.2 synthesizer.
+    // ONNX Runtime (MIT) — NNAPI/CPU sessions for synth/OrtNanoGraphs.
     // Ships as a prebuilt AAR from Maven: no NDK needed at build time, and
     // the default flavor still contains ZERO hand-built native code.
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
@@ -85,4 +85,6 @@ dependencies {
     // runtime).
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    // Desktop natives of the same ONNX Runtime, for NanoModelParityTest.
+    testImplementation("com.microsoft.onnxruntime:onnxruntime:1.20.0")
 }

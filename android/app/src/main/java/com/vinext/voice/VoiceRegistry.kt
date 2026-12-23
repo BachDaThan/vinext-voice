@@ -1,6 +1,7 @@
 package com.vinext.voice
 
 import android.content.Context
+import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
 import org.json.JSONArray
 import org.json.JSONObject
@@ -34,9 +35,11 @@ data class RegistryVoice(
         return out
     }
 
-    fun toAndroidVoice(): Voice = Voice(
-        id, locale, Voice.QUALITY_VERY_HIGH, /* latencyMs = */ 500,
-        /* networkConnectionRequired = */ false, features(),
+    fun toAndroidVoice(installed: Boolean): Voice = Voice(
+        id, locale, Voice.QUALITY_VERY_HIGH, Voice.LATENCY_HIGH,
+        /* requiresNetworkConnection = */ false,
+        if (installed) features()
+        else features() + TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED,
     )
 
     companion object {
@@ -86,8 +89,6 @@ class VoiceRegistry private constructor(private val root: JSONObject) {
         }
         return out
     }
-
-    fun androidVoices(): List<Voice> = voices.map { it.toAndroidVoice() }
 
     fun langMatches(tag: String): Boolean = voices.any { Router.langMatches(tag, it.lang) }
 

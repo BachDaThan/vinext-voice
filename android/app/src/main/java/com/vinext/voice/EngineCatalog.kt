@@ -1,46 +1,45 @@
 package com.vinext.voice
 
-import org.json.JSONObject
+import org.json.JSONArray
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Which engine packages exist, where their weights really live, and how
- * big they are — without inventing anything:
+ * What the control panel can download, and where it really lives:
  *
- *  - file lists and byte sizes come from the HuggingFace model-tree API
- *    (`/api/models/{repo}/tree/main?recursive=1`) at download time, so the
- *    UI shows REAL sizes for real files (no hardcoded MB guesses);
- *  - licenses come from voices/registry.json (already audited in
- *    LICENSES.md) and pass ModelStore's guard on register();
- *  - Kokoro has no device-ready ONNX in the audited repos (the official
- *    hexgrad/Kokoro-82M ships safetensors) — it is listed honestly as
- *    PENDING instead of downloading something that cannot run.
+ *  - only engines this build can run ([REPOS]); the others are listed in
+ *    [PENDING] with the reason, so nobody downloads files that do nothing;
+ *  - names, byte sizes and SHA-256 come from the HuggingFace model-tree API
+ *    (`/api/models/{repo}/tree/main?recursive=1`) at download time;
+ *  - licenses come from voices/registry.json (audited in LICENSES.md) and
+ *    pass ModelStore's guard on register().
  *
- * Network happens only on explicit user action (download / refresh) and
- * runs on a background executor; everything else is pure data + parsing
- * (HF tree responses are unit-tested with fixture JSON).
+ * Network happens only on explicit user action, on a background executor.
  */
 object EngineCatalog {
 
     const val HF_API = "https://huggingface.co"
+    const val NANO = "vieneu-nano"
 
     data class PendingNote(val engineId: String, val note: String)
 
-    /** Engines that cannot be downloaded yet, with the honest reason. */
     val PENDING: List<PendingNote> = listOf(
-        PendingNote(
-            "kokoro",
-            "hexgrad/Kokoro-82M chỉ có safetensors — cần bước convert ONNX " +
-                "(phase 3.2) trước khi tải về máy",
-        ),
+        PendingNote("vieneu-turbo", "chưa chạy được trên điện thoại ở bản này"),
+        PendingNote("kokoro", "chưa chạy được: bản gốc chỉ có safetensors, chưa có ONNX"),
+        PendingNote("pack_intl", "100 giọng quốc tế, cần Kokoro"),
+        PendingNote("openvoice", "đổi màu giọng, chỉ dùng trên máy tính"),
     )
 
     /** Audited repos (same ids as scripts/download_models.py FETCH). */
-    val REPOS: Map<String, String> = mapOf(
-        "vieneu-turbo" to "pnnbao-ump/VieNeu-TTS-v3-Turbo",
-        "vieneu-nano" to "pnnbao-ump/VieNeu-TTS-v3-Nano",
-        "openvoice" to "myshell-ai/OpenVoice",
+    val REPOS: Map<String, String> = mapOf(NANO to "pnnbao-ump/VieNeu-TTS-v3-Nano")
+
+    /** What the runtime opens. The repo also has voice-cloning graphs. */
+    val FILES: Map<String, List<String>> = mapOf(
+        NANO to listOf(
+            "text_encoder.onnx", "duration_predictor.onnx", "vector_estimator.onnx",
+            "codec_decoder.onnx", "config.json", "constants.npz",
+        ),
     )
 
     /** Repo raw base for the MIT voice-pack seeds (post-push URLs). */
@@ -74,57 +73,57 @@ object EngineCatalog {
         )
     }
 
-    data class RemoteFile(val path: String, val size: Long)
+    /** [sha256] is null for small files that are not in Git LFS. */
+    data class RemoteFile(val path: String, val size: Long, val sha256: String?)
 
-    /**
-     * List runnable weight files of a repo (extension allow-list) with
-     * their real sizes. Throws IOException on network/HTTP problems — the
-     * UI surfaces the message instead of pretending a size.
-     */
-    fun listWeightFiles(repoId: String): List<RemoteFile> {
+    /** Parse a model-tree API response (a JSON array). */
+    fun parseTree(body: String): List<RemoteFile> {
+        val root = JSONArray(body)
+        return (0 until root.length()).map { root.getJSONObject(it) }
+            .filter { it.optString("type") == "file" }
+            .map { item ->
+                RemoteFile(
+                    path = item.getString("path"),
+                    size = item.optLong("size", 0L),
+                    sha256 = item.optJSONObject("lfs")?.optString("oid")
+                        ?.takeIf { it.length == 64 },
+                )
+            }
+    }
+
+    /** Throws IOException on network problems; the UI shows the message. */
+    private fun listFiles(repoId: String): List<RemoteFile> {
         val url = "$HF_API/api/models/$repoId/tree/main?recursive=1"
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 15_000
         conn.readTimeout = 15_000
         conn.setRequestProperty("User-Agent", "vinext-voice-android")
-        val body = try {
+        return try {
             if (conn.responseCode != 200) {
-                throw java.io.IOException(
-                    "HF tree API ${conn.responseCode} for $repoId",
-                )
+                throw IOException("HF tree API ${conn.responseCode} for $repoId")
             }
-            conn.inputStream.readBytes().decodeToString()
+            parseTree(conn.inputStream.readBytes().decodeToString())
         } finally {
             conn.disconnect()
         }
-        val out = ArrayList<RemoteFile>()
-        val root = org.json.JSONArray(body)  // tree API returns a JSON array
-        for (i in 0 until root.length()) {
-            val item = root.getJSONObject(i)
-            if (item.optString("type") != "file") continue
-            val path = item.getString("path")
-            if (path.endsWith(".gitattributes") || path.endsWith(".md")) continue
-            if (!WEIGHT_EXTS.any { path.endsWith(it, ignoreCase = true) }) continue
-            out.add(RemoteFile(path, item.optLong("size", 0L)))
-        }
-        if (out.isEmpty()) {
-            throw java.io.IOException("no weight files listed for $repoId")
-        }
-        return out
     }
 
-    /** Convert a tree listing into ModelStore download specs. */
-    fun toSpec(engineId: String, license: String, repoId: String): ModelStore.EngineSpec {
-        val files = listWeightFiles(repoId).map { rf ->
-            ModelStore.FileSpec(
-                name = rf.path.replace('/', '_'),
-                url = "$HF_API/$repoId/resolve/main/${rf.path}",
-                sha256 = null, // HF serves immutable commit URLs in practice;
-                               // pin sha256 here once a build pins a commit
-            )
-        }
+    /** The download spec of an engine: exactly [FILES], or an IOException. */
+    fun engineSpec(
+        engineId: String,
+        license: String,
+        remote: List<RemoteFile> = listFiles(REPOS.getValue(engineId)),
+    ): ModelStore.EngineSpec {
+        val repoId = REPOS.getValue(engineId)
+        val byPath = remote.associateBy { it.path }
         return ModelStore.EngineSpec(
-            id = engineId, license = license, repoId = repoId, files = files,
+            id = engineId, license = license, repoId = repoId,
+            files = FILES.getValue(engineId).map { name ->
+                val rf = byPath[name] ?: throw IOException("$repoId has no $name")
+                ModelStore.FileSpec(
+                    name, "$HF_API/$repoId/resolve/main/$name", rf.sha256, rf.size,
+                )
+            },
         )
     }
 
@@ -133,24 +132,5 @@ object EngineCatalog {
         bytes >= 1_000_000_000 -> "%.1f GB".format(bytes / 1e9)
         bytes >= 1_000_000 -> "%.0f MB".format(bytes / 1e6)
         else -> "%.0f KB".format(bytes / 1e3)
-    }
-
-    private val WEIGHT_EXTS = listOf(
-        ".onnx", ".onnx.data", ".data", ".bin", ".pt", ".pth",
-        ".safetensors", ".json",
-    )
-
-    /** Parse a HF tree JSON fixture (unit tests feed captured responses). */
-    fun parseTreeFixture(json: String): List<RemoteFile> {
-        val root = JSONObject(json).getJSONArray("tree")
-        val out = ArrayList<RemoteFile>()
-        for (i in 0 until root.length()) {
-            val item = root.getJSONObject(i)
-            if (item.optString("type") != "file") continue
-            val path = item.getString("path")
-            if (!WEIGHT_EXTS.any { path.endsWith(it, ignoreCase = true) }) continue
-            out.add(RemoteFile(path, item.optLong("size", 0L)))
-        }
-        return out
     }
 }

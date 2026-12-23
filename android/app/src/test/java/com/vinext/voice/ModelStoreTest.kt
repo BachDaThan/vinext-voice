@@ -241,4 +241,52 @@ class ModelStoreTest {
         assertEquals(setOf("a", "b"), closed.toSet())
         assertEquals(0, store.lruSize())
     }
+
+    // -------------------------------------------------------- persistence
+
+    @Test
+    fun downloadedPackageSurvivesARestart() {
+        val root = File(tmp.root, "models")
+        val file = payload("weights.bin", ByteArray(5000) { 3 })
+        ModelStore(root).apply {
+            register(spec(files = listOf(ModelStore.FileSpec("m.onnx", fileUrl(file)))))
+            download("vieneu-nano")
+        }
+
+        val restarted = ModelStore(root)
+        assertEquals(ModelStore.State.READY, restarted.state("vieneu-nano"))
+        assertEquals(5000L, restarted.sizeBytes("vieneu-nano"))
+        assertTrue(restarted.acquire("vieneu-nano"))
+        restarted.release("vieneu-nano")
+        assertTrue(restarted.delete("vieneu-nano"))
+        assertEquals(ModelStore.State.NOT_DOWNLOADED, ModelStore(root).state("vieneu-nano"))
+    }
+
+    @Test
+    fun damagedPackageIsNotRestored() {
+        val root = File(tmp.root, "models")
+        val file = payload("weights2.bin", ByteArray(5000))
+        ModelStore(root).apply {
+            register(spec(files = listOf(ModelStore.FileSpec("m.onnx", fileUrl(file)))))
+            download("vieneu-nano")
+        }
+        File(root, "vieneu-nano/m.onnx").writeBytes(ByteArray(100))
+        assertEquals(ModelStore.State.NOT_DOWNLOADED, ModelStore(root).state("vieneu-nano"))
+    }
+
+    @Test
+    fun truncatedDownloadIsRejected() {
+        val store = ModelStore(File(tmp.root, "models"))
+        val file = payload("weights3.bin", ByteArray(100))
+        store.register(
+            spec(files = listOf(ModelStore.FileSpec("m.onnx", fileUrl(file), size = 5000))),
+        )
+        try {
+            store.download("vieneu-nano")
+            fail("a short file must raise")
+        } catch (e: ModelStore.StoreException) {
+            assertTrue(e.message!!.contains("100 of 5000"))
+        }
+        assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("vieneu-nano"))
+    }
 }

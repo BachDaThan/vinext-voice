@@ -13,14 +13,25 @@
         android:allowBackup="false"
         android:label="ViNext Voice">
 
-        <!-- Control panel: settings shortcut, try-it pipeline preview,
-             gear switch, ModelStore (download/delete engine weights). -->
+        <!-- Control panel: settings shortcut, "try it", gear switch,
+             download/delete engine weights and voice packs. -->
         <activity
             android:name="com.vinext.voice.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- System TTS settings ask this before making an engine the default. -->
+        <activity
+            android:name="com.vinext.voice.CheckVoiceDataActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.speech.tts.engine.CHECK_TTS_DATA" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 
@@ -33,6 +44,9 @@
                 <action android:name="android.intent.action.TTS_SERVICE" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <meta-data
+                android:name="android.speech.tts"
+                android:resource="@xml/tts_engine" />
         </service>
     </application>
 </manifest>

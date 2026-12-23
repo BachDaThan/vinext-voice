@@ -339,9 +339,9 @@ print(f"Nghe thử: tải {WAVS}.zip ở tab Output của Kaggle")
 3. Giải nén được `app-plain-debug.apk`. Trên máy build, file này nằm ở
    `android/app/build/outputs/apk/plain/debug/app-plain-debug.apk`.
 
-> APK hiện tại **chưa phát ra tiếng**: phần tổng hợp ONNX là phase 3.2, service trả
-> về `ERROR_SYNTHESIS` sau khi chạy xong pipeline chữ. Muốn nghe 320 giọng, dùng
-> `voice_samples.zip` từ Ô 2.
+> APK đọc được tiếng Việt bằng VieNeu Nano sau khi bấm **Tải về** trong app: 11
+> giọng gốc và 109 giọng biến tấu từ các gói. 111 giọng Turbo và 100 giọng Kokoro
+> chưa chạy trên điện thoại; muốn nghe chúng, dùng `voice_samples.zip` từ Ô 2.
 
 ## Lỗi thường gặp
 
