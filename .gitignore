@@ -1,0 +1,23 @@
+# Model weights are fetched at runtime (see scripts/download_models.py) — never committed.
+models/
+hf_cache/
+# Synthesis outputs
+outputs/
+*.wav
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+# Android scaffold (android/README.md)
+android/.gradle/
+android/build/
+android/app/build/
+android/app/.cxx/
+android/local.properties
+# Vendored espeak-ng source (GPL-3, fetched on demand — see android/README.md)
+android/app/src/espeak/cpp/espeak-ng/

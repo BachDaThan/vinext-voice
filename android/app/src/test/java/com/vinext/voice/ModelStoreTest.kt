@@ -1,0 +1,244 @@
+package com.vinext.voice
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.net.URL
+
+/**
+ * Disaster #2 (delete while in use) and disaster #4 (banned license) —
+ * the Kotlin side of the hidden edge suite. Real files on disk, real
+ * file:// downloads, real threads blocking on the delete contract.
+ */
+class ModelStoreTest {
+
+    @get:Rule
+    val tmp = TemporaryFolder()
+
+    private fun fileUrl(file: File): String = file.toURI().toURL().toString()
+
+    private fun payload(name: String, bytes: ByteArray): File =
+        tmp.newFile(name).also { it.writeBytes(bytes) }
+
+    private fun spec(
+        id: String = "vieneu-nano",
+        license: String = "Apache-2.0",
+        files: List<ModelStore.FileSpec>,
+    ) = ModelStore.EngineSpec(
+        id = id, license = license, repoId = "test/$id", files = files,
+    )
+
+    // ------------------------------------------------------ disaster #4
+
+    @Test
+    fun licenseGuardBlocksBannedPackageBeforeAnyDiskUse() {
+        val store = ModelStore(File(tmp.root, "models"))
+        try {
+            store.register(
+                spec(
+                    id = "evil", license = "CC-BY-NC-4.0",
+                    files = listOf(ModelStore.FileSpec("m.onnx", "http://invalid/never")),
+                ),
+            )
+            fail("banned license must raise")
+        } catch (e: ModelStore.StoreException) {
+            assertTrue(e.message!!.contains("license guard"))
+        }
+        assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("evil"))
+        assertFalse(File(tmp.root, "models").exists())
+    }
+
+    @Test
+    fun unknownLicenseAlsoRejected() {
+        val store = ModelStore(File(tmp.root, "models"))
+        try {
+            store.register(
+                spec(
+                    id = "weird", license = "MyCustom-1.0",
+                    files = listOf(ModelStore.FileSpec("m.onnx", "http://invalid/never")),
+                ),
+            )
+            fail("unknown license must raise")
+        } catch (e: ModelStore.StoreException) {
+            assertTrue(e.message!!.contains("banned/unknown"))
+        }
+    }
+
+    // -------------------------------------------------------- download
+
+    @Test
+    fun downloadFileStreamsWithShaVerifyAndAtomicRename() {
+        val store = ModelStore(File(tmp.root, "models"))
+        val body = ByteArray(200_000) { (it % 251).toByte() }
+        val sha = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(body).joinToString("") { "%02x".format(it) }
+        val src = payload("nano.onnx", body)
+
+        store.register(
+            spec(
+                files = listOf(
+                    ModelStore.FileSpec("nano.onnx", fileUrl(src), sha256 = sha),
+                ),
+            ),
+        )
+        val progress = ArrayList<Pair<Long, Long>>()
+        store.download("vieneu-nano") { d, t -> progress.add(d to t) }
+
+        assertEquals(ModelStore.State.READY, store.state("vieneu-nano"))
+        assertEquals(body.size.toLong(), store.sizeBytes("vieneu-nano"))
+        assertTrue("progress reported", progress.isNotEmpty())
+        assertEquals(body.size.toLong(), progress.last().first)
+        // no .part leftovers
+        val dir = File(tmp.root, "models/vieneu-nano")
+        assertTrue(dir.listFiles()!!.none { it.name.endsWith(".part") })
+    }
+
+    @Test
+    fun shaMismatchRollsBackToNotDownloaded() {
+        val store = ModelStore(File(tmp.root, "models"))
+        val src = payload("bad.onnx", byteArrayOf(1, 2, 3))
+        store.register(
+            spec(
+                files = listOf(
+                    ModelStore.FileSpec(
+                        "bad.onnx", fileUrl(src),
+                        sha256 = "00".repeat(32),
+                    ),
+                ),
+            ),
+        )
+        try {
+            store.download("vieneu-nano")
+            fail("sha mismatch must raise")
+        } catch (e: ModelStore.StoreException) {
+            assertTrue(e.message!!.contains("SHA-256 mismatch"))
+        }
+        assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("vieneu-nano"))
+    }
+
+    // ---------------------------------------------------- disaster #2
+
+    @Test
+    fun deleteWhileInUseBlocksUntilReleaseThenWipes() {
+        val store = ModelStore(File(tmp.root, "models"), deleteWaitMs = 4_000)
+        val body = ByteArray(1024) { 7 }
+        val src = payload("u.onnx", body)
+        store.register(
+            spec(files = listOf(ModelStore.FileSpec("u.onnx", fileUrl(src)))),
+        )
+        store.download("vieneu-nano")
+        assertEquals(ModelStore.State.READY, store.state("vieneu-nano"))
+
+        // service takes a session (playback started)
+        assertTrue(store.acquire("vieneu-nano"))
+        assertEquals(ModelStore.State.IN_USE, store.state("vieneu-nano"))
+
+        // user taps "Gỡ / Xóa dữ liệu" DURING playback
+        var deleted: Boolean? = null
+        val t = Thread {
+            deleted = store.delete("vieneu-nano")
+        }
+        t.start()
+        Thread.sleep(150)
+        // delete must be waiting, not yanking files from the session
+        assertNull("delete should still be blocked", deleted)
+        assertTrue(File(tmp.root, "models/vieneu-nano/u.onnx").exists())
+        assertEquals(ModelStore.State.DELETING, store.state("vieneu-nano"))
+
+        // playback finishes -> the wipe completes
+        store.release("vieneu-nano")
+        t.join(5_000)
+        assertEquals(true, deleted)
+        assertFalse(File(tmp.root, "models/vieneu-nano").exists())
+        assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("vieneu-nano"))
+    }
+
+    @Test
+    fun deleteWhenIdleWipesImmediately() {
+        val store = ModelStore(File(tmp.root, "models"))
+        val src = payload("i.onnx", byteArrayOf(9))
+        store.register(spec(files = listOf(ModelStore.FileSpec("i.onnx", fileUrl(src)))))
+        store.download("vieneu-nano")
+        assertTrue(store.delete("vieneu-nano"))
+        assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("vieneu-nano"))
+        assertFalse(File(tmp.root, "models/vieneu-nano").exists())
+    }
+
+    @Test
+    fun doubleAcquireNeedsMatchingReleases() {
+        val store = ModelStore(File(tmp.root, "models"))
+        val src = payload("d.onnx", byteArrayOf(4))
+        store.register(spec(files = listOf(ModelStore.FileSpec("d.onnx", fileUrl(src)))))
+        store.download("vieneu-nano")
+        assertTrue(store.acquire("vieneu-nano"))
+        assertTrue(store.acquire("vieneu-nano"))
+        assertFalse("busy: second delete must not wipe", store.delete("vieneu-nano"))
+        store.release("vieneu-nano")
+        assertFalse("still one user", store.delete("vieneu-nano"))
+        store.release("vieneu-nano")
+        assertTrue(store.delete("vieneu-nano"))
+    }
+
+    @Test
+    fun rapidDownloadDeleteCyclesWhileSpeaking() {
+        // Disaster 2, pack flavour: download -> speak -> delete -> repeat,
+        // three times in a row on the same package id.
+        val store = ModelStore(File(tmp.root, "models"), deleteWaitMs = 4_000)
+        val src = payload("cycle.bin", ByteArray(4096) { (it % 17).toByte() })
+        store.register(
+            spec(files = listOf(ModelStore.FileSpec("cycle.bin", fileUrl(src)))),
+        )
+        for (cycle in 1..3) {
+            store.download("vieneu-nano")
+            assertEquals("cycle $cycle ready",
+                ModelStore.State.READY, store.state("vieneu-nano"))
+            assertTrue("cycle $cycle acquire", store.acquire("vieneu-nano"))
+
+            var deleted: Boolean? = null
+            val t = Thread { deleted = store.delete("vieneu-nano") }
+            t.start()
+            Thread.sleep(80)
+            assertNull("cycle $cycle delete blocked while in use", deleted)
+            assertTrue(File(tmp.root, "models/vieneu-nano/cycle.bin").exists())
+
+            store.release("vieneu-nano")
+            t.join(5_000)
+            assertEquals("cycle $cycle deleted", true, deleted)
+            assertEquals("cycle $cycle reset",
+                ModelStore.State.NOT_DOWNLOADED, store.state("vieneu-nano"))
+        }
+    }
+
+    // ------------------------------------------------------------- LRU
+
+    @Test
+    fun lruTouchClosesEvictedResources() {
+        val store = ModelStore(File(tmp.root, "models"))
+        val closed = ArrayList<String>()
+        val count = ModelStore.LRU_MAX_ENTRIES + 1
+        for (i in 0 until count) {
+            store.touch("e$i", Any()) { closed.add("e$i") }
+        }
+        // inserting the 9th evicts the oldest (e0)
+        assertEquals(listOf("e0"), closed)
+        assertNull(store.lruGet("e0"))
+        assertEquals(ModelStore.LRU_MAX_ENTRIES, store.lruSize())
+    }
+
+    @Test
+    fun lruEvictAllClosesEverything() {
+        val store = ModelStore(File(tmp.root, "models"))
+        val closed = ArrayList<String>()
+        store.touch("a", Any()) { closed.add("a") }
+        store.touch("b", Any()) { closed.add("b") }
+        store.evict(null)
+        assertEquals(setOf("a", "b"), closed.toSet())
+        assertEquals(0, store.lruSize())
+    }
+}

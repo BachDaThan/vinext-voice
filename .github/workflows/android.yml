@@ -1,0 +1,50 @@
+name: android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-parity:
+    # The generator + full Python suite (text pipeline, voice_fx DSP,
+    # audio_qc, router license guard, edge disasters 1 & 4) is the source
+    # of truth the Android vectors are generated from — keep it green.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test deps (sea-g2p for generators; numpy/scipy/soxr for voice_fx)
+        run: pip install pytest sea-g2p numpy scipy soxr
+      - name: Python tests
+        run: python -m pytest tests/ -q
+
+  android-unit-tests:
+    # Compile + JUnit parity gate. The plain flavor builds with ZERO native
+    # code, so this job needs no NDK — only the standard Android SDK that
+    # ubuntu runners ship.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Kotlin structural pre-gate (no compiler needed)
+        run: python3 scripts/check_kotlin_structure.py
+      - name: Unit tests (plain flavor)
+        run: gradle -p android testPlainDebugUnitTest
+      - name: Assemble plain APK (no NDK required)
+        run: gradle -p android assemblePlainDebug
+      - name: Upload plain debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-plain-debug
+          path: android/app/build/outputs/apk/plain/debug/app-plain-debug.apk
+          if-no-files-found: error
+          retention-days: 14

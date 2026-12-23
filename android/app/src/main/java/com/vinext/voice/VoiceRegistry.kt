@@ -1,0 +1,118 @@
+package com.vinext.voice
+
+import android.content.Context
+import android.speech.tts.Voice
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Locale
+
+/** One entry of voices/registry.json (schema `vinext-voice.registry/1`). */
+data class RegistryVoice(
+    val id: String,
+    val engine: String,
+    val name: String,
+    val voice: String,
+    val lang: String,
+    val gender: String?,
+    val region: String?,
+    val style: String?,
+    val age: String?,
+    val license: String,
+    val description: String,
+    val source: String,
+    val featured: Int?,
+) {
+    val locale: Locale get() = Router.localeOf(lang)
+
+    /** Android `Voice` features: gender as a feature string (5-arg ctor,
+     *  API 21) plus age/style when the registry provides them. */
+    fun features(): Set<String> {
+        val out = HashSet<String>()
+        if (gender != null) out.add("gender_$gender")
+        if (age != null) out.add("age_$age")
+        if (style != null) out.add("style_$style")
+        return out
+    }
+
+    fun toAndroidVoice(): Voice = Voice(
+        id, locale, Voice.QUALITY_VERY_HIGH, /* latencyMs = */ 500,
+        /* networkConnectionRequired = */ false, features(),
+    )
+
+    companion object {
+        fun fromJson(o: JSONObject): RegistryVoice = RegistryVoice(
+            id = o.getString("id"),
+            engine = o.getString("engine"),
+            name = o.optString("name", o.getString("id")),
+            voice = o.optString("voice", ""),
+            lang = o.getString("lang"),
+            gender = o.optStringOrNull("gender"),
+            region = o.optStringOrNull("region"),
+            style = o.optStringOrNull("style"),
+            age = o.optStringOrNull("age"),
+            license = o.optString("license", ""),
+            description = o.optString("description", ""),
+            source = o.optString("source", ""),
+            featured = if (o.isNull("featured")) null else o.getInt("featured"),
+        )
+
+        private fun JSONObject.optStringOrNull(key: String): String? =
+            if (isNull(key)) null else optString(key).takeIf { it.isNotEmpty() }
+    }
+}
+
+/**
+ * Android-side view of voices/registry.json — the same 90-voice registry the
+ * Python router uses (assets/voices/registry.json is synced from
+ * voices/registry.json by scripts/gen_android_assets.py, so both sides route
+ * on identical data; VoiceRegistryTest asserts the invariants).
+ */
+class VoiceRegistry private constructor(private val root: JSONObject) {
+
+    val voices: List<RegistryVoice> = (0 until root.getJSONArray("voices").length())
+        .map { RegistryVoice.fromJson(root.getJSONArray("voices").getJSONObject(it)) }
+
+    private val byId: Map<String, RegistryVoice> = voices.associateBy { it.id }
+
+    fun byId(id: String): RegistryVoice? = byId[id]
+
+    fun defaults(): Map<String, String> {
+        val d = root.optJSONObject("defaults") ?: return emptyMap()
+        val out = HashMap<String, String>()
+        val keys = d.keys()
+        while (keys.hasNext()) {
+            val k = keys.next()
+            out[k] = d.getString(k)
+        }
+        return out
+    }
+
+    fun androidVoices(): List<Voice> = voices.map { it.toAndroidVoice() }
+
+    fun langMatches(tag: String): Boolean = voices.any { Router.langMatches(tag, it.lang) }
+
+    /** License of an engine as declared in the registry's `engines` block. */
+    fun enginesLicense(engineId: String): String? =
+        root.optJSONObject("engines")?.optJSONObject(engineId)?.optString("license")
+            ?.takeIf { it.isNotEmpty() }
+
+    /** The raw registry JSON for [Router] (copy — Router must not mutate). */
+    fun jsonForRouting(): JSONObject = JSONObject(root.toString())
+
+    companion object {
+        const val SCHEMA = "vinext-voice.registry/1"
+
+        fun fromJson(json: String): VoiceRegistry {
+            val root = JSONObject(json)
+            val schema = root.optString("schema")
+            require(schema == SCHEMA) { "unsupported registry schema: $schema" }
+            return VoiceRegistry(root)
+        }
+
+        /** Load the asset copy shipped inside the APK. */
+        fun fromAssets(context: Context): VoiceRegistry =
+            context.assets.open("voices/registry.json").use { input ->
+                fromJson(input.readBytes().decodeToString())
+            }
+    }
+}
