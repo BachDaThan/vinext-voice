@@ -55,6 +55,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VINEXT_NANO_DIR: ${{ github.workspace }}/nano-model
+    defaults:
+      run:
+        shell: bash # with pipefail, so `tee` does not hide a failure
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -71,15 +74,15 @@ jobs:
         run: |
           pip install --no-deps vieneu==3.9.0
           pip install sea-g2p==0.13.0 numpy onnxruntime==1.20.0 huggingface_hub
-          python scripts/nano_reference.py "$VINEXT_NANO_DIR"
+          python scripts/nano_reference.py "$VINEXT_NANO_DIR" 2>&1 | tee nano.log
       - name: Compare the Kotlin port
-        run: gradle -p android testPlainDebugUnitTest --tests '*NanoModelParityTest'
+        run: |
+          gradle -p android testPlainDebugUnitTest --tests '*NanoModelParityTest' 2>&1 | tee nano.log
       - name: Report
         if: always()
         run: |
-          ls -l "$VINEXT_NANO_DIR"
-          while read -r line; do echo "::notice title=nano-model::$line"; done \
-            < "$VINEXT_NANO_DIR/report.txt"
+          tail -n 40 nano.log | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=log::/'; echo
+          sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=nano-model::/' "$VINEXT_NANO_DIR/report.txt"
       - name: Upload the spoken samples
         uses: actions/upload-artifact@v4
         with:

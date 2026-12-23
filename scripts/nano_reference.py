@@ -29,8 +29,10 @@ NOISE_SIZE = 144 * 240  # 15 s, the longest chunk
 
 def main(out: Path) -> None:
     from huggingface_hub import hf_hub_download
-    from vieneu.v3nano import _GRAPH_FILES, _NANO_REPO, OnnxV3NanoEngine, phonemize_text_with_emotions
-    from vieneu_utils.core_utils import normalize_to_chunks_v3_with_gaps
+    from vieneu.v3nano import _GRAPH_FILES, _NANO_REPO, OnnxV3NanoEngine
+    from vieneu_utils.phonemize_text import (
+        normalize_to_chunks_v3_with_gaps, phonemize_text_with_emotions,
+    )
 
     import vieneu
 
