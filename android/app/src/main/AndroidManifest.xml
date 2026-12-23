@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- System TTS engine entry point: clients (vBook, e-readers, any app
+         calling TextToSpeech) discover engines through this intent action.
+         BIND_TTS_SERVICE is declared on the service (callers must hold it —
+         the system does); the engine itself does not request the permission. -->
+    <application
+        android:allowBackup="false"
+        android:label="ViNext Voice">
+
+        <!-- Control panel: settings shortcut, try-it pipeline preview,
+             gear switch, ModelStore (download/delete engine weights). -->
+        <activity
+            android:name="com.vinext.voice.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name="com.vinext.voice.VinextVoiceService"
+            android:exported="true"
+            android:label="ViNext Voice"
+            android:permission="android.permission.BIND_TTS_SERVICE">
+            <intent-filter>
+                <action android:name="android.intent.action.TTS_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

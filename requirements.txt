@@ -1,0 +1,5 @@
+# Top-level runtime deps. Everything else (onnxruntime, torch, numpy, misaki,
+# huggingface_hub, ...) is pulled transitively by these two packages.
+# Licenses of the full stack: see LICENSES.md.
+vieneu==3.9.0
+kokoro==0.9.4

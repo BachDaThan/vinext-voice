@@ -1,0 +1,899 @@
+{
+ "schema": "vinext-voice.pack/1",
+ "id": "pack_xianxia",
+ "file": "pack_3.json",
+ "title": "Tiên Hiệp & Huyền Huyễn",
+ "license": "MIT",
+ "source": "MIT DSP seeds (this repo) applied on top of Apache-2.0 base voices; no weights and no audio bundled",
+ "base_engines": [
+  "vieneu-nano",
+  "vieneu-turbo"
+ ],
+ "count": 52,
+ "voices": [
+  {
+   "id": "pack_xianxia_lăng_thiên_000",
+   "name": "Lăng Thiên",
+   "lang": "vi",
+   "gender": "male",
+   "age": "teens",
+   "style": "lão tổ trầm khàn",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -2.117,
+    "speed": 0.942,
+    "brightness_db": -0.764,
+    "reverb_mix": 0.377,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tiêu_viêm_001",
+   "name": "Tiêu Viêm",
+   "lang": "vi",
+   "gender": "male",
+   "age": "20s",
+   "style": "ma tôn",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": -3.033,
+    "speed": 0.904,
+    "brightness_db": -1.528,
+    "reverb_mix": 0.305,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tuyết_vãn_ninh_002",
+   "name": "Tuyết Vãn Ninh",
+   "lang": "vi",
+   "gender": "male",
+   "age": "30s",
+   "style": "kiếm tiên",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": -1.55,
+    "speed": 0.965,
+    "brightness_db": -0.292,
+    "reverb_mix": 0.422,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_bạch_ương_003",
+   "name": "Bạch Ương",
+   "lang": "vi",
+   "gender": "female",
+   "age": "40s",
+   "style": "tiểu sư muội",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -2.467,
+    "speed": 0.927,
+    "brightness_db": -1.056,
+    "reverb_mix": 0.35,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_cố_duật_004",
+   "name": "Cố Duật",
+   "lang": "vi",
+   "gender": "male",
+   "age": "senior",
+   "style": "người kể tiên hiệp",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": -3.384,
+    "speed": 0.889,
+    "brightness_db": -1.82,
+    "reverb_mix": 0.277,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_mục_huyền_005",
+   "name": "Mục Huyền",
+   "lang": "vi",
+   "gender": "male",
+   "age": "teens",
+   "style": "lão tổ trầm khàn",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": -1.9,
+    "speed": 0.951,
+    "brightness_db": -0.584,
+    "reverb_mix": 0.395,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tần_châu_006",
+   "name": "Tần Châu",
+   "lang": "vi",
+   "gender": "female",
+   "age": "20s",
+   "style": "ma tôn",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -2.817,
+    "speed": 0.913,
+    "brightness_db": -1.348,
+    "reverb_mix": 0.322,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_hạ_kiếm_007",
+   "name": "Hạ Kiếm",
+   "lang": "vi",
+   "gender": "female",
+   "age": "30s",
+   "style": "kiếm tiên",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -1.334,
+    "speed": 0.974,
+    "brightness_db": -0.111,
+    "reverb_mix": 0.439,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_lăng_viêm_008",
+   "name": "Lăng Viêm",
+   "lang": "vi",
+   "gender": "female",
+   "age": "40s",
+   "style": "tiểu sư muội",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": -2.25,
+    "speed": 0.936,
+    "brightness_db": -0.875,
+    "reverb_mix": 0.367,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tiêu_vãn_ninh_009",
+   "name": "Tiêu Vãn Ninh",
+   "lang": "vi",
+   "gender": "female",
+   "age": "senior",
+   "style": "người kể tiên hiệp",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": -3.167,
+    "speed": 0.898,
+    "brightness_db": -1.639,
+    "reverb_mix": 0.294,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tuyết_ương_010",
+   "name": "Tuyết Ương",
+   "lang": "vi",
+   "gender": "male",
+   "age": "teens",
+   "style": "lão tổ trầm khàn",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -1.684,
+    "speed": 0.96,
+    "brightness_db": -0.403,
+    "reverb_mix": 0.412,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_bạch_duật_011",
+   "name": "Bạch Duật",
+   "lang": "vi",
+   "gender": "male",
+   "age": "20s",
+   "style": "ma tôn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -2.601,
+    "speed": 0.922,
+    "brightness_db": -1.167,
+    "reverb_mix": 0.339,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_cố_huyền_012",
+   "name": "Cố Huyền",
+   "lang": "vi",
+   "gender": "male",
+   "age": "30s",
+   "style": "kiếm tiên",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": -3.517,
+    "speed": 0.883,
+    "brightness_db": -1.931,
+    "reverb_mix": 0.267,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_mục_châu_013",
+   "name": "Mục Châu",
+   "lang": "vi",
+   "gender": "male",
+   "age": "40s",
+   "style": "tiểu sư muội",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": -2.034,
+    "speed": 0.945,
+    "brightness_db": -0.695,
+    "reverb_mix": 0.384,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tần_kiếm_014",
+   "name": "Tần Kiếm",
+   "lang": "vi",
+   "gender": "female",
+   "age": "senior",
+   "style": "người kể tiên hiệp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": -2.951,
+    "speed": 0.907,
+    "brightness_db": -1.459,
+    "reverb_mix": 0.311,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_hạ_thiên_015",
+   "name": "Hạ Thiên",
+   "lang": "vi",
+   "gender": "female",
+   "age": "teens",
+   "style": "lão tổ trầm khàn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -1.467,
+    "speed": 0.969,
+    "brightness_db": -0.223,
+    "reverb_mix": 0.429,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_lăng_vãn_ninh_016",
+   "name": "Lăng Vãn Ninh",
+   "lang": "vi",
+   "gender": "male",
+   "age": "20s",
+   "style": "ma tôn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": -2.384,
+    "speed": 0.931,
+    "brightness_db": -0.987,
+    "reverb_mix": 0.356,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tiêu_ương_017",
+   "name": "Tiêu Ương",
+   "lang": "vi",
+   "gender": "male",
+   "age": "30s",
+   "style": "kiếm tiên",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": -3.301,
+    "speed": 0.892,
+    "brightness_db": -1.751,
+    "reverb_mix": 0.284,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tuyết_duật_018",
+   "name": "Tuyết Duật",
+   "lang": "vi",
+   "gender": "female",
+   "age": "40s",
+   "style": "tiểu sư muội",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -1.818,
+    "speed": 0.954,
+    "brightness_db": -0.515,
+    "reverb_mix": 0.401,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_bạch_huyền_019",
+   "name": "Bạch Huyền",
+   "lang": "vi",
+   "gender": "female",
+   "age": "senior",
+   "style": "người kể tiên hiệp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": -2.734,
+    "speed": 0.916,
+    "brightness_db": -1.279,
+    "reverb_mix": 0.329,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_cố_châu_020",
+   "name": "Cố Châu",
+   "lang": "vi",
+   "gender": "female",
+   "age": "teens",
+   "style": "lão tổ trầm khàn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": -1.251,
+    "speed": 0.978,
+    "brightness_db": -0.043,
+    "reverb_mix": 0.446,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_mục_kiếm_021",
+   "name": "Mục Kiếm",
+   "lang": "vi",
+   "gender": "female",
+   "age": "20s",
+   "style": "ma tôn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": -2.168,
+    "speed": 0.94,
+    "brightness_db": -0.807,
+    "reverb_mix": 0.373,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tần_thiên_022",
+   "name": "Tần Thiên",
+   "lang": "vi",
+   "gender": "male",
+   "age": "30s",
+   "style": "kiếm tiên",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": -3.085,
+    "speed": 0.901,
+    "brightness_db": -1.57,
+    "reverb_mix": 0.301,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_hạ_viêm_023",
+   "name": "Hạ Viêm",
+   "lang": "vi",
+   "gender": "male",
+   "age": "40s",
+   "style": "tiểu sư muội",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": -1.601,
+    "speed": 0.963,
+    "brightness_db": -0.334,
+    "reverb_mix": 0.418,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_lăng_ương_024",
+   "name": "Lăng Ương",
+   "lang": "vi",
+   "gender": "male",
+   "age": "senior",
+   "style": "người kể tiên hiệp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": -2.518,
+    "speed": 0.925,
+    "brightness_db": -1.098,
+    "reverb_mix": 0.346,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tiêu_duật_025",
+   "name": "Tiêu Duật",
+   "lang": "vi",
+   "gender": "female",
+   "age": "teens",
+   "style": "lão tổ trầm khàn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": -3.435,
+    "speed": 0.887,
+    "brightness_db": -1.862,
+    "reverb_mix": 0.273,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tuyết_huyền_026",
+   "name": "Tuyết Huyền",
+   "lang": "vi",
+   "gender": "male",
+   "age": "20s",
+   "style": "ma tôn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": -1.951,
+    "speed": 0.949,
+    "brightness_db": -0.626,
+    "reverb_mix": 0.391,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_bạch_châu_027",
+   "name": "Bạch Châu",
+   "lang": "vi",
+   "gender": "male",
+   "age": "30s",
+   "style": "kiếm tiên",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": -2.868,
+    "speed": 0.91,
+    "brightness_db": -1.39,
+    "reverb_mix": 0.318,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_cố_kiếm_028",
+   "name": "Cố Kiếm",
+   "lang": "vi",
+   "gender": "male",
+   "age": "40s",
+   "style": "tiểu sư muội",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": -1.385,
+    "speed": 0.972,
+    "brightness_db": -0.154,
+    "reverb_mix": 0.435,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_mục_thiên_029",
+   "name": "Mục Thiên",
+   "lang": "vi",
+   "gender": "male",
+   "age": "senior",
+   "style": "người kể tiên hiệp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": -2.302,
+    "speed": 0.934,
+    "brightness_db": -0.918,
+    "reverb_mix": 0.363,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tần_viêm_030",
+   "name": "Tần Viêm",
+   "lang": "vi",
+   "gender": "female",
+   "age": "teens",
+   "style": "lão tổ trầm khàn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": -3.218,
+    "speed": 0.896,
+    "brightness_db": -1.682,
+    "reverb_mix": 0.29,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_hạ_vãn_ninh_031",
+   "name": "Hạ Vãn Ninh",
+   "lang": "vi",
+   "gender": "female",
+   "age": "20s",
+   "style": "ma tôn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": -1.735,
+    "speed": 0.958,
+    "brightness_db": -0.446,
+    "reverb_mix": 0.408,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_lăng_duật_032",
+   "name": "Lăng Duật",
+   "lang": "vi",
+   "gender": "female",
+   "age": "30s",
+   "style": "kiếm tiên",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -2.652,
+    "speed": 0.92,
+    "brightness_db": -1.21,
+    "reverb_mix": 0.335,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tiêu_huyền_033",
+   "name": "Tiêu Huyền",
+   "lang": "vi",
+   "gender": "male",
+   "age": "40s",
+   "style": "tiểu sư muội",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": -3.568,
+    "speed": 0.881,
+    "brightness_db": -1.974,
+    "reverb_mix": 0.262,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tuyết_châu_034",
+   "name": "Tuyết Châu",
+   "lang": "vi",
+   "gender": "female",
+   "age": "senior",
+   "style": "người kể tiên hiệp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": -2.085,
+    "speed": 0.943,
+    "brightness_db": -0.738,
+    "reverb_mix": 0.38,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_bạch_kiếm_035",
+   "name": "Bạch Kiếm",
+   "lang": "vi",
+   "gender": "male",
+   "age": "teens",
+   "style": "lão tổ trầm khàn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -3.002,
+    "speed": 0.905,
+    "brightness_db": -1.502,
+    "reverb_mix": 0.307,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_cố_thiên_036",
+   "name": "Cố Thiên",
+   "lang": "vi",
+   "gender": "male",
+   "age": "20s",
+   "style": "ma tôn",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -1.519,
+    "speed": 0.967,
+    "brightness_db": -0.265,
+    "reverb_mix": 0.425,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_mục_viêm_037",
+   "name": "Mục Viêm",
+   "lang": "vi",
+   "gender": "male",
+   "age": "30s",
+   "style": "kiếm tiên",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": -2.435,
+    "speed": 0.929,
+    "brightness_db": -1.029,
+    "reverb_mix": 0.352,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tần_vãn_ninh_038",
+   "name": "Tần Vãn Ninh",
+   "lang": "vi",
+   "gender": "male",
+   "age": "40s",
+   "style": "tiểu sư muội",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": -3.352,
+    "speed": 0.89,
+    "brightness_db": -1.793,
+    "reverb_mix": 0.28,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_hạ_ương_039",
+   "name": "Hạ Ương",
+   "lang": "vi",
+   "gender": "female",
+   "age": "senior",
+   "style": "người kể tiên hiệp",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -1.869,
+    "speed": 0.952,
+    "brightness_db": -0.557,
+    "reverb_mix": 0.397,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_lăng_huyền_040",
+   "name": "Lăng Huyền",
+   "lang": "vi",
+   "gender": "male",
+   "age": "teens",
+   "style": "lão tổ trầm khàn",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": -2.785,
+    "speed": 0.914,
+    "brightness_db": -1.321,
+    "reverb_mix": 0.324,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tiêu_châu_041",
+   "name": "Tiêu Châu",
+   "lang": "vi",
+   "gender": "male",
+   "age": "20s",
+   "style": "ma tôn",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": -1.302,
+    "speed": 0.976,
+    "brightness_db": -0.085,
+    "reverb_mix": 0.442,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tuyết_kiếm_042",
+   "name": "Tuyết Kiếm",
+   "lang": "vi",
+   "gender": "female",
+   "age": "30s",
+   "style": "kiếm tiên",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -2.219,
+    "speed": 0.938,
+    "brightness_db": -0.849,
+    "reverb_mix": 0.369,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_bạch_thiên_043",
+   "name": "Bạch Thiên",
+   "lang": "vi",
+   "gender": "female",
+   "age": "40s",
+   "style": "tiểu sư muội",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -3.136,
+    "speed": 0.899,
+    "brightness_db": -1.613,
+    "reverb_mix": 0.297,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_cố_viêm_044",
+   "name": "Cố Viêm",
+   "lang": "vi",
+   "gender": "female",
+   "age": "senior",
+   "style": "người kể tiên hiệp",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": -1.652,
+    "speed": 0.961,
+    "brightness_db": -0.377,
+    "reverb_mix": 0.414,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_mục_vãn_ninh_045",
+   "name": "Mục Vãn Ninh",
+   "lang": "vi",
+   "gender": "female",
+   "age": "teens",
+   "style": "lão tổ trầm khàn",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": -2.569,
+    "speed": 0.923,
+    "brightness_db": -1.141,
+    "reverb_mix": 0.342,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tần_ương_046",
+   "name": "Tần Ương",
+   "lang": "vi",
+   "gender": "male",
+   "age": "20s",
+   "style": "ma tôn",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -3.486,
+    "speed": 0.885,
+    "brightness_db": -1.905,
+    "reverb_mix": 0.269,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_hạ_duật_047",
+   "name": "Hạ Duật",
+   "lang": "vi",
+   "gender": "male",
+   "age": "30s",
+   "style": "kiếm tiên",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -2.002,
+    "speed": 0.947,
+    "brightness_db": -0.669,
+    "reverb_mix": 0.386,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_lăng_châu_048",
+   "name": "Lăng Châu",
+   "lang": "vi",
+   "gender": "male",
+   "age": "40s",
+   "style": "tiểu sư muội",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": -2.919,
+    "speed": 0.908,
+    "brightness_db": -1.433,
+    "reverb_mix": 0.314,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tiêu_kiếm_049",
+   "name": "Tiêu Kiếm",
+   "lang": "vi",
+   "gender": "male",
+   "age": "senior",
+   "style": "người kể tiên hiệp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": -1.436,
+    "speed": 0.97,
+    "brightness_db": -0.197,
+    "reverb_mix": 0.431,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_tuyết_thiên_050",
+   "name": "Tuyết Thiên",
+   "lang": "vi",
+   "gender": "female",
+   "age": "teens",
+   "style": "lão tổ trầm khàn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": -2.353,
+    "speed": 0.932,
+    "brightness_db": -0.961,
+    "reverb_mix": 0.359,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_xianxia_bạch_viêm_051",
+   "name": "Bạch Viêm",
+   "lang": "vi",
+   "gender": "female",
+   "age": "20s",
+   "style": "ma tôn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -3.269,
+    "speed": 0.894,
+    "brightness_db": -1.724,
+    "reverb_mix": 0.286,
+    "radio": false
+   }
+  }
+ ]
+}
