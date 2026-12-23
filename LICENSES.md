@@ -21,7 +21,7 @@ under the licenses below. Re-check before any binary redistribution.
 | Kokoro-82M (weights + all voices) | `hexgrad/Kokoro-82M` (HF) + PyPI `kokoro` 0.9.4 | **Apache-2.0** | Declared Apache on PyPI + GitHub README ("Apache-licensed weights"). |
 | misaki (G2P used by Kokoro) | PyPI `misaki` 0.9.4 | **Apache-2.0** | Verified via PyPI classifiers. |
 | sea-g2p (Vietnamese G2P used by VieNeu) | PyPI `sea-g2p` 0.13.0 | **Apache-2.0** | Verified via PyPI classifiers. |
-| onnxruntime | PyPI (`org.onnxruntime:onnxruntime-android` for the Android app) | **MIT** | Verified via PyPI; Maven Central artifact carries the same MIT license. |
+| onnxruntime | PyPI (`com.microsoft.onnxruntime:onnxruntime-android` for the Android app) | **MIT** | Verified via PyPI; Maven Central artifact carries the same MIT license. |
 | OpenVoice V2 (tone-color conversion, `scripts/voice_convert.py`) | `myshell-ai/OpenVoice` (GitHub) | **MIT** | Code+weights MIT per upstream repo. The converter checkpoint is fetched at runtime by `download_models.py` (`FETCH["openvoice"]`), never vendored. |
 | scipy (audio DSP in `voice_fx.py` / `audio_qc.py`) | PyPI | **BSD-3-Clause** | Upstream SciPy license; pip-installed, not redistributed. |
 

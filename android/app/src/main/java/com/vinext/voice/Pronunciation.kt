@@ -4,7 +4,7 @@ import org.json.JSONObject
 
 /**
  * Game/anime term expansion — Kotlin port of `scripts/vi_text.py::
- * expand_pronunciation` over the SAME dictionary (assets/pronunciation_dict.json,
+ * expand_pronunciation` over the SAME dictionary (assets/pronunciation.json,
  * synced from voices/pronunciation_dict.json by scripts/gen_android_assets.py).
  *
  * Contract (PronunciationVectorsTest vs Python-generated vectors):
@@ -59,7 +59,7 @@ class Pronunciation(private val entries: Map<String, String>) {
         }
 
         fun fromAssets(context: android.content.Context): Pronunciation =
-            context.assets.open("pronunciation_dict.json").use {
+            context.assets.open("pronunciation.json").use {
                 fromJson(it.readBytes().decodeToString())
             }
     }

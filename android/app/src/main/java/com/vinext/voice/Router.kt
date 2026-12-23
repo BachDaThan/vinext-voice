@@ -4,6 +4,9 @@ import org.json.JSONObject
 import java.text.Normalizer
 import java.util.Locale
 
+/** No voice satisfies the request (mirrors Python's LookupError in router.py). */
+class LookupError(message: String) : Exception(message)
+
 /**
  * Voice router — faithful Kotlin port of `router/router.py` (algorithm B in
  * docs/ROUTER.md): hard-filter on language and engine, soft-score gender,
@@ -39,7 +42,7 @@ object Router {
         val nfd = Normalizer.normalize(lowered, Normalizer.Form.NFD)
         val sb = StringBuilder(nfd.length)
         for (ch in nfd) {
-            val type = Character.getType(ch)
+            val type = Character.getType(ch).toByte()
             if (type != Character.NON_SPACING_MARK &&
                 type != Character.ENCLOSING_MARK &&
                 type != Character.COMBINING_SPACING_MARK
@@ -142,7 +145,7 @@ object Router {
 
         scored.sortWith(
             compareByDescending<Triple<Double, String, JSONObject>> { it.first }
-                .thenBy { ENGINE_RANK[it.second.engine] ?: ENGINE_RANK_DEFAULT }
+                .thenBy { ENGINE_RANK[it.third.optString("engine")] ?: ENGINE_RANK_DEFAULT }
                 .thenBy { it.second },
         )
         return JSONObject(scored[0].third.toString())

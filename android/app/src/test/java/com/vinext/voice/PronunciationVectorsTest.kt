@@ -15,21 +15,15 @@ class PronunciationVectorsTest {
     fun vectorsAgreeWithPythonExpander() {
         val cases = TestIo.resourceJsonArray("vectors/pronunciation_vectors.json")
         assertTrue("need vectors", cases.length() > 0)
+        // The vectors are generated from the full dictionary, so replay them
+        // against the shipped asset — every case, no skipping.
         val pron = Pronunciation.fromJson(
-            """{"schema":"vinext-voice.pron/1","entries":{
-                "HP":"hát pê","skill":"xờ-kiu","senpai":"xen-pai",
-                "waifu":"oai-fu","baka":"ba-ka","MP":"em pê"
-            }}""",
+            TestIo.asset("pronunciation.json").readText(Charsets.UTF_8),
         )
         for (i in 0 until cases.length()) {
             val c = cases.getJSONObject(i)
             val input = c.getString("in")
             val expected = c.getString("out")
-            // Only compare when the vector's term set is a subset of this
-            // fixture's terms; full-dict cases are covered by the Python
-            // suite + the byte-identical asset sync test.
-            val term = c.optString("term")
-            if (term.isNotEmpty() && !pron.contains(term)) continue
             assertEquals("case $i input=$input", expected, pron.expand(input))
         }
     }
@@ -40,7 +34,7 @@ class PronunciationVectorsTest {
             """{"schema":"vinext-voice.pron/1","entries":{"HP":"hát pê"}}""",
         )
         // whole token expands
-        assertEquals("tôi có HP cao", pron.expand("tôi có HP cao"))
+        assertEquals("tôi có hát pê cao", pron.expand("tôi có HP cao"))
         // inside a longer word: untouched (lookbehind/lookahead)
         assertEquals("PHP và HPX", pron.expand("PHP và HPX"))
         // case-insensitive

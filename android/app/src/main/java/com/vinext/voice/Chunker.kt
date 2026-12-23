@@ -21,8 +21,12 @@ object Chunker {
 
     private val CLOSERS = charArrayOf('"', '\u201D', '\'', '\u00BB', ')', ']', '\u2026')
     private val TERMINAL = charArrayOf('.', '!', '?', '\u2026')
-    private val WS = Regex("\\s+", RegexOption.UNICODE_CHARACTER_CLASS)
-    private val CLAUSE = Regex("(?<=[,;:])\\s+", RegexOption.UNICODE_CHARACTER_CLASS)
+
+    // Python's Unicode `\s`, spelled out: Kotlin's RegexOption has no
+    // UNICODE_CHARACTER_CLASS, and the JVM/Android engines disagree on `\s`.
+    private const val PY_SPACE = "[\\s\\u000B\\u001C-\\u001F\\u0085\\p{Z}]"
+    private val WS = Regex("$PY_SPACE+")
+    private val CLAUSE = Regex("(?<=[,;:])$PY_SPACE+")
 
     // ---------------------------------------------------------------
     // Emoji / kaomoji / decoration preprocessor (disaster 1).
@@ -65,7 +69,7 @@ object Chunker {
             for (emoji in emojis) t = t.replace(emoji, tag)
         }
         while (true) {
-            val t2 = ADJACENT_TAG.replace(t, "$1")
+            val t2 = ADJACENT_TAG.replace(t, "")
             if (t2 == t) break
             t = t2
         }

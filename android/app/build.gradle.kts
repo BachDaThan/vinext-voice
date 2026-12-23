@@ -78,7 +78,7 @@ dependencies {
     // ONNX Runtime (MIT) — NNAPI/CPU sessions for the phase-3.2 synthesizer.
     // Ships as a prebuilt AAR from Maven: no NDK needed at build time, and
     // the default flavor still contains ZERO hand-built native code.
-    implementation("org.onnxruntime:onnxruntime-android:1.20.0")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
 
     // Unit tests only: JUnit4 + a real org.json implementation (the android.jar
     // stubs throw "not mocked" otherwise; the real classes shadow them at test

@@ -89,9 +89,15 @@ class SyllableTableG2p(private val table: Map<String, String>) : G2p {
         // Python `[^\W\d_]` == Unicode letters (excludes digits/underscore).
         private val LETTER_RUN = Regex("[\\p{L}]+")
 
-        /** Load the gzipped table shipped in assets/g2p/. */
+        /**
+         * Load the table shipped in assets/g2p/. The source file is
+         * `vi_syllables.json.gz`, but AGP un-gzips `.gz` assets while merging
+         * and drops the suffix, so inside the APK it is plain JSON.
+         */
         fun fromAssets(context: Context): SyllableTableG2p =
-            fromStream(context.assets.open("g2p/vi_syllables.json.gz"))
+            context.assets.open("g2p/vi_syllables.json").use {
+                fromJson(it.readBytes().decodeToString())
+            }
 
         fun fromStream(input: InputStream): SyllableTableG2p {
             val json = GZIPInputStream(input).use { it.readBytes().decodeToString() }

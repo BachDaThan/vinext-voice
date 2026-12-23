@@ -13,6 +13,8 @@ import com.vinext.voice.g2p.G2pFactory
 import com.vinext.voice.g2p.SyllableTableG2p
 import java.io.File
 import java.util.ArrayDeque
+import java.util.Locale
+import java.util.MissingResourceException
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
@@ -92,10 +94,25 @@ class VinextVoiceService : TextToSpeechService() {
 
     // ------------------------------------------------------- language support
 
+    /** The framework passes ISO-639-2/ISO-3166 alpha-3 ("vie", "VNM") while
+     *  the registry uses alpha-2 ("vi", "en-US"); unknown codes pass through. */
+    private fun alpha2(code: String, candidates: Array<String>, iso3: (String) -> String): String =
+        candidates.firstOrNull {
+            try {
+                iso3(it).equals(code, ignoreCase = true)
+            } catch (_: MissingResourceException) {
+                false
+            }
+        } ?: code
+
     private fun tagOf(lang: String?, country: String?, variant: String?): String {
         val parts = ArrayList<String>(3)
-        if (!lang.isNullOrEmpty()) parts.add(lang)
-        if (!country.isNullOrEmpty()) parts.add(country)
+        if (!lang.isNullOrEmpty()) {
+            parts.add(alpha2(lang, Locale.getISOLanguages()) { Locale(it).isO3Language })
+        }
+        if (!country.isNullOrEmpty()) {
+            parts.add(alpha2(country, Locale.getISOCountries()) { Locale("", it).isO3Country })
+        }
         if (!variant.isNullOrEmpty()) parts.add(variant)
         return parts.joinToString("-")
     }
@@ -110,6 +127,9 @@ class VinextVoiceService : TextToSpeechService() {
 
     override fun onIsLanguageAvailable(lang: String?, country: String?, variant: String?): Int =
         supportLevel(tagOf(lang, country, variant))
+
+    /** Pre-API-18 query only; the engine's default language is Vietnamese. */
+    override fun onGetLanguage(): Array<String> = arrayOf("vie", "VNM", "")
 
     override fun onLoadLanguage(lang: String?, country: String?, variant: String?): Int =
         supportLevel(tagOf(lang, country, variant))
@@ -164,7 +184,7 @@ class VinextVoiceService : TextToSpeechService() {
     override fun onSynthesizeText(request: SynthesisRequest?, requestCallback: SynthesisCallback?) {
         val callback = requestCallback ?: return
         if (request == null) {
-            callback.onError(TextToSpeech.ERROR_SYNTHESIS)
+            callback.error(TextToSpeech.ERROR_SYNTHESIS)
             return
         }
         val pendingItem = Pending(
@@ -173,7 +193,7 @@ class VinextVoiceService : TextToSpeechService() {
             voiceName = request.voiceName?.takeIf { it.isNotEmpty() },
             rate = rateOf(request),
             pitch = pitchOf(request),
-            localeTag = request.locale?.toLanguageTag().orEmpty(),
+            localeTag = tagOf(request.language, request.country, request.variant),
         )
 
         val decision = synchronized(pendingLock) {
@@ -209,7 +229,7 @@ class VinextVoiceService : TextToSpeechService() {
                 synthOne(item)
             } catch (t: Throwable) {
                 Log.e(TAG, "synthesis pipeline failed", t)
-                item.callback.onError(TextToSpeech.ERROR_SYNTHESIS)
+                item.callback.error(TextToSpeech.ERROR_SYNTHESIS)
             }
         }
     }
@@ -222,7 +242,7 @@ class VinextVoiceService : TextToSpeechService() {
             all
         }
         for (item in dropped) {
-            item.callback.onError(TextToSpeech.ERROR_SYNTHESIS)
+            item.callback.error(TextToSpeech.ERROR_SYNTHESIS)
         }
         if (dropped.isNotEmpty()) Log.i(TAG, "stopped: dropped ${dropped.size} queued")
     }
@@ -285,7 +305,7 @@ class VinextVoiceService : TextToSpeechService() {
         }
         if (entry == null) {
             Log.w(TAG, "no voice for locale=${item.localeTag} tier=$tier")
-            item.callback.onError(TextToSpeech.ERROR_SYNTHESIS)
+            item.callback.error(TextToSpeech.ERROR_SYNTHESIS)
             return
         }
         Log.i(TAG, "voice=${entry.id} tier=$tier " +
@@ -328,7 +348,7 @@ class VinextVoiceService : TextToSpeechService() {
         }
 
         // 7) PCM synthesis is phase 3.2 — honest failure, never fake audio.
-        item.callback.onError(TextToSpeech.ERROR_SYNTHESIS)
+        item.callback.error(TextToSpeech.ERROR_SYNTHESIS)
     }
 
     companion object {

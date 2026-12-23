@@ -187,7 +187,8 @@ class ModelStore(
                     true
                 }
                 idle -> {
-                    e.state = State.READY
+                    // a delete() blocked on this session owns the wipe
+                    if (e.state != State.DELETING) e.state = State.READY
                     false
                 }
                 else -> false
@@ -212,6 +213,7 @@ class ModelStore(
         evict(id)
         val deadline = clock() + deleteWaitMs
         synchronized(lock) {
+            entry.state = State.DELETING // refuse new sessions while waiting
             while (entry.users > 0 && clock() < deadline) {
                 val wait = deadline - clock()
                 if (wait <= 0) break
@@ -224,10 +226,8 @@ class ModelStore(
             }
             if (entry.users > 0) {
                 entry.deleteRequested = true // finish the job on last release
-                entry.state = State.DELETING
                 return false
             }
-            entry.state = State.DELETING
         }
         finishDelete(id)
         return true
@@ -255,6 +255,7 @@ class ModelStore(
             val previous = lru.put(id, resource)
             if (previous != null && previous !== resource) closers[id]?.invoke()
             closers[id] = close
+            while (lru.size > LRU_MAX_ENTRIES) evictLocked(lru.keys.first())
         }
     }
 

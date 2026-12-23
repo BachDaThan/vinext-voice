@@ -19,7 +19,7 @@ import ai.onnxruntime.OrtSession
  *
  * INT8: quantized graphs (ViNeu Nano int8, post-training-quantized
  * Kokoro) load unchanged — ORT selects kernels by tensor type, no flags.
- * `setOptimizationLevel(ALL)` lets ORT fuse/transform the graph once at
+ * `setOptimizationLevel(ALL_OPT)` lets ORT fuse/transform the graph once at
  * load (amortized; not in a render loop).
  *
  * License: onnxruntime-android is MIT (LICENSES.md §4).
@@ -53,7 +53,7 @@ object OrtBackend {
 
     /** Cheap probe: can this runtime register NNAPI at all? */
     fun probeNnapi(): Boolean = try {
-        OrtEnvironment.get() // process-wide singleton — never close it here
+        OrtEnvironment.getEnvironment() // process-wide singleton — never close it here
         val opts = OrtSession.SessionOptions()
         opts.use { it.addNnapi() } // SessionOptions is AutoCloseable
         true
@@ -69,7 +69,7 @@ object OrtBackend {
      */
     fun sessionOptions(provider: Provider, intraOpThreads: Int = 2): OrtSession.SessionOptions {
         val opts = OrtSession.SessionOptions()
-        opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL)
+        opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
         opts.setIntraOpNumThreads(intraOpThreads)
         if (provider == Provider.NNAPI) {
             try {

@@ -1,12 +1,12 @@
 package com.vinext.voice
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.BatteryManager
 import android.os.Bundle
 import android.os.PowerManager
-import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -15,6 +15,7 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
+import com.vinext.voice.g2p.SyllableTableG2p
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -83,17 +84,14 @@ class MainActivity : Activity() {
 
     private fun openSystemTtsSettings() {
         try {
-            startActivity(Intent(Settings.ACTION_TTS_SETTINGS))
+            // No public Settings constant exists for this screen.
+            startActivity(Intent("com.android.settings.TTS_SETTINGS"))
         } catch (e: ActivityNotFoundException) {
-            try {
-                startActivity(Intent("com.android.settings.TTS_SETTINGS"))
-            } catch (e2: ActivityNotFoundException) {
-                Toast.makeText(
-                    this,
-                    "Mở Cài đặt → Ngôn ngữ & đầu vào → Chuyển đổi văn bản thành giọng nói",
-                    Toast.LENGTH_LONG,
-                ).show()
-            }
+            Toast.makeText(
+                this,
+                "Mở Cài đặt → Ngôn ngữ & đầu vào → Chuyển đổi văn bản thành giọng nói",
+                Toast.LENGTH_LONG,
+            ).show()
         }
     }
 
@@ -222,8 +220,11 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun buildRow(engineId: String, repoId: String): View {
-        val license = registry.enginesLicense(engineId) ?: "Apache-2.0"
+    private fun buildRow(
+        engineId: String,
+        repoId: String,
+        license: String = registry.enginesLicense(engineId) ?: "Apache-2.0",
+    ): View {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 12, 0, 12)
@@ -307,7 +308,7 @@ class MainActivity : Activity() {
                     store.register(spec)
                     store.download(engineId) { done, total ->
                         runOnUiThread {
-                            findViewWithTag<TextView>("progress_$engineId")?.text =
+                            llModels.findViewWithTag<TextView>("progress_$engineId")?.text =
                                 "${EngineCatalog.formatSize(done)} / " +
                                 EngineCatalog.formatSize(total)
                         }

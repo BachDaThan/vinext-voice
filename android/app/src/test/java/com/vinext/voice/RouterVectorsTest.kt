@@ -79,8 +79,10 @@ class RouterVectorsTest {
         } catch (_: LookupError) {
             // expected
         }
-        val fallback = Router.pickVoice(registry, "vi")
-        assertNotNull(fallback)
-        assertEquals("vieneu-turbo:Hải Đăng", fallback.getString("id"))
+        // Without the engine constraint vi resolves by score (featured #1),
+        // same as Python and router_vectors.json case 0 — not via `defaults`.
+        val best = Router.pickVoice(registry, "vi")
+        assertNotNull(best)
+        assertEquals("vieneu-turbo:Adam bựa", best.getString("id"))
     }
 }
