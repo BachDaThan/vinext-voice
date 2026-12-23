@@ -9,49 +9,12 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 
 /**
- * Omega streaming/mode/buffer/cache/segmentation/pronunciation vectors —
- * the pure-logic half of the Omega upgrade, all JVM-testable.
+ * Speech cache, gear switch and download catalog.
  */
 class OmegaStreamingTest {
 
     @get:Rule
     val tmp = TemporaryFolder()
-
-    // -------------------------------------------------- first-chunk fast
-
-    @Test
-    fun planCutsFirstChunkToSixtyChars() {
-        val text = Chunker.normalize(
-            "Có một chuyện lạ ở Tokyo ngày đó, mọi người đều chạy " +
-                "ra đường để xem chuyện gì đang xảy ra với thành phố.",
-        )
-        val cache = LruArtifactCache(File(tmp.root, "cache"), 1024 * 1024)
-        val coordinator = StreamingCoordinator(
-            render = { t -> t.toByteArray() },
-            cache = cache,
-            executor = java.util.concurrent.Executors.newSingleThreadExecutor(),
-        )
-        val plan = coordinator.plan(text)
-        assertTrue(plan.isNotEmpty())
-        assertTrue(
-            "first chunk ${plan[0].length} > 60",
-            plan[0].length <= 60,
-        )
-        // nothing lost: first + remainder rejoin the normalized text
-        assertEquals(text, plan.joinToString(" "))
-    }
-
-    @Test
-    fun planKeepsShortTextsIntact() {
-        val cache = LruArtifactCache(File(tmp.root, "cache"), 1024)
-        val coordinator = StreamingCoordinator(
-            render = { it.toByteArray() },
-            cache = cache,
-            executor = java.util.concurrent.Executors.newSingleThreadExecutor(),
-        )
-        val plan = coordinator.plan("Xin chào bạn.")
-        assertEquals(listOf("Xin chào bạn."), plan)
-    }
 
     // ------------------------------------------------------- LRU disk
 
@@ -75,44 +38,18 @@ class OmegaStreamingTest {
         assertEquals(0, cache.size())
     }
 
-    // -------------------------------------------------- utterance buffer
-
-    private fun buffer(windowMs: Long = 150, maxHoldMs: Long = 300) =
-        UtteranceBuffer(windowMs, maxHoldMs, clock = { now })
-
-    private var now: Long = 0
-
     @Test
-    fun coalescesRapidLineByLineRequests() {
-        val b = buffer()
-        val d1 = b.submit("Trang 1.")
-        assertTrue("first must hold", d1 is UtteranceBuffer.Decision.Hold)
-        val d2 = b.submit("Trang 2.")
-        val retry = (d2 as UtteranceBuffer.Decision.Hold).retryInMs
-        assertTrue("retry within window", retry in 1..150)
-    }
+    fun cacheCountsFilesOfEarlierRuns() {
+        val dir = File(tmp.root, "c3")
+        LruArtifactCache(dir, maxBytes = 300).put("a", ByteArray(200) { 7 })
+        File(dir, "crash.part").writeBytes(ByteArray(10))
 
-    @Test
-    fun flushesTogetherAfterQuietWindow() {
-        val b = buffer()
-        b.submit("a")
-        now += 160
-        val d = b.onTimer()
-        assertTrue(d is UtteranceBuffer.Decision.Flush)
-        assertEquals(listOf("a"), (d as UtteranceBuffer.Decision.Flush).texts)
-    }
-
-    @Test
-    fun forcedFlushOnMaxHold() {
-        val b = buffer()
-        b.submit("x")
-        now += 160
-        b.onTimer() // window expired -> Flush
-        b.submit("y")
-        now += 310
-        val d = b.onTimer() // max hold exceeded -> forced Flush
-        assertTrue(d is UtteranceBuffer.Decision.Flush)
-        assertEquals(listOf("y"), (d as UtteranceBuffer.Decision.Flush).texts)
+        val restarted = LruArtifactCache(dir, maxBytes = 300)
+        assertEquals(200L, restarted.totalBytes())
+        assertEquals(7.toByte(), restarted.get("a")!![0])
+        restarted.put("b", ByteArray(200))
+        assertNull("the old file is evicted", restarted.get("a"))
+        assertEquals("one file on disk", 1, dir.listFiles()!!.size)
     }
 
     // ------------------------------------------------------ gear switch
@@ -155,23 +92,35 @@ class OmegaStreamingTest {
 
     // -------------------------------------------------- HF tree fixture
 
+    private val sha = "ab".repeat(32)
+
+    private fun tree(vararg names: String) = names.joinToString(",", "[", "]") {
+        """{"type":"file","path":"$it","size":1234,"oid":"x","lfs":{"oid":"$sha","size":1234}}"""
+    }
+
     @Test
-    fun engineCatalogParsesTreeFixture() {
-        val fixture = """
-            {"tree":[
-              {"path":"model.onnx","type":"file","size":123456},
-              {"path":"model.onnx_data","type":"file","size":999},
-              {"path":"README.md","type":"file","size":10},
-              {"path":"g2p/lex.txt","type":"file","size":5},
-              {"type":"directory","path":"voices"}
-            ]}
-        """.trimIndent()
-        val files = EngineCatalog.parseTreeFixture(fixture)
-        val paths = files.map { it.path }
-        assertTrue("onnx kept", paths.contains("model.onnx"))
-        assertTrue("md dropped", !paths.contains("README.md"))
-        assertTrue("dir dropped", files.none { it.path == "voices" })
-        assertEquals(123456L, files.first { it.path == "model.onnx" }.size)
+    fun engineSpecTakesExactlyTheRuntimeFiles() {
+        val needed = EngineCatalog.FILES.getValue(EngineCatalog.NANO)
+        val listing = tree(*(needed + "codec_encoder.onnx" + "README.md").toTypedArray())
+        val spec = EngineCatalog.engineSpec(
+            EngineCatalog.NANO, "Apache-2.0", EngineCatalog.parseTree(listing),
+        )
+        assertEquals(needed, spec.files.map { it.name })
+        assertTrue(spec.files.all { it.sha256 == sha && it.size == 1234L })
+        assertTrue("constants.npz" in needed)
+        assertTrue(spec.files[0].url.endsWith("VieNeu-TTS-v3-Nano/resolve/main/text_encoder.onnx"))
+    }
+
+    @Test
+    fun engineSpecRefusesAnIncompleteRepo() {
+        try {
+            EngineCatalog.engineSpec(
+                EngineCatalog.NANO, "Apache-2.0", EngineCatalog.parseTree(tree("config.json")),
+            )
+            org.junit.Assert.fail("a missing graph must raise")
+        } catch (e: java.io.IOException) {
+            assertTrue(e.message!!.contains("text_encoder.onnx"))
+        }
     }
 
     @Test

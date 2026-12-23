@@ -3,13 +3,14 @@
 Goal: make the whole voice pack usable from **vBook and every other reading
 app** on the phone by exposing it as the device's text-to-speech engine.
 
-## Scaffold status (landed 2026-12-23)
+## Status
 
-The `android/` tree in this repo is the working scaffold — build/usage in
+The `android/` tree in this repo is a working engine — build/usage in
 `android/README.md`. What exists today:
 
-- `VinextVoiceService` (`android.intent.action.TTS_SERVICE`) surfacing all
-  **90** registry voices as `android.speech.tts.Voice`.
+- `VinextVoiceService` (`android.intent.action.TTS_SERVICE`) surfacing the
+  voices it can really speak: 11 Nano presets plus the Nano voices of every
+  downloaded pack. Turbo voice names resolve to a similar Nano voice.
 - `Router.kt` / `Chunker.kt` — line-faithful ports of `router/router.py` and
   `scripts/vi_text.py`, gated by **shared vectors** generated from the Python
   reference (30 router + 25 chunk cases, JUnit).
@@ -21,9 +22,8 @@ The `android/` tree in this repo is the working scaffold — build/usage in
   compiled only under `-PwithEspeakNg` (flavor `espeak`, JNI against
   `speak_lib.h` API rev 13) — the plain APK cannot fail on a missing `.so`
   because it ships none.
-- Synthesis (phonemes → PCM via ONNX) is **phase 3.2**: the service runs the
-  full pipeline to phonemes, logs it, then returns `ERROR_SYNTHESIS` — no
-  placeholder audio. `synth/Synthesizer.kt` is the wiring point.
+- Synthesis: VieNeu Nano on ONNX Runtime (`synth/NanoSynthesizer.kt`), checked
+  in CI against the Python SDK on the real weights and the same noise.
 - CI (`.github/workflows/android.yml`): Python parity tests + plain-flavor
   JUnit/assemble on every push (the compile gate for the Kotlin side).
 
@@ -121,11 +121,9 @@ Rules:
    ✅ done (scaffold above: `Chunker.kt`, `Router.kt`, vectors + JUnit).
    Also done: G2P table + parity gates, registry → `Voice` mapping, espeak
    flavor wiring.
-2. ONNX export validation: run each engine's ONNX in ORT-Mobile on-device and
-   diff against the Python output on fixed inputs (SNR gate, like the
-   ViNext twin methodology).
-3. `VinextVoiceService` skeleton with Nano + Kokoro first (small graphs),
-   then Turbo.
+2. ~~Nano synthesis, diffed against the Python output on fixed inputs~~ ✅ in CI
+   on x86; speed and quality on a real phone are still to be measured.
+3. VieNeu Turbo, then Kokoro.
 4. vBook verification pass: pick engine in system settings, read a chapter,
    confirm chunk streaming + voice switching mid-book.
 
@@ -137,16 +135,11 @@ New Kotlin modules (all unit-tested in CI):
 |---|---|
 | `Pronunciation.kt` + `assets/pronunciation.json` | Term expansion before G2P (HP → "hát pê"…), longest-first, case-insensitive, word-boundary lookarounds — byte-synced with `voices/pronunciation_dict.json`, parity vectors from the generator. |
 | `LanguageSegmenter.kt` | Auto code-switching: kana→ja, CJK→zh (ja if kana), VN→vi, ASCII→EN/VN-signal, else inherit — (lang, chunk) sequence == Python `split_languages`. |
-| `EngineMode.kt` + `BatteryPolicy` | Auto: Turbo→**Nano at <20 % battery or battery-saver**; manual Force Turbo / Force Nano always honoured (caller-pinned voices win). |
-| `UtteranceBuffer.kt` | Coalesce chatty line-by-line reads: 150 ms quiet window, 300 ms forced flush — one back-to-back delivery, zero gaps. |
-| `StreamingCoordinator.kt` + `LruArtifactCache.kt` | First chunk ≤60 chars, look-ahead 2 chunks on an executor, disk LRU (access-order, atomic `.part` rename) so re-reads cost 0 render. |
+| `EngineMode.kt` + `BatteryPolicy` | Quality tier, or the light tier at <20 % battery or battery-saver; manual choice always honoured. Until Turbo runs on the phone the tiers are Nano with 16 and 8 steps; in auto mode a phone that cannot keep up drops to 8. |
+| `SpeechEngine.kt` + `LruArtifactCache.kt` | One instance per process. Renders 2 chunks ahead of playback; disk LRU of PCM so re-reads cost 0 render. Replaces `StreamingCoordinator`, and `UtteranceBuffer`: the framework closes a request as soon as `onSynthesizeText` returns, so audio cannot be delivered later from a timer. Queued lines are already gapless because the framework synthesizes the next one while the previous plays. |
 | `ModelStore.kt` + `EngineCatalog.kt` | Multi-file HF packages with real sizes from the HF tree API, SHA-256 verify, safe delete-while-in-use (waits for the last `release()`), in-memory LRU with close-on-evict, LicenseGuard. |
 | `OrtBackend.kt` | NNAPI preferred, CPU fallback without crash (disaster #3), INT8 graphs load with no special flags; `onnxruntime-android` (MIT) from Maven. |
-| `MainActivity.kt` | 1-tap `Settings.ACTION_TTS_SETTINGS`, 2-step hint, try-it pipeline box (Giọng Anime甜美 / Kể chuyện trầm / Đa ngôn ngữ presets), gear switch with live battery status, ModelStore rows (Tải về → Đang dùng → Gỡ / Xóa dữ liệu). |
-
-`VinextVoiceService.onSynthesizeText` now runs the full pipeline above;
-the final ONNX render step remains phase 3.2 (honest `ERROR_SYNTHESIS`,
-never placeholder audio).
+| `MainActivity.kt` | 1-tap TTS settings, 2-step hint, "try it" with real audio and a voice list, gear switch, downloads of the Nano engine and the voice packs. |
 
 ## Out of scope / non-goals
 

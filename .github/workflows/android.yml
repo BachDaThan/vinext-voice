@@ -48,3 +48,42 @@ jobs:
           path: android/app/build/outputs/apk/plain/debug/app-plain-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+  nano-model:
+    # The real VieNeu Nano weights: the Kotlin port must render the same audio
+    # as the Python SDK. The WAV files it reads aloud are uploaded for listening.
+    runs-on: ubuntu-latest
+    env:
+      VINEXT_NANO_DIR: ${{ github.workspace }}/nano-model
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Render the reference with the Python SDK
+        run: |
+          pip install --no-deps vieneu==3.9.0
+          pip install sea-g2p==0.13.0 numpy onnxruntime==1.20.0 huggingface_hub
+          python scripts/nano_reference.py "$VINEXT_NANO_DIR"
+      - name: Compare the Kotlin port
+        run: gradle -p android testPlainDebugUnitTest --tests '*NanoModelParityTest'
+      - name: Report
+        if: always()
+        run: |
+          ls -l "$VINEXT_NANO_DIR"
+          while read -r line; do echo "::notice title=nano-model::$line"; done \
+            < "$VINEXT_NANO_DIR/report.txt"
+      - name: Upload the spoken samples
+        uses: actions/upload-artifact@v4
+        with:
+          name: nano-samples
+          path: nano-model/*.wav
+          if-no-files-found: error
+          retention-days: 14

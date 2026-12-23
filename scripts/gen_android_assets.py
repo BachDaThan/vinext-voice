@@ -294,7 +294,50 @@ NORMALIZER_CASES = [
     "Kỷ niệm 50 năm ngày lễ.",
     "Xe chạy 60km/h.",
     "Học kỳ 2 năm học 2025-2026.",
+    "Ngày 2/9/1945 và mùng 5/4.",
+    "Từ 100.000-200.000đ, khoảng 5-10 người.",
+    "Giảm 10,5%, còn 1.500,75 điểm.",
+    "Cao 1m70, rộng 100m2, nặng 5kg, trời 30°C.",
+    "Chương XII, thế kỷ XXI, hạng 4.",
+    "CHƯƠNG 105: ĐẠI CHIẾN TÔNG MÔN",
+    "3000 linh thạch, 1.000.000 đại quân, 10 vạn năm.",
+    "Hắn nói: \"Ngươi là ai?\"",
+    "“Xin chào” — hắn cười.",
+    "Hắn… im lặng...",
+    "Tỉ số 2-1, số 007, F0, COVID-19.",
+    "2-3 ngày",
+    "50k",
+    "$100",
+    "Tp. Hà Nội",
+    "10h-12h",
+    "220V",
+    "MP3",
+    "Cấp 5, +10 điểm EXP.",
+    "CEO nói về AI.",
+    "sđt: 0987.654.321",
+    "784.882.212.000",
 ]
+
+# Where a listener would not say what sea-g2p writes, or where it leaves an
+# <en> tag for an English G2P that the app does not have.
+NORMALIZER_OURS = {
+    "Tổng GDP tăng 6,5%.": "tổng gờ đê pê tăng sáu phẩy năm phần trăm.",
+    "Họ sống ở TP. HCM.": "họ sống ở thành phố hồ chí minh.",
+    "Từ 100.000-200.000đ, khoảng 5-10 người.":
+        "từ một trăm nghìn đến hai trăm nghìn đồng, khoảng năm đến mười người.",
+    "2-3 ngày": "hai đến ba ngày",
+    "50k": "năm mươi nghìn",
+    "$100": "một trăm đô la",
+    "Tp. Hà Nội": "thành phố hà nội",
+    "10h-12h": "mười giờ đến mười hai giờ",
+    "220V": "hai trăm hai mươi vôn",
+    "MP3": "mờ pê ba",
+    "Cấp 5, +10 điểm EXP.": "cấp năm, cộng mười điểm e ích pê.",
+    "CEO nói về AI.": "xi i ô nói về ây ai.",
+    "sđt: 0987.654.321": "sđt, không chín tám bảy, sáu năm bốn, ba hai một",
+    "784.882.212.000":
+        "bảy trăm tám mươi bốn tỷ tám trăm tám mươi hai triệu hai trăm mười hai nghìn",
+}
 
 
 # ------------------------------------------------------------------ helpers
@@ -485,9 +528,13 @@ def gen_normalizer_vectors() -> dict:
     norm = Normalizer(lang="vi")
     cases = []
     for text in NORMALIZER_CASES:
-        cases.append({"text": text, "expect": norm.normalize(text)})
+        reference = norm.normalize(text)
+        case = {"text": text, "expect": NORMALIZER_OURS.get(text, reference)}
+        if case["expect"] != reference:
+            case["sea_g2p"] = reference
+        cases.append(case)
     return {"schema": "vinext-voice.vectors/1", "kind": "normalizer",
-            "note": "phase 3.1 gate — Kotlin normalizer not yet ported (passthrough)",
+            "note": "ViNormalizer.kt must equal expect; sea_g2p is given where we differ on purpose",
             "cases": cases}
 
 

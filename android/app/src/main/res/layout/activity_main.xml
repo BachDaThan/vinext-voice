@@ -51,34 +51,16 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/try_hint"
-            android:inputType="text"
+            android:inputType="textMultiLine"
             android:minLines="2" />
 
-        <RadioGroup
-            android:id="@+id/rgPresets"
+        <Spinner
+            android:id="@+id/spVoice"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <RadioButton
-                android:id="@+id/presetAnime"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="@string/preset_anime" />
-
-            <RadioButton
-                android:id="@+id/presetStory"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/preset_story" />
-
-            <RadioButton
-                android:id="@+id/presetMulti"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/preset_multi" />
-        </RadioGroup>
+            android:layout_marginTop="8dp"
+            android:contentDescription="@string/try_voice"
+            android:minHeight="48dp" />
 
         <Button
             android:id="@+id/btnTry"

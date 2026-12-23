@@ -96,8 +96,9 @@ gradle -p android testPlainDebugUnitTest    # parity vs Python reference
 gradle -p android -PwithEspeakNg assembleEspeakDebug
 ```
 
-Router/chunker/G2P tiếng Việt port từ Python + parity vectors (30/25/49
-case); synthesis ONNX = phase 3.2. Chi tiết: `android/README.md` +
+Đọc tiếng Việt ngay trên máy bằng VieNeu Nano (ONNX, offline sau khi tải gói
+trong app): 11 giọng gốc + 109 giọng biến tấu. Turbo và Kokoro chưa có trên điện
+thoại. Chi tiết: `android/README.md` +
 `docs/ANDROID_TTS.md`.
 
 ## Tests
@@ -139,6 +140,6 @@ liệt trong LICENSES.md).
   docs/ANIME.md §5), pre-render audio, waveform UI.
 - **Phase 3** — Android System TTS Engine (`android.intent.action.TTS_SERVICE`):
   registry.json thành danh sách voice của hệ thống → vBook và mọi reader đọc
-  qua engine này. **Scaffold đã nằm trong `android/`** (service + router +
-  chunker + G2P parity, 0 native lib mặc định); synthesis ONNX = phase 3.2.
+  qua engine này. **Đã đọc được, nằm trong `android/`** (service + router +
+  normalizer + G2P + VieNeu Nano ONNX). Còn lại: VieNeu Turbo, Kokoro.
   Kế hoạch chi tiết: `docs/ANDROID_TTS.md`.

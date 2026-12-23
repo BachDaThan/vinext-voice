@@ -4,32 +4,28 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.SharedPreferences
-import android.os.BatteryManager
 import android.os.Bundle
-import android.os.PowerManager
-import android.view.View
+import android.os.Handler
+import android.os.Looper
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.RadioButton
 import android.widget.RadioGroup
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
-import com.vinext.voice.g2p.SyllableTableG2p
-import java.io.File
+import com.vinext.voice.DeviceState.Companion.PREFS_NAME
+import com.vinext.voice.DeviceState.Companion.PREF_MODE
 import java.util.concurrent.Executors
 
 /**
  * Control panel for the engine:
  *  - 1-tap jump to the system TTS settings (with the 2-step hint),
- *  - "Nghe thử" preset box — runs the REAL pipeline (route -> pronounce ->
- *    chunk -> code-switch -> G2P) and reports the plan; audio playback
- *    follows with the ONNX synthesizer (phase 3.2), which this screen
- *    states honestly instead of pretending to speak,
- *  - gear switch (Auto / Force Turbo / Force Nano) persisted for the
- *    service, with the live BatteryPolicy reason,
- *  - ModelStore rows: real sizes from the HF tree API, real download to
- *    filesDir, delete with the safe in-use semantics.
+ *  - "Nghe thử": speaks the text with the chosen voice, through the same
+ *    [SpeechEngine] the system service uses,
+ *  - gear switch (auto / quality / fast) persisted for the service,
+ *  - downloads: the Nano engine and the voice packs.
  *
  * Framework-only (Activity, no androidx) to keep the default APK free of
  * UI dependencies.
@@ -37,46 +33,60 @@ import java.util.concurrent.Executors
 class MainActivity : Activity() {
 
     private lateinit var prefs: SharedPreferences
-    private lateinit var store: ModelStore
-    private lateinit var registry: VoiceRegistry
-    private val executor = Executors.newFixedThreadPool(2)
+    private lateinit var engine: SpeechEngine
+    private val executor = Executors.newSingleThreadExecutor()
+    private val handler = Handler(Looper.getMainLooper())
 
     private lateinit var tvModeStatus: TextView
     private lateinit var tvTryResult: TextView
     private lateinit var etTryText: EditText
+    private lateinit var btnTry: Button
+    private lateinit var spVoice: Spinner
     private lateinit var llModels: LinearLayout
+
+    private var shownVoices: List<SpeechVoice> = emptyList()
+
+    @Volatile
+    private var stopped = false
+    private var speaking = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-        store = ModelStore(File(filesDir, "models"))
-        registry = VoiceRegistry.fromAssets(this)
-
-        findViewById<Button>(R.id.btnOpenTtsSettings).setOnClickListener {
-            openSystemTtsSettings()
-        }
-        findViewById<Button>(R.id.btnTry).setOnClickListener { runTryPipeline() }
+        engine = SpeechEngine.get(this)
 
         tvModeStatus = findViewById(R.id.tvModeStatus)
         tvTryResult = findViewById(R.id.tvTryResult)
         etTryText = findViewById(R.id.etTryText)
+        btnTry = findViewById(R.id.btnTry)
+        spVoice = findViewById(R.id.spVoice)
         llModels = findViewById(R.id.llModels)
 
+        findViewById<Button>(R.id.btnOpenTtsSettings).setOnClickListener {
+            openSystemTtsSettings()
+        }
+        btnTry.setOnClickListener { if (speaking) stopped = true else speak() }
+
         setupModeSwitch()
-        refreshModeStatus()
         buildModelRows()
     }
 
     override fun onResume() {
         super.onResume()
         refreshModeStatus()
-        refreshModelStates()
+        handler.post(refreshTick)
+    }
+
+    override fun onPause() {
+        handler.removeCallbacks(refreshTick)
+        super.onPause()
     }
 
     override fun onDestroy() {
-        executor.shutdownNow()
+        stopped = true
+        executor.shutdown()
         super.onDestroy()
     }
 
@@ -116,238 +126,160 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun currentMode(): EngineMode =
-        EngineMode.fromPref(prefs.getString(PREF_MODE, null))
-
-    private fun batteryPct(): Int? {
-        val bm = getSystemService(BATTERY_SERVICE) as? BatteryManager
-        val pct = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
-        return if (pct in 0..100) pct else null
-    }
-
-    private fun powerSaveOn(): Boolean {
-        val pm = getSystemService(POWER_SERVICE) as? PowerManager
-        return pm?.isPowerSaveMode == true
-    }
-
     private fun refreshModeStatus() {
-        val mode = currentMode()
-        val pct = batteryPct()
+        val device = DeviceState(this)
         tvModeStatus.text = getString(
-            R.string.mode_status_fmt,
-            BatteryPolicy.reason(mode, pct, powerSaveOn()),
+            when {
+                device.mode == EngineMode.FORCE_TURBO -> R.string.mode_status_quality
+                device.mode == EngineMode.FORCE_NANO -> R.string.mode_status_fast
+                device.tier == BatteryPolicy.Tier.NANO -> R.string.mode_status_auto_saving
+                else -> R.string.mode_status_auto
+            },
         )
     }
 
-    // --------------------------------------------------- try-it pipeline
+    // ------------------------------------------------------------ try it
 
-    private fun runTryPipeline() {
+    private fun speak() {
         val text = etTryText.text.toString()
         if (text.isBlank()) {
-            tvTryResult.text = getString(R.string.try_empty)
+            tvTryResult.setText(R.string.try_empty)
             return
         }
-        tvTryResult.text = getString(R.string.try_running)
+        val voice = shownVoices.getOrNull(spVoice.selectedItemPosition) ?: engine.defaultVoice
+        val device = DeviceState(this)
+        stopped = false
+        speaking = true
+        btnTry.setText(R.string.try_stop)
+        tvTryResult.setText(R.string.try_running)
         executor.execute {
-            val result = try {
-                buildPipelineReport(text)
+            val sink = AudioTrackSink { stopped }
+            val message = try {
+                val outcome = engine.speak(
+                    text, voice, sink,
+                    quality = device.tier.quality,
+                    adaptive = device.mode == EngineMode.AUTO,
+                    stopped = { stopped },
+                )
+                sink.finish()
+                when (outcome) {
+                    SpeechEngine.Outcome.MODEL_MISSING -> getString(R.string.try_no_model)
+                    else -> ""
+                }
             } catch (t: Throwable) {
+                stopped = true
+                sink.finish()
                 getString(R.string.try_failed, t.message ?: t.javaClass.simpleName)
             }
-            runOnUiThread { tvTryResult.text = result }
-        }
-    }
-
-    private fun buildPipelineReport(text: String): String {
-        val preset = when (findViewById<RadioGroup>(R.id.rgPresets).checkedRadioButtonId) {
-            R.id.presetStory -> "story"
-            R.id.presetMulti -> "multi"
-            else -> "anime"
-        }
-        val expanded = Pronunciation.fromAssets(this).expand(text)
-        val chunks = Chunker.chunkText(expanded)
-        val segments = LanguageSegmenter.split(expanded)
-        val g2p = SyllableTableG2p.fromAssets(this)
-
-        // Route one voice per segment language (auto code-switch).
-        val picks = segments.mapNotNull { span ->
-            val lang = if (preset == "multi") span.lang else "vi"
-            try {
-                lang to Router.pickVoice(registry.jsonForRouting(), lang).getString("id")
-            } catch (_: LookupError) {
-                lang to "(không có giọng)"
+            runOnUiThread {
+                speaking = false
+                btnTry.setText(R.string.try_button)
+                tvTryResult.text = message
             }
-        }.distinct()
-
-        // Phoneme estimate for the vi segments (G2P is live in this build).
-        var phonemeChars = 0
-        for (span in segments) {
-            if (span.lang == "vi") phonemeChars += g2p.convert(span.text).length
         }
-
-        val mode = currentMode()
-        val tier = BatteryPolicy.choose(mode, batteryPct(), powerSaveOn())
-        return getString(
-            R.string.try_report,
-            picks.joinToString(", ") { (l, v) -> "$l→$v" },
-            segments.size,
-            chunks.size,
-            phonemeChars,
-            tier.name,
-        )
     }
 
-    // ----------------------------------------------------- model store
+    private fun refreshVoices() {
+        val voices = engine.voices()
+        if (voices.map { it.id } == shownVoices.map { it.id }) return
+        val selected = shownVoices.getOrNull(spVoice.selectedItemPosition)?.id
+            ?: engine.defaultVoice.id
+        shownVoices = voices
+        spVoice.adapter = ArrayAdapter(
+            this, android.R.layout.simple_spinner_dropdown_item, voices.map(::label),
+        )
+        spVoice.setSelection(voices.indexOfFirst { it.id == selected }.coerceAtLeast(0))
+    }
+
+    private fun label(voice: SpeechVoice): String {
+        val e = voice.entry
+        return "${e.name} · ${e.description.ifEmpty { e.style.orEmpty() }}"
+    }
+
+    // --------------------------------------------------------- downloads
+
+    private class Row(val id: String, val state: TextView, val action: Button)
+
+    private val rows = ArrayList<Row>()
 
     private fun buildModelRows() {
-        llModels.removeAllViews()
-        for ((engineId, repoId) in EngineCatalog.REPOS) {
-            llModels.addView(buildRow(engineId, repoId))
+        for (id in EngineCatalog.REPOS.keys) addRow(id, getString(R.string.model_nano))
+        val pending = EngineCatalog.PENDING.associateBy { it.engineId }
+        for (id in EngineCatalog.PACKS.keys - pending.keys) {
+            addRow(id, getString(R.string.model_pack_fmt, id.removePrefix("pack_")))
         }
-        for (packId in EngineCatalog.PACKS.keys) {
-            llModels.addView(buildRow(packId, "voices/packs", "MIT"))
+        for (note in pending.values) {
+            llModels.addView(
+                TextView(this).apply {
+                    text = getString(R.string.model_pending_fmt, note.engineId, note.note)
+                    textSize = 12f
+                    setPadding(0, 12, 0, 12)
+                },
+            )
         }
-        for (pending in EngineCatalog.PENDING) {
-            val row = LinearLayout(this).apply {
+    }
+
+    private fun addRow(id: String, title: String) {
+        val state = TextView(this).apply { textSize = 12f }
+        val action = Button(this)
+        val row = Row(id, state, action)
+        action.setOnClickListener { onModelAction(row) }
+        rows += row
+        llModels.addView(
+            LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(0, 12, 0, 12)
-            }
-            row.addView(TextView(this).apply {
-                text = getString(R.string.model_pending_fmt, pending.engineId, pending.note)
-                textSize = 12f
-            })
-            llModels.addView(row)
-        }
-    }
-
-    private fun buildRow(
-        engineId: String,
-        repoId: String,
-        license: String = registry.enginesLicense(engineId) ?: "Apache-2.0",
-    ): View {
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, 12, 0, 12)
-        }
-        val title = TextView(this).apply {
-            text = getString(R.string.model_row_fmt, engineId, license, repoId)
-            textSize = 14f
-        }
-        val state = TextView(this).apply {
-            tag = "state_$engineId"
-            textSize = 12f
-        }
-        val progress = TextView(this).apply {
-            tag = "progress_$engineId"
-            textSize = 11f
-        }
-        val action = Button(this).apply {
-            tag = "action_$engineId"
-            setOnClickListener { onModelAction(engineId, repoId, license, this) }
-        }
-        row.addView(title)
-        row.addView(state)
-        row.addView(progress)
-        row.addView(action)
-        row.tag = "row_$engineId"
-        refreshRow(engineId, action, state)
-        return row
-    }
-
-    private fun stateText(state: ModelStore.State): String = when (state) {
-        ModelStore.State.NOT_DOWNLOADED -> getString(R.string.state_not_downloaded)
-        ModelStore.State.DOWNLOADING -> getString(R.string.state_downloading)
-        ModelStore.State.READY -> getString(R.string.state_ready)
-        ModelStore.State.IN_USE -> getString(R.string.state_in_use)
-        ModelStore.State.DELETING -> getString(R.string.state_deleting)
-    }
-
-    private fun refreshRow(engineId: String, action: Button, state: TextView) {
-        val st = store.state(engineId)
-        state.text = getString(
-            R.string.state_fmt,
-            stateText(st),
-            EngineCatalog.formatSize(store.sizeBytes(engineId)),
+                addView(TextView(context).apply { text = title; textSize = 14f })
+                addView(state)
+                addView(action)
+            },
         )
-        action.text = when (st) {
-            ModelStore.State.NOT_DOWNLOADED -> getString(R.string.action_download)
-            ModelStore.State.DOWNLOADING -> getString(R.string.state_downloading)
-            else -> getString(R.string.action_delete)
-        }
-        action.isEnabled = st != ModelStore.State.DOWNLOADING
     }
 
-    private fun refreshModelStates() {
-        for (i in 0 until llModels.childCount) {
-            val row = llModels.getChildAt(i) as? LinearLayout ?: continue
-            val tag = row.tag as? String ?: continue
-            val engineId = tag.removePrefix("row_")
-            val action = row.findViewWithTag<Button>("action_$engineId") ?: continue
-            val state = row.findViewWithTag<TextView>("state_$engineId") ?: continue
-            refreshRow(engineId, action, state)
+    /** Downloads run in [SpeechEngine] and outlive this screen: poll them. */
+    private val refreshTick = object : Runnable {
+        override fun run() {
+            rows.forEach(::refreshRow)
+            refreshVoices()
+            handler.postDelayed(this, 500)
         }
     }
 
-    private fun onModelAction(
-        engineId: String,
-        repoId: String,
-        license: String,
-        action: Button,
-    ) {
-        val st = store.state(engineId)
-        if (st == ModelStore.State.NOT_DOWNLOADED) {
-            action.isEnabled = false
-            action.text = getString(R.string.state_downloading)
-            executor.execute {
-                try {
-                    val spec = if (EngineCatalog.PACKS.containsKey(engineId)) {
-                        EngineCatalog.packSpec(engineId)
-                    } else {
-                        EngineCatalog.toSpec(engineId, license, repoId)
-                    }
-                    store.register(spec)
-                    store.download(engineId) { done, total ->
-                        runOnUiThread {
-                            llModels.findViewWithTag<TextView>("progress_$engineId")?.text =
-                                "${EngineCatalog.formatSize(done)} / " +
-                                EngineCatalog.formatSize(total)
-                        }
-                    }
-                    runOnUiThread {
-                        Toast.makeText(
-                            this, "$engineId: ${getString(R.string.state_ready)}",
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                        refreshModelStates()
-                    }
-                } catch (t: Throwable) {
-                    runOnUiThread {
-                        Toast.makeText(this, t.message ?: "download failed",
-                            Toast.LENGTH_LONG).show()
-                        refreshModelStates()
-                    }
-                }
+    private fun refreshRow(row: Row) {
+        val st = engine.store.state(row.id)
+        val downloading = engine.downloading(row.id)
+        row.state.text = when {
+            downloading -> {
+                val (done, total) = engine.store.progress(row.id)
+                getString(
+                    R.string.state_downloading_fmt,
+                    EngineCatalog.formatSize(done), EngineCatalog.formatSize(total),
+                )
             }
+            st == ModelStore.State.DELETING -> getString(R.string.state_deleting)
+            st == ModelStore.State.NOT_DOWNLOADED ->
+                engine.downloadError(row.id)?.let { getString(R.string.state_failed_fmt, it) }
+                    ?: getString(R.string.state_not_downloaded)
+            else -> getString(
+                if (st == ModelStore.State.IN_USE) R.string.state_in_use_fmt
+                else R.string.state_ready_fmt,
+                EngineCatalog.formatSize(engine.store.sizeBytes(row.id)),
+            )
+        }
+        row.action.setText(
+            if (st == ModelStore.State.NOT_DOWNLOADED || downloading) R.string.action_download
+            else R.string.action_delete,
+        )
+        row.action.isEnabled = !downloading && st != ModelStore.State.DELETING
+    }
+
+    private fun onModelAction(row: Row) {
+        if (engine.store.state(row.id) == ModelStore.State.NOT_DOWNLOADED) {
+            engine.download(row.id)
         } else {
-            action.isEnabled = false
-            executor.execute {
-                // Safe delete: waits for in-use sessions (ModelStore contract)
-                val wiped = store.delete(engineId)
-                runOnUiThread {
-                    Toast.makeText(
-                        this,
-                        if (wiped) "$engineId: đã xóa"
-                        else "$engineId: đang phát — sẽ xóa khi ngừng",
-                        Toast.LENGTH_LONG,
-                    ).show()
-                    refreshModelStates()
-                }
-            }
+            // Waits for a session that is speaking (ModelStore contract).
+            Thread { engine.store.delete(row.id) }.start()
         }
-    }
-
-    companion object {
-        const val PREFS_NAME = "vinext_voice"
-        const val PREF_MODE = "mode"
+        refreshRow(row)
     }
 }

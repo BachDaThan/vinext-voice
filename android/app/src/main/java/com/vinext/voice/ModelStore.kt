@@ -1,5 +1,7 @@
 package com.vinext.voice
 
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -16,11 +18,15 @@ import java.util.LinkedHashMap
  *    and BLOCKS (bounded by [deleteWaitMs]) until the last `release()`; it
  *    never removes files under an open session and never crashes the
  *    service — the in-flight synthesis finishes, then the wipe happens;
- *  - the in-memory LRU is evicted FIRST (frees RAM), then the directory
+ *  - after the last release the loaded model is closed, then the directory
  *    is removed recursively.
  *
  * Disaster #4 (license): `register()` runs the license guard before any
  * state exists — a CC-BY-NC package can never reach the disk.
+ *
+ * A finished download leaves a [MARKER] file listing what belongs to it, and
+ * the constructor restores those packages, so models survive a restart. The
+ * service and the activity must share one instance (see SpeechEngine).
  *
  * All I/O is plain java.* (unit-testable with temp dirs + file:// URLs).
  */
@@ -36,6 +42,7 @@ class ModelStore(
         val name: String,      // destination file name inside the package dir
         val url: String,
         val sha256: String? = null,
+        val size: Long = 0,    // 0 = unknown
     )
 
     data class EngineSpec(
@@ -55,6 +62,8 @@ class ModelStore(
         @Volatile var state: State = State.NOT_DOWNLOADED
         var users: Int = 0
         var deleteRequested: Boolean = false
+        var done: Long = 0
+        var total: Long = 0
     }
 
     private val entries = LinkedHashMap<String, Entry>()
@@ -64,10 +73,51 @@ class ModelStore(
     private val lru = LinkedHashMap<String, Any>(16, 0.75f, true)
     private val closers = HashMap<String, () -> Unit>()
 
+    init {
+        root.listFiles()?.filter { it.isDirectory }?.forEach(::restore)
+    }
+
+    private fun restore(dir: File) {
+        val spec = try {
+            val o = JSONObject(File(dir, MARKER).readText())
+            val files = o.getJSONArray("files")
+            EngineSpec(
+                id = o.getString("id"), license = o.getString("license"),
+                repoId = o.getString("repo"),
+                files = (0 until files.length()).map { i ->
+                    val f = files.getJSONObject(i)
+                    if (File(dir, f.getString("name")).length() != f.getLong("size")) return
+                    FileSpec(f.getString("name"), f.getString("url"))
+                },
+            ).also { LicenseGuard.assertAllowed(it.license, it.id) }
+        } catch (e: Exception) {
+            return // interrupted download: the user can simply download again
+        }
+        entries[spec.id] = Entry(spec).apply { state = State.READY }
+    }
+
+    private fun writeMarker(dir: File, spec: EngineSpec) {
+        val files = JSONArray()
+        for (f in spec.files) {
+            files.put(
+                JSONObject().put("name", f.name).put("url", f.url)
+                    .put("size", File(dir, f.name).length()),
+            )
+        }
+        File(dir, MARKER).writeText(
+            JSONObject().put("id", spec.id).put("license", spec.license)
+                .put("repo", spec.repoId).put("files", files).toString(),
+        )
+    }
+
     fun register(spec: EngineSpec) {
         LicenseGuard.assertAllowed(spec.license, spec.id)
         synchronized(lock) {
-            if (!entries.containsKey(spec.id)) entries[spec.id] = Entry(spec)
+            // A spec that was never downloaded may be replaced by a fresher one.
+            val known = entries[spec.id]
+            if (known == null || known.state == State.NOT_DOWNLOADED) {
+                entries[spec.id] = Entry(spec)
+            }
         }
     }
 
@@ -83,10 +133,15 @@ class ModelStore(
     fun sizeBytes(id: String): Long = synchronized(lock) {
         val dir = dirFor(id)
         if (!dir.exists()) 0L
-        else dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+        else dir.walkTopDown().filter { it.isFile && it.name != MARKER }.sumOf { it.length() }
     }
 
-    private fun dirFor(id: String): File =
+    /** (bytes received, bytes expected) of the running or last download. */
+    fun progress(id: String): Pair<Long, Long> = synchronized(lock) {
+        entries[id]?.let { it.done to it.total } ?: (0L to 0L)
+    }
+
+    fun dirFor(id: String): File =
         File(root, id.replace(Regex("[^A-Za-z0-9._-]"), "_"))
 
     // ------------------------------------------------------------- download
@@ -102,18 +157,21 @@ class ModelStore(
             val e = entries[id] ?: throw StoreException("unknown engine $id")
             if (e.state == State.DELETING) throw StoreException("$id is being deleted")
             if (e.state == State.READY || e.state == State.IN_USE) return
+            if (e.state == State.DOWNLOADING) return // someone else is on it
             e.state = State.DOWNLOADING
+            e.done = 0
             e
         }
         try {
             LicenseGuard.assertAllowed(entry.spec.license, id)
             val dir = dirFor(id)
             dir.mkdirs()
+            File(dir, MARKER).delete()
 
-            // pass 1: resolve real sizes (HEAD-less: first GET streams; we
-            // accumulate declared totals as we go — contentLength per conn)
+            // Sizes from the file listing when known, else per connection.
+            val listed = entry.spec.files.sumOf { it.size }
             var totalDone = 0L
-            var totalDeclared = 0L
+            var totalDeclared = listed
             for (file in entry.spec.files) {
                 val tmp = File(dir, "${file.name}.part")
                 val conn = URL(file.url).openConnection()
@@ -121,7 +179,7 @@ class ModelStore(
                 conn.readTimeout = 30_000
                 val declared = (conn as? HttpURLConnection)?.contentLength
                     ?.toLong()?.takeIf { it > 0 } ?: 0L
-                totalDeclared += declared
+                if (listed == 0L) totalDeclared += declared
                 val digest = MessageDigest.getInstance("SHA-256")
                 conn.inputStream.use { input ->
                     FileOutputStream(tmp).use { out ->
@@ -132,12 +190,21 @@ class ModelStore(
                             out.write(buf, 0, n)
                             digest.update(buf, 0, n)
                             totalDone += n
+                            synchronized(lock) {
+                                entry.done = totalDone
+                                entry.total = maxOf(totalDeclared, totalDone)
+                            }
                             onProgress?.invoke(
                                 totalDone,
                                 if (totalDeclared > totalDone) totalDeclared else totalDone,
                             )
                         }
                     }
+                }
+                if (file.size > 0 && tmp.length() != file.size) {
+                    val got = tmp.length()
+                    tmp.delete()
+                    throw StoreException("${file.name}: got $got of ${file.size} bytes")
                 }
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
                 val expected = file.sha256
@@ -153,6 +220,7 @@ class ModelStore(
                     tmp.delete()
                 }
             }
+            writeMarker(dir, entry.spec)
             synchronized(lock) {
                 entry.state = if (entry.users > 0) State.IN_USE else State.READY
             }
@@ -210,7 +278,7 @@ class ModelStore(
         val entry = synchronized(lock) {
             entries[id] ?: return true
         }
-        evict(id)
+        // Not evicted yet: that would close a model that is still speaking.
         val deadline = clock() + deleteWaitMs
         synchronized(lock) {
             entry.state = State.DELETING // refuse new sessions while waiting
@@ -283,6 +351,7 @@ class ModelStore(
 
     companion object {
         const val LRU_MAX_ENTRIES = 8
+        private const val MARKER = "package.json"
 
         /** Same allow-list as router.py (Kotlin twin — LicenseGuardTest). */
         val ALLOWED_LICENSES = setOf("Apache-2.0", "MIT", "CC-BY-4.0")

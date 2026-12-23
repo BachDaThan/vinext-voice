@@ -3,14 +3,12 @@ package com.vinext.voice
 /**
  * Engine gear-switching (chế độ chuyển số).
  *
- * AUTO     — pick the quality engine (Turbo 48 kHz) unless the device is
- *            under stress: battery < 20% or battery-saver on, in which case
- *            the rung drops to Nano INT8 (half the bytes, ~48 M params).
- * FORCE_TURBO / FORCE_NANO — user locks the gear; battery never overrides.
+ * AUTO        — the quality tier, unless the battery is < 20% or the battery
+ *               saver is on: then the light tier.
+ * FORCE_TURBO / FORCE_NANO — the user locks the tier; battery never overrides.
  *
- * The policy itself is pure ([BatteryPolicy.choose]) so EngineModeTest can
- * exercise every combination without Android; the service only supplies
- * `batteryPct` (BatteryManager) and `powerSave` (PowerManager.isPowerSaveMode).
+ * Only Nano runs on the phone so far, so the tiers are Nano at 16 and at 8
+ * sampling steps (`BatteryPolicy.Tier.quality`).
  */
 enum class EngineMode(val prefKey: String) {
     AUTO("auto"),
@@ -37,18 +35,6 @@ object BatteryPolicy {
             EngineMode.AUTO -> {
                 val lowBattery = batteryPct != null && batteryPct < LOW_BATTERY_PCT
                 if (lowBattery || powerSave) Tier.NANO else Tier.TURBO
-            }
-        }
-
-    /** Human-readable reason (for logs / settings UI). */
-    fun reason(mode: EngineMode, batteryPct: Int?, powerSave: Boolean): String =
-        when (choose(mode, batteryPct, powerSave)) {
-            Tier.TURBO -> if (mode == EngineMode.FORCE_TURBO) "forced" else "turbo (battery ok)"
-            Tier.NANO -> when {
-                mode == EngineMode.FORCE_NANO -> "forced nano"
-                batteryPct != null && batteryPct < LOW_BATTERY_PCT ->
-                    "nano (pin ${batteryPct}% < $LOW_BATTERY_PCT%)"
-                else -> "nano (tiết kiệm pin)"
             }
         }
 }
