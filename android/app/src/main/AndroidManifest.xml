@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- ModelStore / EngineCatalog download engine weights over HTTPS when the
+         user taps "download" in the control panel. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- System TTS engine entry point: clients (vBook, e-readers, any app
          calling TextToSpeech) discover engines through this intent action.
          BIND_TTS_SERVICE is declared on the service (callers must hold it —
