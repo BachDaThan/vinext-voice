@@ -5,6 +5,9 @@ from huggingface_hub import hf_hub_download
 ARM = platform.machine() == "aarch64"
 lines = []
 def note(title, text):
+    enc = text
+    with open("notes.jsonl", "a") as fh: fh.write(json.dumps([title, text]) + "\n")
+    return
     text = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
     print(f"::notice title={title}::{text}", flush=True)
 def log(*a): lines.append(" ".join(map(str, a)))

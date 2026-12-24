@@ -15,3 +15,13 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: bash .github/probe/run.sh
+      - run: python emit.py 0
+        if: always()
+      - run: python emit.py 1
+        if: always()
+      - run: python emit.py 2
+        if: always()
+      - run: python emit.py 3
+        if: always()
+      - run: python emit.py 4
+        if: always()
