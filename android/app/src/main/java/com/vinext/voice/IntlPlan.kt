@@ -24,7 +24,7 @@ object IntlPlan {
     private fun columns(s: String) = s.sumOf { columns(it) }
 
     fun of(raw: String): List<Chunk> {
-        val (cleaned, speakable) = Chunker.prepareText(raw)
+        val (cleaned, speakable) = Chunker.prepareText(asciiDigits(raw))
         if (!speakable) return emptyList()
         val out = ArrayList<Chunk>()
         for (paragraph in PARAGRAPHS.split(cleaned)) {
@@ -38,7 +38,10 @@ object IntlPlan {
             }
             if (packed.isEmpty()) continue
             if (out.isNotEmpty()) out[out.lastIndex] = out.last().copy(gapAfter = Gap.PARAGRAPH)
-            packed.mapTo(out) { Chunk(it, if (it.trimEnd { c -> c in CLOSERS }.last() in ENDS) Gap.SENTENCE else Gap.MINOR) }
+            packed.mapTo(out) {
+                val end = it.trimEnd { c -> c in CLOSERS }.lastOrNull()
+                Chunk(it, if (end != null && end in ENDS) Gap.SENTENCE else Gap.MINOR)
+            }
         }
         if (out.isNotEmpty()) out[out.lastIndex] = out.last().copy(gapAfter = Gap.NONE)
         return out.filter { c -> c.text.any { it.isLetterOrDigit() } }
@@ -81,4 +84,20 @@ object IntlPlan {
         val cut = cutAfter { it in BREAKS } ?: cutAfter { it == ' ' } ?: end
         return listOf(sentence.substring(0, cut).trim()) + split(sentence.substring(cut).trim(), limit)
     }
+}
+
+/**
+ * Other scripts' digits (１, १, ٣, 𝟏) as 0 to 9. `\d` matches them on Android
+ * but not on the JVM, and the number readers index tables by digit.
+ */
+internal fun asciiDigits(text: String): String {
+    if (text.none { it >= '\u0080' && (it.isDigit() || it.isSurrogate()) }) return text
+    val out = StringBuilder(text.length)
+    var i = 0
+    while (i < text.length) {
+        val c = text.codePointAt(i)
+        if (Character.isDigit(c)) out.append(Character.digit(c, 10)) else out.appendCodePoint(c)
+        i += Character.charCount(c)
+    }
+    return out.toString()
 }

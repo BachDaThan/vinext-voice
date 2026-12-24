@@ -55,13 +55,16 @@ class RealModel {
 
     private fun rms(x: FloatArray) = sqrt(x.sumOf { it.toDouble() * it } / x.size)
 
+    /** How far [got] is from [want], relative to its size. */
+    fun error(want: FloatArray, got: FloatArray) = rms(FloatArray(want.size) { got[it] - want[it] }) / rms(want)
+
     /** [got] must be what Python rendered for [case], but for a few samples at the end. */
     fun compare(case: JSONObject, got: FloatArray, sampleRate: Int) {
         val want = floats(case.getString("wav"))
         val name = case.getString("wav")
         assertTrue("$name: ${got.size} vs ${want.size}", abs(got.size - want.size) <= sampleRate / 100)
         val n = minOf(got.size, want.size)
-        val error = rms(FloatArray(n) { got[it] - want[it] }) / rms(want)
+        val error = error(want.copyOf(n), got)
         report("$name: relative error %.5f, %.2f s".format(error, n / sampleRate.toDouble()))
         assertTrue("$name: relative error $error", error < 0.05)
     }

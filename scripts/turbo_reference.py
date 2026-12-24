@@ -2,7 +2,7 @@
 """Download VieNeu Turbo and render reference audio with the Python SDK.
 
 TurboModelParityTest.kt then speaks the same text on the same weights and
-compares. Both always take the likeliest code, so there is no randomness.
+compares the scores of every code as well as the audio.
 Needs access to huggingface.co, so it runs in GitHub Actions.
 
     pip install --no-deps vieneu==3.9.0
@@ -45,19 +45,36 @@ def main(out: Path) -> None:
         (Path(vieneu.__file__).parent / "assets/voices_v3_turbo.json").read_text("utf-8"),
     )["presets"]
 
+    # The model feeds on its own output, so a rounding error that flips one code
+    # changes everything after it. The test therefore replays these codes.
+    sampled: list[tuple[np.ndarray, int]] = []
+    sample = engine._sample
+
+    def record(logits, *args):
+        code = sample(logits, *args)
+        sampled.append((np.array(logits, "<f4"), code))
+        return code
+
+    engine._sample = record
+
     manifest = []
     for i, case in enumerate(CASES):
         chunks, _ = normalize_to_chunks_v3_with_gaps(case["text"], max_chars=140)
         assert len(chunks) == 1, chunks
         phonemes = phonemize_text_with_emotions(chunks[0])
         voice = presets[case["voice"]]
+        sampled.clear()
+        np.random.seed(i)
         wav = engine.infer(
             phonemes, ref_codes=np.asarray(voice["codes"]), speaker_emb=voice["speaker_emb"],
-            temperature=0,
         )
+        np.stack([scores for scores, _ in sampled]).tofile(out / f"case{i}.logits.f32")
         wav.astype("<f4").tofile(out / f"case{i}.f32")
         ids = engine.tokenizer.encode(phonemes, add_special_tokens=False).ids
-        manifest.append({**case, "phonemes": phonemes, "ids": ids, "wav": f"case{i}.f32"})
+        manifest.append({
+            **case, "phonemes": phonemes, "ids": ids, "wav": f"case{i}.f32",
+            "codes": [code for _, code in sampled], "logits": f"case{i}.logits.f32",
+        })
         print(f"case {i}: {len(wav) / 48000:.2f} s  {phonemes}")
     (out / "cases.json").write_text(json.dumps(manifest, ensure_ascii=False), "utf-8")
 
