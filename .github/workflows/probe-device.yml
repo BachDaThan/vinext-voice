@@ -11,7 +11,6 @@ jobs:
       fail-fast: false
       matrix:
         api: [24, 34]
-        what: [class, notClass]
     defaults: {run: {shell: bash}}
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +36,7 @@ jobs:
           s=s.replace('    testImplementation("junit','    androidTestImplementation("junit:junit:4.13.2")\n    androidTestImplementation("androidx.test:runner:1.6.2")\n    testImplementation("junit',1)
           open(p,'w').write(s)
           P
+      - run: gradle -q -p android assemblePlainDebug assemblePlainDebugAndroidTest
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -46,24 +46,16 @@ jobs:
           disk-size: 6000M
           disable-animations: true
           script: |
-            timeout 1200 gradle -p android connectedPlainDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.${{ matrix.what }}=com.vinext.voice.g2p.IntlG2pFuzzTest > device.log 2>&1 || true
+            adb install -r -t android/app/build/outputs/apk/plain/debug/app-plain-debug.apk
+            adb install -r -t android/app/build/outputs/apk/androidTest/plain/debug/app-plain-debug-androidTest.apk
+            timeout 1200 adb shell am instrument -w com.vinext.voice.test/androidx.test.runner.AndroidJUnitRunner > device.log 2>&1 || true
             adb root || true
             sleep 3
             adb shell 'for p in $(pidof com.vinext.voice); do kill -3 $p; done; sleep 3; cat /data/anr/* | grep -a -A60 Instr' > stack.txt || true
             timeout 60 adb logcat -d -s VNX:I VinextVoice:V AndroidRuntime:E DEBUG:V libc:F TestRunner:V art:I art:E zygote:E System.err:V > logcat.txt || true
       - if: always()
         run: |
-          grep -a "TestRunner: \(started\|finished\|failed\)" logcat.txt | cut -c1-18,31-200 | tail -n 40 | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=runner::/'; echo
           grep -a "  at \|native:" stack.txt | head -n 40 | cut -c1-200 | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=stack::/'; echo
           (grep -a "VNX" logcat.txt | tail -n 45 | cut -c1-200; grep -a "Abort message\|signal \|Cause" logcat.txt | head; grep -a " #[0-9][0-9] " logcat.txt | head -14; grep -a "com.vinext" logcat.txt | grep -a DEBUG | head -14) | cut -c1-330 | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=vnx::/'; echo
-          grep -v "^> Task\|^$" device.log | tail -n 60 | cut -c1-300 | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=gradle::/'; echo
-          python3 - <<'P'
-          import glob, xml.etree.ElementTree as E
-          out=[]
-          for f in glob.glob('android/app/build/outputs/androidTest-results/**/*.xml',recursive=True):
-              r=E.parse(f).getroot(); out.append(f"{r.get('tests')} tests {r.get('failures')} failures {r.get('errors')} errors {r.get('skipped')} skipped")
-              for c in r.iter('testcase'):
-                  for x in list(c.iter('failure'))+list(c.iter('error')): out.append(c.get('classname')+'.'+c.get('name')+': '+(x.text or '')[:500])
-          print('::notice title=xml::'+'\n'.join(out).replace('%','%25').replace('\n','%0A'))
-          P
-          grep -q "BUILD SUCCESSFUL" device.log
+          grep -v "^> Task\|^$" device.log | tail -n 60 | cut -c1-300 | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=result::/'; echo
+          grep -q "^OK (" device.log
