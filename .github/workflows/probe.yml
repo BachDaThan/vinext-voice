@@ -5,23 +5,28 @@ on:
     paths: [".github/probe/**", ".github/workflows/probe.yml"]
 jobs:
   probe:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: bash .github/probe/run.sh
-      - run: python emit.py 0
-        if: always()
-      - run: python emit.py 1
-        if: always()
-      - run: python emit.py 2
-        if: always()
-      - run: python emit.py 3
-        if: always()
-      - run: python emit.py 4
-        if: always()
+      - run: |
+          pip install -q --no-deps misaki==0.9.4
+          pip install -q num2words "spacy<3.9" regex addict numpy
+          python -m spacy download en_core_web_sm
+          cat > r.py <<'P'
+          import json, base64, zlib
+          from misaki import en
+          t = open(".github/probe/en.txt").read().splitlines()
+          o = {}
+          for gb in (False, True):
+              g = en.G2P(trf=False, british=gb)
+              o["gb" if gb else "us"] = [[(k.text, k.tag, k.phonemes, k.whitespace) for k in g(s)[1]] for s in t]
+          b = base64.b64encode(zlib.compress(json.dumps(o, ensure_ascii=False).encode(), 9)).decode()
+          for i in range(0, len(b), 3500): print(f"::notice title=en{i//3500:02d}::{b[i:i+3500]}")
+          P
+          python r.py > out.txt || { tail -c 3000 out.txt; exit 1; }
+          head -9 out.txt
+      - run: sed -n 10,18p out.txt
+      - run: sed -n 19,27p out.txt
+      - run: sed -n 28,36p out.txt
