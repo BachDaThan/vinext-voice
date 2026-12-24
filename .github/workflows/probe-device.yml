@@ -36,6 +36,7 @@ jobs:
           open(p,'w').write(s)
           P
       - run: |
+          # more room for the pictures
           gradle -q -p android :app:assemblePlainDebug :app:assemblePlainDebugAndroidTest :reader:assembleDebug 2>&1 | tee build.log
           exit ${PIPESTATUS[0]}
       - if: failure()
@@ -66,8 +67,8 @@ jobs:
         run: |
           set +e
           sudo apt-get install -y -qq imagemagick >/dev/null 2>&1
-          for n in 1 2; do convert s$n.png -resize 400x -colors 12 -strip png8:t.png; base64 -w0 t.png | fold -w 3500 | awk -v n=$n '{printf "::notice title=s%d-%02d::%s\n", n, NR, $0}' | head -5; done
+          for n in 1 2; do convert s$n.png -resize 360x -colors 8 -strip png8:t.png; base64 -w0 t.png | fold -w 3500 | awk -v n=$n '{if(NR<8) printf "::notice title=s%d-%02d::%s\n", n, NR, $0}'; done
       - if: always()
         run: |
           set +e
-          for n in 3 4; do convert s$n.png -resize 400x -colors 12 -strip png8:t.png; base64 -w0 t.png | fold -w 3500 | awk -v n=$n '{printf "::notice title=s%d-%02d::%s\n", n, NR, $0}' | head -5; done
+          for n in 3 4; do convert s$n.png -resize 360x -colors 8 -strip png8:t.png; base64 -w0 t.png | fold -w 3500 | awk -v n=$n '{if(NR<8) printf "::notice title=s%d-%02d::%s\n", n, NR, $0}'; done

@@ -20,11 +20,14 @@ sh_ "input keyevent 82; wm dismiss-keyguard; logcat -c"
 
 note "== A: play, then screen off + unplugged + battery saver + forced Doze"
 sh_ "am start -n probe.reader/reader.Main --es run A --ei count 30 --es voice vieneu-nano:Minh\ Quân"
+sleep 3; note "top: $(sh_ 'dumpsys activity activities' | grep -a -m2 'ResumedActivity' | tr '\n' ' ') $(sh_ 'dumpsys power' | grep -a -m1 mWakefulness=)"
 for i in $(seq 60); do sleep 2; [ -n "$(last A)" ] && break; done
+why() { sh_ 'logcat -d' | grep -a 'Background started FGS\|without a foreground' | tail -3 | cut -c1-700; }
+note "why: $(why)"
 note "reading: $(last A) | $(fgs) | $(state | tr '\n' ' ')"
-sh_ "input keyevent KEYCODE_HOME; dumpsys battery unplug; settings put global low_power 1; input keyevent KEYCODE_SLEEP"
+sh_ "input keyevent KEYCODE_HOME; dumpsys battery unplug; settings put global low_power 1; input keyevent KEYCODE_SLEEP; dumpsys deviceidle enable all"
 sleep 2; note "deviceidle: $(sh_ 'dumpsys deviceidle force-idle')"
-for i in 1 2 3 4; do sleep 20; note "+$((i*20)) s: $(last A) | idle=$(sh_ 'dumpsys deviceidle get deep') saver=$(sh_ 'settings get global low_power') | $(fgs) | $(state | tr '\n' ' ')"; done
+for i in 1 2 3; do sleep 20; note "+$((i*20)) s: $(last A) | idle=$(sh_ 'dumpsys deviceidle get deep') saver=$(sh_ 'settings get global low_power') | $(fgs) | $(state | tr '\n' ' ')"; done
 note "wake lock: $(lock)"
 note "notification: $(sh_ 'dumpsys notification --noredact' | grep -a 'pkg=com.vinext.voice' | head -1 | cut -c1-200)"
 for i in $(seq 90); do [ "$(last A)" = "A done 30" ] && break; sleep 3; done
@@ -36,13 +39,21 @@ sh_ "dumpsys deviceidle unforce; settings put global low_power 0; dumpsys batter
 note "== B: the reader starts to speak only when it is in the background"
 sh_ "am start -n probe.reader/reader.Main --es run B --ei count 3 --ei wait 25"
 sleep 6; sh_ "input keyevent KEYCODE_HOME"; for i in $(seq 40); do sleep 3; [ "$(last B)" = "B done 3" ] && break; done
-note "$(last B), errors $(errors) | $(fgs)| $(sh_ 'logcat -d -s VinextVoice' | grep -a 'without a foreground' | tail -1 | cut -c1-220)"
+note "$(last B), errors $(errors) | $(fgs)| $(why)"
 sh_ "am force-stop probe.reader; am force-stop com.vinext.voice; dumpsys deviceidle whitelist +com.vinext.voice"
 note "== C: the same with the battery exemption"
 sh_ "am start -n probe.reader/reader.Main --es run C --ei count 3 --ei wait 25"
 sleep 6; sh_ "input keyevent KEYCODE_HOME"; for i in $(seq 40); do sleep 3; [ -n "$(last C)" ] && break; done
 note "$(last C), errors $(errors) | $(fgs)"
 sh_ "am force-stop probe.reader; dumpsys deviceidle whitelist -com.vinext.voice"
+
+note "== D: reading without a foreground service or exemption, forced Doze"
+sh_ "am force-stop com.vinext.voice; am start -n probe.reader/reader.Main --es run D --ei count 15 --ei wait 20"
+sleep 6; sh_ "input keyevent KEYCODE_HOME; dumpsys battery unplug; settings put global low_power 1; input keyevent KEYCODE_SLEEP"
+for i in $(seq 30); do sleep 3; [ -n "$(last D)" ] && break; done
+note "$(last D) | $(sh_ 'dumpsys deviceidle force-idle')"
+for i in 1 2 3; do sleep 15; note "+$((i*15)) s: $(last D) | idle=$(sh_ 'dumpsys deviceidle get deep') | $(fgs) | $(state | tr '\n' ' ')| $(lock)"; done
+sh_ "dumpsys deviceidle unforce; dumpsys deviceidle disable all; settings put global low_power 0; dumpsys battery reset; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; am force-stop probe.reader; am force-stop com.vinext.voice"
 
 note "== screen"
 sh_ "am start -n com.vinext.voice/.MainActivity"; sleep 8; adb exec-out screencap -p > s1.png

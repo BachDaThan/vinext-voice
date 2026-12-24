@@ -34,7 +34,7 @@ class DeviceTest {
         val end = System.nanoTime() + 20_000_000_000L
         while (list.adapter!!.itemCount < 1090) { check(System.nanoTime() < end) { "${list.adapter!!.itemCount} voices" }; Thread.sleep(50) }
 
-        val slow = ArrayList<Double>()
+        val slow = java.util.concurrent.CopyOnWriteArrayList<Double>()
         var begun = 0L
         inst.runOnMainSync {
             android.os.Looper.getMainLooper().setMessageLogging { line ->
@@ -52,7 +52,7 @@ class DeviceTest {
         typing.sort()
         log("typing ${typing.size} keys: median %.1f ms, worst %.1f ms on the UI thread".format(typing[typing.size / 2], typing.last()))
         inst.waitForIdleSync()
-        synchronized(slow) { slow.clear() }
+        slow.clear()
         val frames = ArrayList<Long>()
         val tick = object : android.view.Choreographer.FrameCallback {
             override fun doFrame(t: Long) { frames += t; android.view.Choreographer.getInstance().postFrameCallback(this) }
@@ -69,11 +69,12 @@ class DeviceTest {
             android.view.Choreographer.getInstance().removeFrameCallback(tick)
             android.os.Looper.getMainLooper().setMessageLogging(null)
         }
-        slow.sort()
+        inst.waitForIdleSync()
+        val ui = slow.toList().sorted()
         val gaps = frames.zipWithNext { x, y -> (y - x) / 1e6 }.sorted()
-        log("scrolling 1090 rows both ways: ${rows.max()} rows exist; UI thread median %.1f, 99%% %.1f, worst %.1f ms".format(slow[slow.size / 2], slow[slow.size * 99 / 100], slow.last()))
+        log("scrolling 1090 rows both ways: ${rows.max()} rows exist; UI thread median %.1f, 99%% %.1f, worst %.1f ms".format(ui[ui.size / 2], ui[ui.size * 99 / 100], ui.last()))
         log("frame gaps on software graphics: median %.1f, 95%% %.1f, worst %.1f ms (${gaps.size} frames)".format(gaps[gaps.size / 2], gaps[gaps.size * 95 / 100], gaps.last()))
-        assertTrue(slow.last() < 1000)
+        assertTrue(ui.last() < 1000)
         inst.runOnMainSync { a.finish() }
     }
 
