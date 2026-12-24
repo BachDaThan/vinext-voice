@@ -1,0 +1,17 @@
+name: probe
+on:
+  push:
+    branches: ["arena/347a72a5-vinext-voice"]
+    paths: [".github/probe/**", ".github/workflows/probe.yml"]
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: bash .github/probe/run.sh
