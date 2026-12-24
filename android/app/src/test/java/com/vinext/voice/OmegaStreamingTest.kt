@@ -123,7 +123,7 @@ class OmegaStreamingTest {
             assertEquals("Apache-2.0", spec.license)
         }
         fun urls(id: String) = EngineCatalog.files(id, registry.voices).map { it.url }
-        assertTrue(urls("vieneu-nano")[0].endsWith("VieNeu-TTS-v3-Nano/resolve/main/text_encoder.onnx"))
+        assertTrue(urls("vieneu-nano")[0].endsWith("VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/text_encoder.onnx"))
         assertTrue(urls("vieneu-turbo").any { it.endsWith("/onnx_int8/vieneu_backbone_shared.data") })
         assertTrue(urls("vieneu-turbo").any { "MOSS-Audio-Tokenizer-Nano-ONNX/resolve/" in it })
         assertEquals(54, urls("kokoro").count { it.endsWith(".bin") })
