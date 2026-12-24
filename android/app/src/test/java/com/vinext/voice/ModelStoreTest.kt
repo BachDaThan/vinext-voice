@@ -73,6 +73,53 @@ class ModelStoreTest {
     // -------------------------------------------------------- download
 
     @Test
+    fun brokenDownloadKeepsTheFilesThatAreComplete() {
+        fun sha(bytes: ByteArray) = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString("") { "%02x".format(it) }
+        val first = ByteArray(5000) { (it * 7).toByte() }
+        val second = ByteArray(3000) { (it * 3).toByte() }
+        val source = payload("a.bin", first)
+        val missing = File(tmp.root, "b.bin")
+        val files = listOf(
+            ModelStore.FileSpec("a.onnx", fileUrl(source), sha(first), 5000),
+            ModelStore.FileSpec("b.onnx", fileUrl(missing), sha(second), 3000),
+        )
+        val root = File(tmp.root, "models")
+        ModelStore(root).apply {
+            register(spec(files = files))
+            try {
+                download("vieneu-nano")
+                fail("the second file is not there")
+            } catch (e: java.io.IOException) {
+                assertEquals(ModelStore.State.NOT_DOWNLOADED, state("vieneu-nano"))
+            }
+        }
+
+        // The app restarts, the network is back, and the first file is not fetched again.
+        source.delete()
+        missing.writeBytes(second)
+        val store = ModelStore(root).apply { register(spec(files = files)) }
+        var last = 0L to 0L
+        store.download("vieneu-nano") { done, total -> last = done to total }
+        assertEquals(ModelStore.State.READY, store.state("vieneu-nano"))
+        assertEquals(8000L to 8000L, last)
+        assertTrue(first.contentEquals(File(store.dirFor("vieneu-nano"), "a.onnx").readBytes()))
+    }
+
+    @Test
+    fun damagedFileIsFetchedAgain() {
+        val good = ByteArray(4000) { it.toByte() }
+        val sha = java.security.MessageDigest.getInstance("SHA-256").digest(good).joinToString("") { "%02x".format(it) }
+        val store = ModelStore(File(tmp.root, "models"))
+        store.register(spec(files = listOf(ModelStore.FileSpec("a.onnx", fileUrl(payload("a.bin", good)), sha, 4000))))
+        val dest = File(store.dirFor("vieneu-nano"), "a.onnx")
+        dest.parentFile!!.mkdirs()
+        dest.writeBytes(ByteArray(4000))
+        store.download("vieneu-nano")
+        assertTrue(good.contentEquals(dest.readBytes()))
+    }
+
+    @Test
     fun downloadFileStreamsWithShaVerifyAndAtomicRename() {
         val store = ModelStore(File(tmp.root, "models"))
         val body = ByteArray(200_000) { (it % 251).toByte() }

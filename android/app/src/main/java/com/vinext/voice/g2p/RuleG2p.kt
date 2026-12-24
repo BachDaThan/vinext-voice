@@ -79,7 +79,9 @@ abstract class RuleG2p(rules: String) : G2p {
         val out = StringBuilder()
         var i = 0
         while (i < word.length) {
-            var length = 1
+            // Whole characters: Android's regex engine crashes the process when
+            // a match starts between the two halves of one, as in "𠮷".
+            var length = Character.charCount(word.codePointAt(i))
             for ((pattern, sound) in rules) {
                 val m = pattern.matchAt(word, i) ?: continue
                 if (m.value.isEmpty()) continue

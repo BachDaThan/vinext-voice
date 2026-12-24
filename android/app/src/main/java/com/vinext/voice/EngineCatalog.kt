@@ -25,7 +25,7 @@ object EngineCatalog {
     const val TURBO = "vieneu-turbo"
     const val KOKORO = "kokoro"
 
-    /** Best first, for the control panel. */
+    /** In the order of the control panel; the smallest phone can start with the first. */
     val ENGINES: List<String> = listOf(NANO, TURBO, KOKORO)
 
     /** A HuggingFace repo at a revision the app was tested with. */
