@@ -2,7 +2,7 @@
 """Download VieNeu Turbo and render reference audio with the Python SDK.
 
 TurboModelParityTest.kt then speaks the same text on the same weights and
-compares the scores of every code as well as the audio.
+compares what goes into the networks and what comes out of them.
 Needs access to huggingface.co, so it runs in GitHub Actions.
 
     pip install --no-deps vieneu==3.9.0
@@ -21,7 +21,7 @@ import numpy as np
 CASES = [
     {"text": "Xin chào các bạn, hôm nay trời đẹp quá.", "voice": "Hải Đăng"},
     {"text": "Có 42 học sinh trong lớp, tổng cộng 1.500.000đ.", "voice": "Mai Anh"},
-    {"text": "Hắn cười lớn: [cười] Ngươi là ai?", "voice": "Adam"},
+    {"text": "Hắn nói [thở dài] rồi đi thẳng vào nhà.", "voice": "Adam"},
 ]
 
 
@@ -45,8 +45,23 @@ def main(out: Path) -> None:
         (Path(vieneu.__file__).parent / "assets/voices_v3_turbo.json").read_text("utf-8"),
     )["presets"]
 
-    # The model feeds on its own output, so a rounding error that flips one code
-    # changes everything after it. The test therefore replays these codes.
+    # The model feeds on its own output and its weights are int8, so the smallest
+    # rounding error grows until a code flips and changes everything after it. The
+    # test therefore replays these inputs and codes.
+    inputs: list[np.ndarray] = []
+
+    class Recorder:
+        def __init__(self, session, name):
+            self.session, self.name = session, name
+
+        def run(self, outputs, feed):
+            inputs.append(np.ravel(feed[self.name]).astype("<f4"))
+            return self.session.run(outputs, feed)
+
+    engine.sess_pre = Recorder(engine.sess_pre, "inputs_embeds")
+    engine.sess_dec = Recorder(engine.sess_dec, "inputs_embeds")
+    engine.sess_ac = Recorder(engine.sess_ac, "token_emb")
+
     sampled: list[tuple[np.ndarray, int]] = []
     sample = engine._sample
 
@@ -64,16 +79,19 @@ def main(out: Path) -> None:
         phonemes = phonemize_text_with_emotions(chunks[0])
         voice = presets[case["voice"]]
         sampled.clear()
+        inputs.clear()
         np.random.seed(i)
         wav = engine.infer(
             phonemes, ref_codes=np.asarray(voice["codes"]), speaker_emb=voice["speaker_emb"],
         )
+        np.concatenate(inputs).tofile(out / f"case{i}.inputs.f32")
         np.stack([scores for scores, _ in sampled]).tofile(out / f"case{i}.logits.f32")
         wav.astype("<f4").tofile(out / f"case{i}.f32")
         ids = engine.tokenizer.encode(phonemes, add_special_tokens=False).ids
         manifest.append({
             **case, "phonemes": phonemes, "ids": ids, "wav": f"case{i}.f32",
             "codes": [code for _, code in sampled], "logits": f"case{i}.logits.f32",
+            "inputs": f"case{i}.inputs.f32",
         })
         print(f"case {i}: {len(wav) / 48000:.2f} s  {phonemes}")
     (out / "cases.json").write_text(json.dumps(manifest, ensure_ascii=False), "utf-8")

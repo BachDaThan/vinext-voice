@@ -21,21 +21,38 @@ class TurboModelParityTest {
     private val real = RealModel()
     private val voices = TurboVoices.parse(TestIo.asset("voices/turbo_voices.bin").readBytes())
 
-    /** Runs the real networks, but goes on with the codes that Python sampled. */
+    /**
+     * Runs the real networks on exactly the inputs and codes that Python had,
+     * after checking that ours are the same but for rounding.
+     */
     private inner class Replay(
-        private val graphs: TurboGraphs, private val codes: List<Int>, private val scores: FloatArray,
+        private val graphs: TurboGraphs,
+        private val codes: List<Int>,
+        private val scores: FloatArray,
+        private val inputs: FloatArray,
     ) : TurboGraphs by graphs {
-        var at = 0
-        var agreed = 0
-        var worst = 0.0
+        var code = 0
+        var input = 0
+        var worstScore = 0.0
+        var worstInput = 0.0
+
+        private fun recorded(ours: FloatArray): FloatArray {
+            val theirs = inputs.copyOfRange(input, input + ours.size)
+            input += ours.size
+            worstInput = maxOf(worstInput, real.error(theirs, ours))
+            return theirs
+        }
+
+        override fun prefill(embeddings: FloatArray, rows: Int) = graphs.prefill(recorded(embeddings), rows)
+        override fun step(embedding: FloatArray, position: Int) = graphs.step(recorded(embedding), position)
+        override fun startFrame(embeddings: FloatArray) = graphs.startFrame(recorded(embeddings))
+        override fun continueFrame(embedding: FloatArray, position: Int) =
+            graphs.continueFrame(recorded(embedding), position)
 
         override fun audioLogits(codebook: Int, hidden: FloatArray): FloatArray {
             val got = graphs.audioLogits(codebook, hidden)
-            val want = scores.copyOfRange(at * got.size, (at + 1) * got.size)
-            worst = maxOf(worst, real.error(want, got))
-            fun best(x: FloatArray) = x.indices.maxByOrNull { x[it] }
-            if (best(got) == best(want)) agreed++
-            return FloatArray(got.size) { if (it == codes[at]) 1e6f else 0f }.also { at++ }
+            worstScore = maxOf(worstScore, real.error(scores.copyOfRange(code * got.size, (code + 1) * got.size), got))
+            return FloatArray(got.size) { if (it == codes[code]) 1e6f else 0f }.also { code++ }
         }
     }
 
@@ -50,12 +67,16 @@ class TurboModelParityTest {
                 assertEquals(text, c.getString("phonemes"), TurboSynthesizer.markup(phonemes))
                 assertEquals(text, ints(c, "ids"), tokenizer.encode(TurboSynthesizer.markup(phonemes)).toList())
 
-                val replay = Replay(graphs, ints(c, "codes"), real.floats(c.getString("logits")))
+                val replay = Replay(
+                    graphs, ints(c, "codes"), real.floats(c.getString("logits")), real.floats(c.getString("inputs")),
+                )
                 var got = FloatArray(0)
                 TurboSynthesizer(config, tokenizer, replay)
                     .synthesize(phonemes, voices[c.getString("voice")]!!) { got += it }
-                real.report("$text: worst score error %.5f, ${replay.agreed} of ${replay.at} codes agree".format(replay.worst))
-                assertEquals("as many codes as Python", ints(c, "codes").size, replay.at)
+                real.report("$text: inputs differ by %.7f, scores by %.7f".format(replay.worstInput, replay.worstScore))
+                assertTrue("inputs differ by ${replay.worstInput}", replay.worstInput < 1e-4)
+                assertTrue("scores differ by ${replay.worstScore}", replay.worstScore < 1e-3)
+                assertEquals("as many codes as Python", ints(c, "codes").size, replay.code)
                 real.compare(c, got, TurboSynthesizer.SAMPLE_RATE)
             }
         }
