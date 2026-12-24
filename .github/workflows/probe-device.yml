@@ -2,7 +2,7 @@ name: probe-device
 on:
   push:
     branches: ["arena/**"]
-    paths: [".github/probe/**"]
+    paths: [".github/probe/device/**", ".github/probe/reader/**"]
 jobs:
   device:
     runs-on: ubuntu-latest
