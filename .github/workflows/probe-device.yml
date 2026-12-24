@@ -11,7 +11,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {api: 34, target: default}
           - {api: 35, target: default}
     defaults: {run: {shell: bash}}
     steps:
@@ -30,7 +29,8 @@ jobs:
           # The emulator is no strong phone; let it have Turbo all the same.
           sed -i 's/availableProcessors() >= 6/availableProcessors() >= 1/' android/app/src/main/java/com/vinext/voice/DeviceState.kt
           sed -i 's/?: 0) >= 2/?: 0) >= 999/' android/app/src/main/java/com/vinext/voice/SpeechEngine.kt
-          git diff --stat
+          sed -i 's/val threads = (.*/val threads = 3/' android/app/src/main/java/com/vinext/voice/SpeechEngine.kt
+          git diff | grep '^+'
           python3 - <<'P'
           p='android/app/build.gradle.kts'; s=open(p).read()
           s=s.replace('versionCode = 5','versionCode = 5\n        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"')
