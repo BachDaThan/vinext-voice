@@ -1,0 +1,1312 @@
+{
+ "schema": "vinext-voice.pack/1",
+ "id": "pack_queen",
+ "file": "pack_8.json",
+ "title": "Ngự Tỷ & Băng Sơn",
+ "genre": "anime",
+ "license": "MIT",
+ "source": "MIT DSP seeds (this repo) applied on top of Apache-2.0 base voices; no weights and no audio bundled",
+ "base_engines": [
+  "vieneu-nano",
+  "vieneu-turbo"
+ ],
+ "count": 72,
+ "voices": [
+  {
+   "id": "pack_queen_lãnh_nguyệt_000",
+   "name": "Lãnh Nguyệt",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -3.691,
+    "speed": 0.963,
+    "brightness_db": -0.183,
+    "reverb_mix": 0.01,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_bạch_sương_001",
+   "name": "Bạch Sương",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -1.017,
+    "speed": 0.86,
+    "brightness_db": 4.712,
+    "reverb_mix": 0.088,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_mộ_dung_băng_tâm_002",
+   "name": "Mộ Dung Băng Tâm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -2.549,
+    "speed": 1.071,
+    "brightness_db": -0.451,
+    "reverb_mix": 0.12,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_thượng_quan_uyển_003",
+   "name": "Thượng Quan Uyển",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_tô_tuyết_kỳ_004",
+   "name": "Tô Tuyết Kỳ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -3.711,
+    "speed": 0.974,
+    "brightness_db": 0.481,
+    "reverb_mix": 0.006,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_hạ_vô_song_005",
+   "name": "Hạ Vô Song",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": -1.797,
+    "speed": 0.865,
+    "brightness_db": 3.37,
+    "reverb_mix": 0.072,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_diệp_thanh_ca_006",
+   "name": "Diệp Thanh Ca",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": -2.549,
+    "speed": 1.071,
+    "brightness_db": -0.451,
+    "reverb_mix": 0.12,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_lãnh_sương_007",
+   "name": "Lãnh Sương",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_bạch_băng_tâm_008",
+   "name": "Bạch Băng Tâm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -3.711,
+    "speed": 0.974,
+    "brightness_db": 0.481,
+    "reverb_mix": 0.006,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_mộ_dung_uyển_009",
+   "name": "Mộ Dung Uyển",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": -1.017,
+    "speed": 0.86,
+    "brightness_db": 4.712,
+    "reverb_mix": 0.088,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_thượng_quan_tuyết_kỳ_010",
+   "name": "Thượng Quan Tuyết Kỳ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -0.9,
+    "speed": 1.066,
+    "brightness_db": 2.937,
+    "reverb_mix": 0.216,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_tô_vô_song_011",
+   "name": "Tô Vô Song",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_hạ_thanh_ca_012",
+   "name": "Hạ Thanh Ca",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -3.747,
+    "speed": 0.942,
+    "brightness_db": 0.498,
+    "reverb_mix": 0.108,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_diệp_nhược_lan_013",
+   "name": "Diệp Nhược Lan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": -1.017,
+    "speed": 0.86,
+    "brightness_db": 4.712,
+    "reverb_mix": 0.088,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_lãnh_băng_tâm_014",
+   "name": "Lãnh Băng Tâm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -1.889,
+    "speed": 1.069,
+    "brightness_db": 0.105,
+    "reverb_mix": 0.094,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_bạch_uyển_015",
+   "name": "Bạch Uyển",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_mộ_dung_tuyết_kỳ_016",
+   "name": "Mộ Dung Tuyết Kỳ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": -3.747,
+    "speed": 0.942,
+    "brightness_db": 0.498,
+    "reverb_mix": 0.108,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_thượng_quan_vô_song_017",
+   "name": "Thượng Quan Vô Song",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": -1.017,
+    "speed": 0.86,
+    "brightness_db": 4.712,
+    "reverb_mix": 0.088,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_tô_thanh_ca_018",
+   "name": "Tô Thanh Ca",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -1.889,
+    "speed": 1.069,
+    "brightness_db": 0.105,
+    "reverb_mix": 0.094,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_hạ_nhược_lan_019",
+   "name": "Hạ Nhược Lan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_diệp_tử_yên_020",
+   "name": "Diệp Tử Yên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -3.711,
+    "speed": 0.974,
+    "brightness_db": 0.481,
+    "reverb_mix": 0.006,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_lãnh_uyển_021",
+   "name": "Lãnh Uyển",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -0.442,
+    "speed": 0.893,
+    "brightness_db": 4.461,
+    "reverb_mix": 0.205,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_bạch_tuyết_kỳ_022",
+   "name": "Bạch Tuyết Kỳ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": -2.511,
+    "speed": 1.072,
+    "brightness_db": 3.479,
+    "reverb_mix": 0.088,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_mộ_dung_vô_song_023",
+   "name": "Mộ Dung Vô Song",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_thượng_quan_thanh_ca_024",
+   "name": "Thượng Quan Thanh Ca",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": -3.711,
+    "speed": 0.974,
+    "brightness_db": 0.481,
+    "reverb_mix": 0.006,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_tô_nhược_lan_025",
+   "name": "Tô Nhược Lan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -1.732,
+    "speed": 0.941,
+    "brightness_db": 4.936,
+    "reverb_mix": 0.083,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_hạ_tử_yên_026",
+   "name": "Hạ Tử Yên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": -2.511,
+    "speed": 1.072,
+    "brightness_db": 3.479,
+    "reverb_mix": 0.088,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_diệp_lưu_ly_027",
+   "name": "Diệp Lưu Ly",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_lãnh_tuyết_kỳ_028",
+   "name": "Lãnh Tuyết Kỳ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": -3.711,
+    "speed": 0.974,
+    "brightness_db": 0.481,
+    "reverb_mix": 0.006,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_bạch_vô_song_029",
+   "name": "Bạch Vô Song",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -1.732,
+    "speed": 0.941,
+    "brightness_db": 4.936,
+    "reverb_mix": 0.083,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_mộ_dung_thanh_ca_030",
+   "name": "Mộ Dung Thanh Ca",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -1.997,
+    "speed": 1.076,
+    "brightness_db": 0.161,
+    "reverb_mix": 0.183,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_thượng_quan_nhược_lan_031",
+   "name": "Thượng Quan Nhược Lan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_tô_tử_yên_032",
+   "name": "Tô Tử Yên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": -3.799,
+    "speed": 0.969,
+    "brightness_db": -0.134,
+    "reverb_mix": 0.077,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_hạ_lưu_ly_033",
+   "name": "Hạ Lưu Ly",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -1.911,
+    "speed": 0.954,
+    "brightness_db": 4.979,
+    "reverb_mix": 0.068,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_diệp_kinh_hồng_034",
+   "name": "Diệp Kinh Hồng",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": -2.46,
+    "speed": 1.077,
+    "brightness_db": 0.252,
+    "reverb_mix": 0.185,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_lãnh_vô_song_035",
+   "name": "Lãnh Vô Song",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_bạch_thanh_ca_036",
+   "name": "Bạch Thanh Ca",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": -3.799,
+    "speed": 0.969,
+    "brightness_db": -0.134,
+    "reverb_mix": 0.077,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_mộ_dung_nhược_lan_037",
+   "name": "Mộ Dung Nhược Lan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": -1.911,
+    "speed": 0.954,
+    "brightness_db": 4.979,
+    "reverb_mix": 0.068,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_thượng_quan_tử_yên_038",
+   "name": "Thượng Quan Tử Yên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": -1.902,
+    "speed": 1.066,
+    "brightness_db": 3.26,
+    "reverb_mix": 0.125,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_tô_lưu_ly_039",
+   "name": "Tô Lưu Ly",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_hạ_kinh_hồng_040",
+   "name": "Hạ Kinh Hồng",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": -3.749,
+    "speed": 0.973,
+    "brightness_db": -2.957,
+    "reverb_mix": 0.03,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_diệp_nguyệt_041",
+   "name": "Diệp Nguyệt",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": -0.808,
+    "speed": 0.862,
+    "brightness_db": 2.203,
+    "reverb_mix": 0.194,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_lãnh_thanh_ca_042",
+   "name": "Lãnh Thanh Ca",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -0.977,
+    "speed": 0.971,
+    "brightness_db": 0.527,
+    "reverb_mix": 0.236,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_bạch_nhược_lan_043",
+   "name": "Bạch Nhược Lan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_mộ_dung_tử_yên_044",
+   "name": "Mộ Dung Tử Yên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": -3.749,
+    "speed": 0.973,
+    "brightness_db": -2.957,
+    "reverb_mix": 0.03,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_thượng_quan_lưu_ly_045",
+   "name": "Thượng Quan Lưu Ly",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": -0.808,
+    "speed": 0.862,
+    "brightness_db": 2.203,
+    "reverb_mix": 0.194,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_tô_kinh_hồng_046",
+   "name": "Tô Kinh Hồng",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": -0.92,
+    "speed": 1.079,
+    "brightness_db": -0.303,
+    "reverb_mix": 0.21,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_hạ_nguyệt_047",
+   "name": "Hạ Nguyệt",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_diệp_sương_048",
+   "name": "Diệp Sương",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -3.783,
+    "speed": 0.911,
+    "brightness_db": -2.986,
+    "reverb_mix": 0.09,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_lãnh_nhược_lan_049",
+   "name": "Lãnh Nhược Lan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": 0.194,
+    "speed": 0.863,
+    "brightness_db": 1.88,
+    "reverb_mix": 0.125,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_bạch_tử_yên_050",
+   "name": "Bạch Tử Yên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": -0.741,
+    "speed": 1.064,
+    "brightness_db": -0.346,
+    "reverb_mix": 0.225,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_mộ_dung_lưu_ly_051",
+   "name": "Mộ Dung Lưu Ly",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_thượng_quan_kinh_hồng_052",
+   "name": "Thượng Quan Kinh Hồng",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": -3.797,
+    "speed": 0.938,
+    "brightness_db": -0.179,
+    "reverb_mix": 0.035,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_tô_nguyệt_053",
+   "name": "Tô Nguyệt",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": -1.677,
+    "speed": 0.862,
+    "brightness_db": 4.157,
+    "reverb_mix": 0.113,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_hạ_sương_054",
+   "name": "Hạ Sương",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": -2.498,
+    "speed": 1.076,
+    "brightness_db": 0.323,
+    "reverb_mix": 0.217,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_diệp_băng_tâm_055",
+   "name": "Diệp Băng Tâm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_lãnh_tử_yên_056",
+   "name": "Lãnh Tử Yên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": -3.797,
+    "speed": 0.938,
+    "brightness_db": -0.179,
+    "reverb_mix": 0.035,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_bạch_lưu_ly_057",
+   "name": "Bạch Lưu Ly",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": -1.677,
+    "speed": 0.862,
+    "brightness_db": 4.157,
+    "reverb_mix": 0.113,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_mộ_dung_kinh_hồng_058",
+   "name": "Mộ Dung Kinh Hồng",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": -2.34,
+    "speed": 1.074,
+    "brightness_db": 1.04,
+    "reverb_mix": 0.226,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_thượng_quan_nguyệt_059",
+   "name": "Thượng Quan Nguyệt",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_tô_sương_060",
+   "name": "Tô Sương",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": -3.749,
+    "speed": 0.973,
+    "brightness_db": -2.957,
+    "reverb_mix": 0.03,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_hạ_băng_tâm_061",
+   "name": "Hạ Băng Tâm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -0.086,
+    "speed": 0.867,
+    "brightness_db": 4.376,
+    "reverb_mix": 0.075,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_diệp_uyển_062",
+   "name": "Diệp Uyển",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": -2.34,
+    "speed": 1.074,
+    "brightness_db": 1.04,
+    "reverb_mix": 0.226,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_lãnh_lưu_ly_063",
+   "name": "Lãnh Lưu Ly",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": 1.273,
+    "speed": 0.905,
+    "brightness_db": -3.419,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_bạch_kinh_hồng_064",
+   "name": "Bạch Kinh Hồng",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -1.828,
+    "speed": 0.978,
+    "brightness_db": -0.773,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_mộ_dung_nguyệt_065",
+   "name": "Mộ Dung Nguyệt",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 0.179,
+    "speed": 0.89,
+    "brightness_db": 1.087,
+    "reverb_mix": 0.212,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_thượng_quan_sương_066",
+   "name": "Thượng Quan Sương",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -0.9,
+    "speed": 1.066,
+    "brightness_db": 2.937,
+    "reverb_mix": 0.216,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_tô_băng_tâm_067",
+   "name": "Tô Băng Tâm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": -0.785,
+    "speed": 0.961,
+    "brightness_db": -3.44,
+    "reverb_mix": 0.01,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_hạ_uyển_068",
+   "name": "Hạ Uyển",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "ngự tỷ trầm ấm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -2.206,
+    "speed": 0.944,
+    "brightness_db": 0.012,
+    "reverb_mix": 0.007,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_diệp_tuyết_kỳ_069",
+   "name": "Diệp Tuyết Kỳ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "băng sơn mỹ nhân",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": 0.123,
+    "speed": 0.869,
+    "brightness_db": 1.866,
+    "reverb_mix": 0.182,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_lãnh_kinh_hồng_070",
+   "name": "Lãnh Kinh Hồng",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "nữ vương kiêu ngạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": -0.741,
+    "speed": 1.064,
+    "brightness_db": -0.346,
+    "reverb_mix": 0.225,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_queen_bạch_nguyệt_071",
+   "name": "Bạch Nguyệt",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "chị gái dịu dàng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": -0.785,
+    "speed": 0.961,
+    "brightness_db": -3.44,
+    "reverb_mix": 0.01,
+    "radio": false
+   }
+  }
+ ]
+}

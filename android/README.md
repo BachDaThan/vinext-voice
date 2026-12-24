@@ -8,11 +8,13 @@ cách apps dùng Google TTS. `android.intent.action.TTS_SERVICE` +
 
 | Thành phần | Trạng thái |
 | --- | --- |
-| VieNeu Turbo: tiếng Việt 48 kHz, 25 giọng gốc + 111 biến tấu (tải khoảng 210 MB) | ✅ so với SDK Python trên trọng số thật (job CI `model`) |
-| VieNeu Nano: tiếng Việt 24 kHz, 11 giọng gốc + 109 biến tấu | ✅ như trên |
-| Kokoro: 8 ngôn ngữ, 24 kHz, 54 giọng gốc + 100 biến tấu (khoảng 205 MB) | ✅ như trên |
+| VieNeu Turbo: tiếng Việt 48 kHz, 25 giọng gốc + 582 biến tấu (tải khoảng 210 MB) | ✅ so với SDK Python trên trọng số thật (job CI `model`) |
+| VieNeu Nano: tiếng Việt 24 kHz, 11 giọng gốc + 262 biến tấu | ✅ như trên |
+| Kokoro: 8 ngôn ngữ, 24 kHz, 54 giọng gốc + 156 biến tấu (khoảng 205 MB) | ✅ như trên |
 | Chế độ Tự động / Chất lượng / Nhanh | ✅ xem dưới |
 | Đọc số, ngày, giờ, tiền, đơn vị, viết tắt | ✅ tiếng Việt so với sea-g2p; ngôn ngữ khác nằm trong G2P của ngôn ngữ đó |
+| Danh sách 1090 giọng: tìm không dấu, chip lọc, vùng / phong cách / gói | ✅ xem dưới |
+| Đọc khi tắt màn hình | ✅ trên máy ảo Android 14 và 15; máy thật chưa thử |
 | Router, chunker, G2P tiếng Việt | ✅ parity với Python |
 | Tốc độ và RAM trên điện thoại thật | ❓ chưa đo |
 
@@ -111,6 +113,8 @@ gradle -p android testPlainDebugUnitTest
   đến `release()` cuối, không bao giờ giật file khỏi phiên đang phát) +
   **disaster #4 Kotlin** (LicenseGuard chặn CC-BY-NC trước khi ghi disk) +
   download `file://` thật + SHA-256 + LRU close-on-evict.
+* `BlackSwanTest` — tìm trên 1090 giọng, tải và xóa gói dồn dập trong khi đọc và khi
+  bộ đếm 30 giây đang chạy, cập nhật gói cũ, 1000 seed với tín hiệu bất thường.
 * `OrtBackendTest` — **disaster #3** (thiếu NNAPI/NPU → probe trả `false`,
   không ném lỗi; select(): NNAPI > CPU, `forceCpu` thắng tất cả).
 * `OmegaStreamingTest` — cache đĩa, chế độ pin, danh sách file tải về.
@@ -125,8 +129,9 @@ Sinh lại vectors/asset: `python3 scripts/gen_android_assets.py` (cần sea-g2p
 ```bash
 gradle -p android assemblePlainDebug
 adb install -r android/app/build/outputs/apk/plain/debug/app-plain-debug.apk
-# Mở app -> "Gói engine" -> VieNeu Turbo hoặc Nano -> "Tải về" -> "Nghe thử".
-# Rồi "Mở cài đặt TTS hệ thống" -> chọn "ViNext Voice" -> quay lại app đọc.
+# Mở app -> "Tải về & cài đặt" -> tải VieNeu Turbo hoặc Nano và các gói giọng.
+# Bấm "Cho phép đọc nền", rồi "Mở cài đặt TTS hệ thống" -> chọn "ViNext Voice".
+# Tab "Giọng đọc": chạm vào một giọng để nghe thử.
 ```
 
 CI (`.github/workflows/android.yml`) chạy pytest + `testPlainDebugUnitTest`
@@ -155,6 +160,8 @@ android/
         │       ├── VinextVoiceService.kt     (TextToSpeechService)
         │       ├── SpeechEngine.kt           (dùng chung cho service và màn hình)
         │       ├── SpeechPlan.kt / IntlPlan.kt / ViNormalizer.kt / ViNumbers.kt
+        │       ├── VoiceCatalog.kt / VoiceListAdapter.kt (tìm, lọc, danh sách giọng)
+        │       ├── ReadingState.kt           (thông báo và wake lock khi đang đọc)
         │       ├── EngineMode.kt / DeviceState.kt (chọn Turbo hay Nano)
         │       ├── Router.kt / Chunker.kt / VoiceRegistry.kt
         │       ├── g2p/                      (tiếng Việt, IntlG2p cho 8 ngôn ngữ Kokoro)

@@ -32,12 +32,22 @@ class VinextVoiceService : TextToSpeechService() {
         // The framework asks for languages and voices inside super.onCreate().
         engine = SpeechEngine.get(this)
         super.onCreate()
+        engine.addIdleListener(onIdle)
     }
 
     override fun onDestroy() {
+        engine.removeIdleListener(onIdle)
         super.onDestroy()
-        engine.unloadIfIdle()
+        reading.end()
+        engine.unloadSoon()
     }
+
+    // ------------------------------------------------------------ background
+
+    private val reading by lazy { ReadingState(this) }
+
+    /** 30 s without speech: the models are unloaded and the notification goes. */
+    private val onIdle: () -> Unit = { reading.end() }
 
     // ------------------------------------------------------- language support
 
@@ -99,7 +109,7 @@ class VinextVoiceService : TextToSpeechService() {
     override fun onIsValidVoiceName(voiceName: String?): Int = onLoadVoice(voiceName)
 
     override fun onLoadVoice(voiceName: String?): Int =
-        if (engine.voices().any { it.id == voiceName }) TextToSpeech.SUCCESS else TextToSpeech.ERROR
+        if (engine.voice(voiceName) != null) TextToSpeech.SUCCESS else TextToSpeech.ERROR
 
     // --------------------------------------------------------------- synthesis
 
@@ -114,11 +124,13 @@ class VinextVoiceService : TextToSpeechService() {
             return
         }
         stopped = false
-        try {
-            synthesize(request, callback)
-        } catch (t: Throwable) {
-            Log.e(TAG, "synthesis failed", t)
-            callback.error(TextToSpeech.ERROR_SYNTHESIS)
+        reading.speak {
+            try {
+                synthesize(request, callback)
+            } catch (t: Throwable) {
+                Log.e(TAG, "synthesis failed", t)
+                callback.error(TextToSpeech.ERROR_SYNTHESIS)
+            }
         }
     }
 

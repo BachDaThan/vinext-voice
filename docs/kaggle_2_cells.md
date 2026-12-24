@@ -1,4 +1,4 @@
-# Kaggle 2 ô — render 320 giọng trên T4 x2 rồi tự push GitHub
+# Kaggle 2 ô — render 1000 giọng trên T4 x2 rồi tự push GitHub
 
 Copy lần lượt **Ô 1** và **Ô 2** vào một notebook Kaggle, chạy từ trên xuống.
 
@@ -16,23 +16,24 @@ Copy lần lượt **Ô 1** và **Ô 2** vào một notebook Kaggle, chạy từ
 
 | Engine | Seed | Giọng gốc | Chạy trên |
 |---|---|---|---|
-| Kokoro-82M (`pack_6`) | 100 | 54 | GPU, chia đều `cuda:0` / `cuda:1` |
-| VieNeu v3 Turbo | 111 | 25 | GPU, chia đều `cuda:0` / `cuda:1` |
-| VieNeu v3 Nano | 109 | 11 | **CPU** — SDK `vieneu` 3.9.0 không có đường GPU cho Nano |
+| Kokoro-82M (`pack_6`, `pack_14`) | 156 | 54 | GPU, chia đều `cuda:0` / `cuda:1` |
+| VieNeu v3 Turbo | 582 | 25 | GPU, chia đều `cuda:0` / `cuda:1` |
+| VieNeu v3 Nano | 262 | 11 | **CPU** — SDK `vieneu` 3.9.0 không có đường GPU cho Nano |
 
 - Mỗi giọng gốc chỉ render **một lần**, sau đó `apply_dsp_seed` tạo ra từng seed
-  (90 lần suy luận cho 320 giọng). DSP chạy bằng numpy/scipy trên CPU.
+  (90 lần suy luận cho 1000 giọng). DSP chạy bằng numpy/scipy trên CPU, mỗi GPU có
+  thêm 2 tiến trình lo phần này để card không phải chờ.
 - Mỗi tiến trình bị khoá vào một card bằng `CUDA_VISIBLE_DEVICES`, nên trong
   tiến trình đó card luôn tên là `cuda`; log và báo cáo ghi tên thật `cuda:0/1`.
-- 6 gói `voices/packs/*.json` là seed tất định, **đã có sẵn trong repo**. Ô 2 không
-  tạo giọng mới; nó render, kiểm tra chất lượng cả 320 seed và commit **một** file
+- 14 gói `voices/packs/*.json` là seed tất định, **đã có sẵn trong repo**. Ô 2 không
+  tạo giọng mới; nó render, kiểm tra chất lượng cả 1000 seed và commit **một** file
   `docs/kaggle_render_report.json`. File `.wav` nằm ngoài repo.
 
 ## Ô 1 — Setup
 
 ```python
 # ===== Ô 1: SETUP =====
-import os, shutil, subprocess, sys
+import json, os, shutil, subprocess, sys
 from pathlib import Path
 
 WORK = Path("/kaggle/working")
@@ -50,13 +51,15 @@ for p in WORK.iterdir():
 # 2) Clone main và kiểm tra có đủ file mà Ô 2 dùng
 run("git", "clone", "--branch", "main",
     "https://github.com/BachDaThan/vinext-voice.git", REPO)
-need = ["requirements.txt", "voices/registry.json",
-        *(f"voices/packs/pack_{i}.json" for i in range(1, 7)),
+index = REPO / "voices/registry.json"
+packs = json.loads(index.read_text(encoding="utf-8"))["packs"] if index.is_file() else []
+need = ["requirements.txt", "voices/registry.json", *(p["file"] for p in packs),
         *(f"scripts/{n}.py" for n in ("download_models", "gen_packs", "voice_fx", "audio_qc",
                                       "vi_text", "synth_vi", "synth_multi", "synth_anime"))]
 missing = [f for f in need if not (REPO / f).is_file()]
 if missing:
     raise SystemExit(f"Nhánh main chưa có mã nguồn, thiếu: {missing}")
+print(f"{len(packs)} gói, {sum(p['count'] for p in packs)} seed")
 
 # 3) Gói hệ thống + thư viện Python
 run("apt-get", "update", "-qq")
@@ -91,11 +94,11 @@ for engine in ("turbo", "nano", "kokoro"):
 print("\nÔ 1 XONG - chạy tiếp Ô 2.")
 ```
 
-## Ô 2 — Render 320 giọng trên 2 GPU, test, push
+## Ô 2 — Render 1000 giọng trên 2 GPU, test, push
 
 ```python
-# ===== Ô 2: RENDER 320 SEED (2 GPU) + TEST + PUSH =====
-import datetime, json, os, re, shutil, subprocess, sys, time
+# ===== Ô 2: RENDER 1000 SEED (2 GPU) + TEST + PUSH =====
+import datetime, json, os, re, shutil, signal, subprocess, sys, time
 from collections import Counter
 from pathlib import Path
 from kaggle_secrets import UserSecretsClient
@@ -131,18 +134,45 @@ print("Token hợp lệ, có quyền push.")
 # 2) Worker: mỗi GPU một tiến trình
 worker = TMP / "worker.py"
 worker.write_text(r'''
-import gc, json, sys, traceback
+import gc, json, multiprocessing, sys, traceback
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 REPO, WAVS, TMP, GPU = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), int(sys.argv[4])
 sys.path.insert(0, str(REPO))
 import numpy as np
-import torch
 from scripts.audio_qc import render_with_qc, save_wav
+from scripts.voice_fx import SAFE_DSP_LIMITS, apply_dsp_seed
+
+def colour(rec, seed, base, sr, chars):
+    """Một seed: DSP + kiểm tra + ghi WAV. Chạy ở tiến trình con, chỉ dùng CPU."""
+    try:
+        for k, (lo, hi) in SAFE_DSP_LIMITS.items():
+            if not lo <= float(seed["dsp"][k]) <= hi:
+                raise ValueError(f"{k}={seed['dsp'][k]} ngoài [{lo}, {hi}]")
+        y = apply_dsp_seed(base, sr, seed["dsp"])
+        if not np.isfinite(y).all() or np.abs(y).max() > 0.999:
+            raise RuntimeError("NaN hoặc đỉnh vượt 0.999")
+        y, qc = render_with_qc(lambda: y, sr, expected_chars=chars)
+        rec.update(sample_rate=sr, duration_s=round(len(y) / sr, 2),
+                   peak=round(float(qc.metrics.get("peak", 0)), 3), qc_issues=qc.issues)
+        bad = [s for s in qc.issues if s.startswith(("empty", "nan", "clipping"))]
+        if bad:
+            raise RuntimeError("; ".join(bad))
+        save_wav(WAVS / rec["pack"] / f"{seed['id']}.wav", y, sr)
+    except Exception as exc:
+        traceback.print_exc()
+        rec["error"] = f"{type(exc).__name__}: {exc}"[:300]
+    return rec
+
+# Tách tiến trình con TRƯỚC khi nạp torch: chúng không được dính tới CUDA.
+pool = ProcessPoolExecutor(2, mp_context=multiprocessing.get_context("fork"))
+list(pool.map(abs, [1, 2]))
+
+import torch
 from scripts.synth_multi import lang_to_code
 from scripts.synth_vi import SILENCE_SECONDS
 from scripts.vi_text import chunk_text, expand_pronunciation, prepare_text
-from scripts.voice_fx import SAFE_DSP_LIMITS, apply_dsp_seed
 
 assert torch.cuda.device_count() == 1, "worker phải bị khoá vào đúng 1 GPU"
 KOKORO = "hexgrad/Kokoro-82M"
@@ -163,8 +193,8 @@ registry = json.loads((REPO / "voices/registry.json").read_text(encoding="utf-8"
 
 # Gom seed theo giọng gốc; chia xen kẽ nên mỗi GPU nhận khoảng nửa mỗi engine.
 bases = {}
-for i in range(1, 7):
-    pack = json.loads((REPO / f"voices/packs/pack_{i}.json").read_text(encoding="utf-8"))
+for entry in registry["packs"]:
+    pack = json.loads((REPO / entry["file"]).read_text(encoding="utf-8"))
     for v in pack["voices"]:
         key = (v["engine"], v["base_voice"], v["lang"])
         bases.setdefault(key, []).append((pack["id"], v))
@@ -215,36 +245,35 @@ def render_base(name, voice, lang, text, sr):
         raise RuntimeError("engine không trả về audio")
     return audio
 
-with open(TMP / f"gpu{GPU}.jsonl", "w", encoding="utf-8") as out:
+with pool, open(TMP / f"gpu{GPU}.jsonl", "w", encoding="utf-8") as out:
+    def write(rec):
+        out.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        out.flush()
+
+    waiting = []
     for name, voice, lang in mine:
         sr = int(registry["engines"][name]["sample_rate"])
         device = "cpu" if name == "vieneu-nano" else f"cuda:{GPU}"
-        text, base = TEXT[lang], None
-        for pack_id, seed in bases[(name, voice, lang)]:
-            rec = dict(id=seed["id"], pack=pack_id, engine=name, base_voice=voice,
-                       lang=lang, device=device, error=None)
-            try:
-                for k, (lo, hi) in SAFE_DSP_LIMITS.items():
-                    if not lo <= float(seed["dsp"][k]) <= hi:
-                        raise ValueError(f"{k}={seed['dsp'][k]} ngoài [{lo}, {hi}]")
-                if base is None:                         # mỗi giọng gốc render 1 lần
-                    base = render_base(name, voice, lang, text, sr)
-                y = apply_dsp_seed(base, sr, seed["dsp"])
-                # Chữ Hán/kana: một ký tự đọc lâu hơn hẳn, bỏ phép đo giây/ký tự.
-                chars = None if lang in ("ja", "zh") else len(text)
-                y, qc = render_with_qc(lambda: y, sr, expected_chars=chars)
-                rec.update(sample_rate=sr, duration_s=round(len(y) / sr, 2),
-                           peak=round(float(qc.metrics.get("peak", 0)), 3), qc_issues=qc.issues)
-                bad = [s for s in qc.issues if s.startswith(("empty", "nan", "clipping"))]
-                if bad:
-                    raise RuntimeError("; ".join(bad))
-                save_wav(WAVS / pack_id / f"{seed['id']}.wav", y, sr)
-            except Exception as exc:
-                traceback.print_exc()
-                rec["error"] = f"{type(exc).__name__}: {exc}"[:300]
-            out.write(json.dumps(rec, ensure_ascii=False) + "\n")
-            out.flush()
-        print(f"[{device}] {name}:{voice} xong {len(bases[(name, voice, lang)])} seed", flush=True)
+        text, seeds = TEXT[lang], bases[(name, voice, lang)]
+        recs = [dict(id=seed["id"], pack=pack_id, engine=name, base_voice=voice,
+                     lang=lang, device=device, error=None) for pack_id, seed in seeds]
+        try:
+            base = render_base(name, voice, lang, text, sr)      # mỗi giọng gốc 1 lần
+        except Exception as exc:
+            traceback.print_exc()
+            for rec in recs:
+                write({**rec, "error": f"{type(exc).__name__}: {exc}"[:300]})
+            continue
+        # Chữ Hán/kana: một ký tự đọc lâu hơn hẳn, bỏ phép đo giây/ký tự.
+        chars = None if lang in ("ja", "zh") else len(text)
+        waiting += [pool.submit(colour, rec, seed, base, sr, chars)
+                    for rec, (_, seed) in zip(recs, seeds)]
+        print(f"[{device}] {name}:{voice} đọc xong, {len(seeds)} seed", flush=True)
+        for f in [f for f in waiting if f.done()]:
+            write(f.result())
+            waiting.remove(f)
+    for f in waiting:
+        write(f.result())
 ''', encoding="utf-8")
 
 t0 = time.time()
@@ -255,7 +284,7 @@ for gpu in (0, 1):
            "OMP_NUM_THREADS": "2"}
     procs.append(subprocess.Popen(
         [sys.executable, str(worker), str(REPO), str(WAVS), str(TMP), str(gpu)],
-        stdout=log, stderr=subprocess.STDOUT, env=env))
+        stdout=log, stderr=subprocess.STDOUT, env=env, start_new_session=True))
 
 def done(gpu):
     f = TMP / f"gpu{gpu}.jsonl"
@@ -269,29 +298,31 @@ try:
 finally:                                    # bấm Stop thì không để tiến trình mồ côi
     for p in procs:
         if p.poll() is None:
-            p.kill()
+            os.killpg(p.pid, signal.SIGKILL)   # cả tiến trình DSP con
 for gpu, p in enumerate(procs):
     if p.returncode:
         print((TMP / f"gpu{gpu}.log").read_text()[-6000:])
         raise RuntimeError(f"Worker cuda:{gpu} chết (mã {p.returncode}), xem log ở trên")
 
-# 3) Gộp kết quả, bắt buộc đủ 320 seed và không lỗi cứng
+# 3) Gộp kết quả, bắt buộc đủ mọi seed và không lỗi cứng
 seeds = [json.loads(line) for gpu in (0, 1)
          for line in (TMP / f"gpu{gpu}.jsonl").read_text(encoding="utf-8").splitlines()]
 seeds.sort(key=lambda r: (r["pack"], r["id"]))
-expected = {v["id"] for i in range(1, 7) for v in
-            json.loads((REPO / f"voices/packs/pack_{i}.json").read_text(encoding="utf-8"))["voices"]}
-assert len(expected) == 320 and {r["id"] for r in seeds} == expected and len(seeds) == 320, len(seeds)
+packs = json.loads((REPO / "voices/registry.json").read_text(encoding="utf-8"))["packs"]
+expected = {v["id"] for p in packs for v in
+            json.loads((REPO / p["file"]).read_text(encoding="utf-8"))["voices"]}
+N = len(expected)
+assert N >= 1000 and {r["id"] for r in seeds} == expected and len(seeds) == N, (N, len(seeds))
 failed = [r for r in seeds if r["error"]]
 warned = [r for r in seeds if not r["error"] and r["qc_issues"]]
-print(f"Render: {len(seeds) - len(failed)}/320 | hard_failures = {len(failed)} | "
+print(f"Render: {N - len(failed)}/{N} | hard_failures = {len(failed)} | "
       f"cảnh báo QC = {len(warned)} | {dict(Counter(r['device'] for r in seeds))}")
 for r in (failed + warned)[:20]:
     print("  -", r["id"], r["error"] or r["qc_issues"])
 if failed:
     raise RuntimeError(f"Có seed lỗi, KHÔNG push. Log đầy đủ: {TMP}/gpu0.log, {TMP}/gpu1.log")
 
-# 4) Pack phải tái lập y hệt, và bộ test 125 phải pass
+# 4) Pack phải tái lập y hệt, và toàn bộ test Python phải pass
 subprocess.run([sys.executable, "scripts/gen_packs.py"], cwd=REPO, check=True)
 assert not git("status", "--porcelain", "--", "voices"), "gen_packs.py làm đổi voices/, dừng lại"
 t = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
@@ -299,7 +330,7 @@ t = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests",
 m = re.search(r"Ran (\d+) tests", t.stdout)
 ran = int(m.group(1)) if m else 0
 print(t.stdout[-300:])
-if t.returncode or ran < 125:
+if t.returncode or ran < 132:
     print(t.stdout[-6000:])
     raise RuntimeError(f"Test không đạt (chạy {ran}), KHÔNG push")
 
@@ -321,7 +352,7 @@ git("reset", "-q")
 git("add", "--", REPORT)
 staged = git("diff", "--cached", "--name-only").splitlines()
 assert staged == [REPORT], f"Có file lạ trong commit: {staged}"
-git("commit", "-m", "Kaggle T4 x2: render 320/320 voice seeds, hard_failures=0")
+git("commit", "-m", f"Kaggle T4 x2: render {N}/{N} voice seeds, hard_failures=0")
 git("fetch", "origin", "main")
 git("rebase", "origin/main")
 git("push", PUSH_URL, "HEAD:main", env=push_env)
@@ -343,9 +374,9 @@ print(f"Nghe thử: tải {WAVS}.zip ở tab Output của Kaggle")
 3. Giải nén được `app-plain-debug.apk`. Trên máy build, file này nằm ở
    `android/app/build/outputs/apk/plain/debug/app-plain-debug.apk`.
 
-> Cả 320 giọng đều đọc được trên điện thoại sau khi bấm **Tải về** trong app: 111
-> giọng cần gói VieNeu Turbo, 109 cần VieNeu Nano, 100 cần Kokoro. Điện thoại tự
-> tạo giọng, không dùng file từ Kaggle; `voice_samples.zip` của Ô 2 chỉ để nghe
+> Cả 1000 giọng đều đọc được trên điện thoại sau khi bấm **Tải về** trong app:
+> 156 giọng cần Kokoro, 844 giọng Việt cần VieNeu Turbo hoặc VieNeu Nano (thiếu
+> một trong hai thì bản kia đọc thay). Điện thoại tự tạo giọng, không dùng file từ Kaggle; `voice_samples.zip` của Ô 2 chỉ để nghe
 > thử. Kaggle chạy Turbo bản đầy đủ trên GPU, điện thoại chạy bản nén int8, nên
 > hai bên không giống nhau từng mẫu âm thanh.
 

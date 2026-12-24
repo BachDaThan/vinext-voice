@@ -1,0 +1,967 @@
+{
+ "schema": "vinext-voice.pack/1",
+ "id": "pack_world",
+ "file": "pack_14.json",
+ "title": "Đa Ngôn Ngữ Âu · Ấn · Mỹ Latinh",
+ "genre": "intl",
+ "license": "MIT",
+ "source": "MIT DSP seeds (this repo) applied on top of Apache-2.0 base voices; no weights and no audio bundled",
+ "base_engines": [
+  "kokoro"
+ ],
+ "count": 56,
+ "voices": [
+  {
+   "id": "pack_world_em_alex_000",
+   "name": "Alex (Tây Ban Nha) · kể chuyện trầm ấm",
+   "lang": "es",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "em_alex",
+   "dsp": {
+    "pitch_st": -2.983,
+    "speed": 0.911,
+    "brightness_db": -3.488,
+    "reverb_mix": 0.11,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_ef_dora_001",
+   "name": "Dora (Tây Ban Nha) · trẻ trung tươi sáng",
+   "lang": "es",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "ef_dora",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_em_santa_002",
+   "name": "Santa (Tây Ban Nha) · sử thi vang vọng",
+   "lang": "es",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "em_santa",
+   "dsp": {
+    "pitch_st": -4.17,
+    "speed": 0.859,
+    "brightness_db": -0.889,
+    "reverb_mix": 0.376,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_ff_siwis_003",
+   "name": "Siwis (Pháp) · dẫn chương trình",
+   "lang": "fr",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "ff_siwis",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_hm_omega_004",
+   "name": "Omega (Ấn Độ) · đài phát thanh cũ",
+   "lang": "hi",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "hm_omega",
+   "dsp": {
+    "pitch_st": -2.498,
+    "speed": 1.062,
+    "brightness_db": 1.276,
+    "reverb_mix": 0.077,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_world_hm_psi_005",
+   "name": "Psi (Ấn Độ) · kể chuyện trầm ấm",
+   "lang": "hi",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "hm_psi",
+   "dsp": {
+    "pitch_st": -2.983,
+    "speed": 0.911,
+    "brightness_db": -3.488,
+    "reverb_mix": 0.11,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_hf_alpha_006",
+   "name": "Alpha (Ấn Độ) · trẻ trung tươi sáng",
+   "lang": "hi",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "hf_alpha",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_im_nicola_007",
+   "name": "Nicola (Ý) · sử thi vang vọng",
+   "lang": "it",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "im_nicola",
+   "dsp": {
+    "pitch_st": -4.17,
+    "speed": 0.859,
+    "brightness_db": -0.889,
+    "reverb_mix": 0.376,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_hf_beta_008",
+   "name": "Beta (Ấn Độ) · dẫn chương trình",
+   "lang": "hi",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "hf_beta",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_pm_alex_009",
+   "name": "Alex (Brazil) · đài phát thanh cũ",
+   "lang": "pt-BR",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "pm_alex",
+   "dsp": {
+    "pitch_st": -2.498,
+    "speed": 1.062,
+    "brightness_db": 1.276,
+    "reverb_mix": 0.077,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_world_pm_santa_010",
+   "name": "Santa (Brazil) · kể chuyện trầm ấm",
+   "lang": "pt-BR",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "pm_santa",
+   "dsp": {
+    "pitch_st": -2.983,
+    "speed": 0.911,
+    "brightness_db": -3.488,
+    "reverb_mix": 0.11,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_if_sara_011",
+   "name": "Sara (Ý) · trẻ trung tươi sáng",
+   "lang": "it",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "if_sara",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_em_alex_012",
+   "name": "Alex (Tây Ban Nha) · sử thi vang vọng",
+   "lang": "es",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "em_alex",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_pf_dora_013",
+   "name": "Dora (Brazil) · dẫn chương trình",
+   "lang": "pt-BR",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "pf_dora",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_em_santa_014",
+   "name": "Santa (Tây Ban Nha) · đài phát thanh cũ",
+   "lang": "es",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "em_santa",
+   "dsp": {
+    "pitch_st": -2.498,
+    "speed": 1.062,
+    "brightness_db": 1.276,
+    "reverb_mix": 0.077,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_world_hm_omega_015",
+   "name": "Omega (Ấn Độ) · kể chuyện trầm ấm",
+   "lang": "hi",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "hm_omega",
+   "dsp": {
+    "pitch_st": -2.968,
+    "speed": 0.883,
+    "brightness_db": -2.893,
+    "reverb_mix": 0.045,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_ff_siwis_016",
+   "name": "Siwis (Pháp) · trẻ trung tươi sáng",
+   "lang": "fr",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "ff_siwis",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_hm_psi_017",
+   "name": "Psi (Ấn Độ) · sử thi vang vọng",
+   "lang": "hi",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "hm_psi",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_ef_dora_018",
+   "name": "Dora (Tây Ban Nha) · dẫn chương trình",
+   "lang": "es",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "ef_dora",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_im_nicola_019",
+   "name": "Nicola (Ý) · đài phát thanh cũ",
+   "lang": "it",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "im_nicola",
+   "dsp": {
+    "pitch_st": -2.498,
+    "speed": 1.062,
+    "brightness_db": 1.276,
+    "reverb_mix": 0.077,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_world_pm_alex_020",
+   "name": "Alex (Brazil) · kể chuyện trầm ấm",
+   "lang": "pt-BR",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "pm_alex",
+   "dsp": {
+    "pitch_st": -2.968,
+    "speed": 0.883,
+    "brightness_db": -2.893,
+    "reverb_mix": 0.045,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_hf_beta_021",
+   "name": "Beta (Ấn Độ) · trẻ trung tươi sáng",
+   "lang": "hi",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "hf_beta",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_pm_santa_022",
+   "name": "Santa (Brazil) · sử thi vang vọng",
+   "lang": "pt-BR",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "pm_santa",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_hf_alpha_023",
+   "name": "Alpha (Ấn Độ) · dẫn chương trình",
+   "lang": "hi",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "hf_alpha",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_em_alex_024",
+   "name": "Alex (Tây Ban Nha) · đài phát thanh cũ",
+   "lang": "es",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "em_alex",
+   "dsp": {
+    "pitch_st": -2.338,
+    "speed": 1.07,
+    "brightness_db": 1.979,
+    "reverb_mix": 0.006,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_world_em_santa_025",
+   "name": "Santa (Tây Ban Nha) · kể chuyện trầm ấm",
+   "lang": "es",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "em_santa",
+   "dsp": {
+    "pitch_st": -2.309,
+    "speed": 0.882,
+    "brightness_db": -2.477,
+    "reverb_mix": 0.026,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_pf_dora_026",
+   "name": "Dora (Brazil) · trẻ trung tươi sáng",
+   "lang": "pt-BR",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "pf_dora",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_hm_omega_027",
+   "name": "Omega (Ấn Độ) · sử thi vang vọng",
+   "lang": "hi",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "hm_omega",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_if_sara_028",
+   "name": "Sara (Ý) · dẫn chương trình",
+   "lang": "it",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "if_sara",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_hm_psi_029",
+   "name": "Psi (Ấn Độ) · đài phát thanh cũ",
+   "lang": "hi",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "hm_psi",
+   "dsp": {
+    "pitch_st": -2.338,
+    "speed": 1.07,
+    "brightness_db": 1.979,
+    "reverb_mix": 0.006,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_world_im_nicola_030",
+   "name": "Nicola (Ý) · kể chuyện trầm ấm",
+   "lang": "it",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "im_nicola",
+   "dsp": {
+    "pitch_st": -2.309,
+    "speed": 0.882,
+    "brightness_db": -2.477,
+    "reverb_mix": 0.026,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_ef_dora_031",
+   "name": "Dora (Tây Ban Nha) · trẻ trung tươi sáng 2",
+   "lang": "es",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "ef_dora",
+   "dsp": {
+    "pitch_st": 0.889,
+    "speed": 1.112,
+    "brightness_db": 3.983,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_pm_alex_032",
+   "name": "Alex (Brazil) · sử thi vang vọng",
+   "lang": "pt-BR",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "pm_alex",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_ff_siwis_033",
+   "name": "Siwis (Pháp) · dẫn chương trình 2",
+   "lang": "fr",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "ff_siwis",
+   "dsp": {
+    "pitch_st": 0.892,
+    "speed": 1.155,
+    "brightness_db": 1.238,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_pm_santa_034",
+   "name": "Santa (Brazil) · đài phát thanh cũ",
+   "lang": "pt-BR",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "pm_santa",
+   "dsp": {
+    "pitch_st": -2.338,
+    "speed": 1.07,
+    "brightness_db": 1.979,
+    "reverb_mix": 0.006,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_world_em_alex_035",
+   "name": "Alex (Tây Ban Nha) · kể chuyện trầm ấm 2",
+   "lang": "es",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "em_alex",
+   "dsp": {
+    "pitch_st": -0.927,
+    "speed": 0.885,
+    "brightness_db": -3.431,
+    "reverb_mix": 0.038,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_hf_alpha_036",
+   "name": "Alpha (Ấn Độ) · trẻ trung tươi sáng 2",
+   "lang": "hi",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "hf_alpha",
+   "dsp": {
+    "pitch_st": 0.889,
+    "speed": 1.112,
+    "brightness_db": 3.983,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_em_santa_037",
+   "name": "Santa (Tây Ban Nha) · sử thi vang vọng 2",
+   "lang": "es",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "em_santa",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_hf_beta_038",
+   "name": "Beta (Ấn Độ) · dẫn chương trình 2",
+   "lang": "hi",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "hf_beta",
+   "dsp": {
+    "pitch_st": 0.892,
+    "speed": 1.155,
+    "brightness_db": 1.238,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_hm_omega_039",
+   "name": "Omega (Ấn Độ) · đài phát thanh cũ 2",
+   "lang": "hi",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "hm_omega",
+   "dsp": {
+    "pitch_st": 1.466,
+    "speed": 1.079,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.072,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_world_hm_psi_040",
+   "name": "Psi (Ấn Độ) · kể chuyện trầm ấm 2",
+   "lang": "hi",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "hm_psi",
+   "dsp": {
+    "pitch_st": -0.927,
+    "speed": 0.885,
+    "brightness_db": -3.431,
+    "reverb_mix": 0.038,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_if_sara_041",
+   "name": "Sara (Ý) · trẻ trung tươi sáng 2",
+   "lang": "it",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "if_sara",
+   "dsp": {
+    "pitch_st": 0.889,
+    "speed": 1.112,
+    "brightness_db": 3.983,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_im_nicola_042",
+   "name": "Nicola (Ý) · sử thi vang vọng 2",
+   "lang": "it",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "im_nicola",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_pf_dora_043",
+   "name": "Dora (Brazil) · dẫn chương trình 2",
+   "lang": "pt-BR",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "pf_dora",
+   "dsp": {
+    "pitch_st": 0.892,
+    "speed": 1.155,
+    "brightness_db": 1.238,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_pm_alex_044",
+   "name": "Alex (Brazil) · đài phát thanh cũ 2",
+   "lang": "pt-BR",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "pm_alex",
+   "dsp": {
+    "pitch_st": 1.466,
+    "speed": 1.079,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.072,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_world_pm_santa_045",
+   "name": "Santa (Brazil) · kể chuyện trầm ấm 2",
+   "lang": "pt-BR",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "pm_santa",
+   "dsp": {
+    "pitch_st": -0.927,
+    "speed": 0.885,
+    "brightness_db": -3.431,
+    "reverb_mix": 0.038,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_ff_siwis_046",
+   "name": "Siwis (Pháp) · trẻ trung tươi sáng 2",
+   "lang": "fr",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "ff_siwis",
+   "dsp": {
+    "pitch_st": 1.833,
+    "speed": 1.005,
+    "brightness_db": 1.189,
+    "reverb_mix": 0.062,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_em_alex_047",
+   "name": "Alex (Tây Ban Nha) · sử thi vang vọng 2",
+   "lang": "es",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "em_alex",
+   "dsp": {
+    "pitch_st": -3.741,
+    "speed": 0.846,
+    "brightness_db": 0.439,
+    "reverb_mix": 0.368,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_ef_dora_048",
+   "name": "Dora (Tây Ban Nha) · dẫn chương trình 2",
+   "lang": "es",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "ef_dora",
+   "dsp": {
+    "pitch_st": -1.344,
+    "speed": 1.038,
+    "brightness_db": 1.74,
+    "reverb_mix": 0.001,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_em_santa_049",
+   "name": "Santa (Tây Ban Nha) · đài phát thanh cũ 2",
+   "lang": "es",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "em_santa",
+   "dsp": {
+    "pitch_st": 1.466,
+    "speed": 1.079,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.072,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_world_hm_omega_050",
+   "name": "Omega (Ấn Độ) · kể chuyện trầm ấm 2",
+   "lang": "hi",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "hm_omega",
+   "dsp": {
+    "pitch_st": -0.927,
+    "speed": 0.885,
+    "brightness_db": -3.431,
+    "reverb_mix": 0.038,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_hf_beta_051",
+   "name": "Beta (Ấn Độ) · trẻ trung tươi sáng 2",
+   "lang": "hi",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "hf_beta",
+   "dsp": {
+    "pitch_st": 1.833,
+    "speed": 1.005,
+    "brightness_db": 1.189,
+    "reverb_mix": 0.062,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_hm_psi_052",
+   "name": "Psi (Ấn Độ) · sử thi vang vọng 2",
+   "lang": "hi",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "hm_psi",
+   "dsp": {
+    "pitch_st": -3.741,
+    "speed": 0.846,
+    "brightness_db": 0.439,
+    "reverb_mix": 0.368,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_hf_alpha_053",
+   "name": "Alpha (Ấn Độ) · dẫn chương trình 2",
+   "lang": "hi",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "hf_alpha",
+   "dsp": {
+    "pitch_st": -1.344,
+    "speed": 1.038,
+    "brightness_db": 1.74,
+    "reverb_mix": 0.001,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_world_im_nicola_054",
+   "name": "Nicola (Ý) · đài phát thanh cũ 2",
+   "lang": "it",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "im_nicola",
+   "dsp": {
+    "pitch_st": 1.466,
+    "speed": 1.079,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.072,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_world_pm_alex_055",
+   "name": "Alex (Brazil) · kể chuyện trầm ấm 2",
+   "lang": "pt-BR",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "pm_alex",
+   "dsp": {
+    "pitch_st": -0.927,
+    "speed": 0.885,
+    "brightness_db": -3.431,
+    "reverb_mix": 0.038,
+    "radio": false
+   }
+  }
+ ]
+}

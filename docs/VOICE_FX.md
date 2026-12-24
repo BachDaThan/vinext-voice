@@ -21,6 +21,28 @@ only — no extra model, no extra license at runtime).
 | "warm narrator, storytelling, intimate" | `warm` (pitch −1.0 st, −1 dB shelf) |
 | "neutral, default, clear" | `normal` |
 
+## Placing 1000 seeds on 90 voices (`gen_packs.py`)
+
+A pack voice is a base voice plus a DSP seed, so what matters is that two seeds
+of the same speaker do not sound alike. Each archetype has its own box inside
+`SAFE_DSP_LIMITS`; three ways to place seeds in the boxes were compared by the
+distance to the closest other seed of that speaker, the untouched voice
+included (`python scripts/gen_packs.py --compare`):
+
+| Placement | min | 5th percentile | median | seeds closer than 1 |
+|---|---|---|---|---|
+| line: one number moves all axes (the first six packs) | 0.48 | 0.85 | 2.10 | 68 |
+| low-discrepancy sequence | 0.55 | 0.97 | 2.19 | 55 |
+| **farthest point of 512 candidates (used)** | **2.36** | **2.86** | **3.69** | **0** |
+
+One unit is 0.5 semitones, 4 % speed, 1.5 dB brightness or 0.08 reverb; radio
+counts as 3. These units are an assumption about what one can just hear, not
+the result of a listening test. All ways are deterministic and take under 2 s.
+
+`tests/test_voice_packs.py` and the Kotlin `BlackSwanTest` run all 1000 seeds
+on silence, empty audio, clicks, full-scale squares, NaN and infinity: the output stays
+finite and at or below 0.999.
+
 ## DSP pipeline (`voice_fx.py`)
 
 - `change_speed` — WSOLA time-stretch (45 ms frame, 12 ms search, hop = frame/2,

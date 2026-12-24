@@ -1,50 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Two pages: the voices, and everything one sets up once. The voice list is
+     not inside a ScrollView, or it would build a row for each of 1090 voices. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <RadioGroup
+        android:id="@+id/rgTab"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="12dp">
+
+        <RadioButton
+            android:id="@+id/tabVoices"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/chip"
+            android:button="@null"
+            android:checked="true"
+            android:gravity="center"
+            android:text="@string/tab_voices" />
+
+        <RadioButton
+            android:id="@+id/tabSetup"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/chip"
+            android:button="@null"
+            android:gravity="center"
+            android:text="@string/tab_setup" />
+    </RadioGroup>
+
+    <LinearLayout
+        android:id="@+id/pageVoices"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:orientation="vertical"
-        android:padding="16dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/app_name"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/subtitle"
-            android:textSize="13sp" />
-
-        <!-- 1 chạm: mở màn hình TTS của hệ thống -->
-        <Button
-            android:id="@+id/btnOpenTtsSettings"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/open_tts_settings" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/tts_settings_steps"
-            android:textSize="12sp" />
-
-        <!-- Nghe thử ngay -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/try_title"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
 
         <EditText
             android:id="@+id/etTryText"
@@ -52,21 +57,7 @@
             android:layout_height="wrap_content"
             android:hint="@string/try_hint"
             android:inputType="textMultiLine"
-            android:minLines="2" />
-
-        <Spinner
-            android:id="@+id/spVoice"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:contentDescription="@string/try_voice"
-            android:minHeight="48dp" />
-
-        <Button
-            android:id="@+id/btnTry"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/try_button" />
+            android:maxLines="3" />
 
         <TextView
             android:id="@+id/tvTryResult"
@@ -74,60 +65,222 @@
             android:layout_height="wrap_content"
             android:textSize="12sp" />
 
-        <!-- Chế độ chuyển số -->
-        <TextView
+        <EditText
+            android:id="@+id/etSearch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/mode_title"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:hint="@string/search_hint"
+            android:imeOptions="actionDone|flagNoExtractUi"
+            android:inputType="textFilter"
+            android:maxLines="1" />
 
-        <RadioGroup
-            android:id="@+id/rgMode"
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/llChips"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp" />
+        </HorizontalScrollView>
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <RadioButton
-                android:id="@+id/modeAuto"
-                android:layout_width="wrap_content"
+            <Button
+                android:id="@+id/btnRegion"
+                style="?android:attr/buttonStyleSmall"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="@string/mode_auto" />
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/filter_region"
+                android:textAllCaps="false" />
 
-            <RadioButton
-                android:id="@+id/modeTurbo"
-                android:layout_width="wrap_content"
+            <Button
+                android:id="@+id/btnStyle"
+                style="?android:attr/buttonStyleSmall"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="@string/mode_turbo" />
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/filter_style"
+                android:textAllCaps="false" />
 
-            <RadioButton
-                android:id="@+id/modeNano"
-                android:layout_width="wrap_content"
+            <Button
+                android:id="@+id/btnPack"
+                style="?android:attr/buttonStyleSmall"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="@string/mode_nano" />
-        </RadioGroup>
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/filter_pack"
+                android:textAllCaps="false" />
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/tvModeStatus"
+            android:id="@+id/tvBackgroundOff"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="44dp"
+            android:text="@string/background_off"
+            android:textColor="?android:attr/colorAccent"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvFound"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="12sp" />
 
-        <!-- Quản lý gói giọng -->
-        <TextView
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvVoices"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/models_title"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:scrollbars="vertical" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/pageSetup"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone">
 
         <LinearLayout
-            android:id="@+id/llModels"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
-    </LinearLayout>
-</ScrollView>
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/subtitle"
+                android:textSize="13sp" />
+
+            <!-- 1 chạm: mở màn hình TTS của hệ thống -->
+            <Button
+                android:id="@+id/btnOpenTtsSettings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/open_tts_settings" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tts_settings_steps"
+                android:textSize="12sp" />
+
+            <!-- Đọc nền: pin và thông báo -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/background_title"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnBackground"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/background_allow" />
+
+            <TextView
+                android:id="@+id/tvBackground"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/background_hint"
+                android:textSize="12sp" />
+
+            <!-- Chế độ chuyển số -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/mode_title"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/rgMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/modeAuto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/mode_auto" />
+
+                <RadioButton
+                    android:id="@+id/modeTurbo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mode_turbo" />
+
+                <RadioButton
+                    android:id="@+id/modeNano"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mode_nano" />
+            </RadioGroup>
+
+            <TextView
+                android:id="@+id/tvModeStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="12sp" />
+
+            <!-- Engine và gói giọng -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/models_title"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/llModels"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/tvPacks"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnAllPacks"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/packs_download_all" />
+
+            <LinearLayout
+                android:id="@+id/llPacks"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

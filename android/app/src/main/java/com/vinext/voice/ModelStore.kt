@@ -19,7 +19,9 @@ import java.util.LinkedHashMap
  *    never removes files under an open session and never crashes the
  *    service — the in-flight synthesis finishes, then the wipe happens;
  *  - after the last release the loaded model is closed, then the directory
- *    is removed recursively.
+ *    is removed recursively;
+ *  - `delete()` during a download cancels it, and the wipe waits for the
+ *    downloading thread to let go of the files. Exactly one thread wipes.
  *
  * Disaster #4 (license): `register()` runs the license guard before any
  * state exists — a CC-BY-NC package can never reach the disk.
@@ -33,7 +35,7 @@ import java.util.LinkedHashMap
 class ModelStore(
     private val root: File,
     private val deleteWaitMs: Long = 5_000,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = { System.nanoTime() / 1_000_000 }, // no jumps
 ) {
 
     enum class State { NOT_DOWNLOADED, DOWNLOADING, READY, IN_USE, DELETING }
@@ -56,14 +58,21 @@ class ModelStore(
         }
     }
 
-    class StoreException(message: String) : RuntimeException(message)
+    open class StoreException(message: String) : RuntimeException(message)
+
+    /** [delete] was called during the download. */
+    class CancelledException(id: String) : StoreException("$id: download cancelled")
 
     private class Entry(val spec: EngineSpec) {
         @Volatile var state: State = State.NOT_DOWNLOADED
         var users: Int = 0
+        var downloading: Boolean = false
         var deleteRequested: Boolean = false
         var done: Long = 0
         var total: Long = 0
+
+        /** Somebody has the files open. */
+        val busy: Boolean get() = users > 0 || downloading
     }
 
     private val entries = LinkedHashMap<String, Entry>()
@@ -72,6 +81,11 @@ class ModelStore(
     /** Loaded-resource LRU (OrtSession / warm buffers today, PCM later). */
     private val lru = LinkedHashMap<String, Any>(16, 0.75f, true)
     private val closers = HashMap<String, () -> Unit>()
+
+    /** Changes whenever a package appears or disappears. */
+    @Volatile
+    var version: Long = 0
+        private set
 
     init {
         root.listFiles()?.filter { it.isDirectory }?.forEach(::restore)
@@ -130,11 +144,8 @@ class ModelStore(
     fun registeredIds(): List<String> = synchronized(lock) { entries.keys.toList() }
 
     /** Bytes currently on disk for the package (0 when absent). */
-    fun sizeBytes(id: String): Long = synchronized(lock) {
-        val dir = dirFor(id)
-        if (!dir.exists()) 0L
-        else dir.walkTopDown().filter { it.isFile && it.name != MARKER }.sumOf { it.length() }
-    }
+    fun sizeBytes(id: String): Long =
+        dirFor(id).walkTopDown().filter { it.isFile && it.name != MARKER }.sumOf { it.length() }
 
     /** (bytes received, bytes expected) of the running or last download. */
     fun progress(id: String): Pair<Long, Long> = synchronized(lock) {
@@ -159,6 +170,7 @@ class ModelStore(
             if (e.state == State.READY || e.state == State.IN_USE) return
             if (e.state == State.DOWNLOADING) return // someone else is on it
             e.state = State.DOWNLOADING
+            e.downloading = true
             e.done = 0
             e
         }
@@ -196,6 +208,7 @@ class ModelStore(
                             digest.update(buf, 0, n)
                             totalDone += n
                             synchronized(lock) {
+                                if (entry.state == State.DELETING) throw CancelledException(id)
                                 entry.done = totalDone
                                 entry.total = maxOf(totalDeclared, totalDone)
                             }
@@ -224,15 +237,21 @@ class ModelStore(
                     tmp.delete()
                 }
             }
-            writeMarker(dir, entry.spec)
             synchronized(lock) {
-                entry.state = if (entry.users > 0) State.IN_USE else State.READY
+                if (entry.state == State.DELETING) throw CancelledException(id)
+                writeMarker(dir, entry.spec)
+                entry.downloading = false
+                entry.state = State.READY
+                version++
             }
         } catch (t: Throwable) {
             synchronized(lock) {
-                entry.state = if (entry.users > 0) State.IN_USE else State.NOT_DOWNLOADED
+                entry.downloading = false
+                if (entry.state != State.DELETING) entry.state = State.NOT_DOWNLOADED
             }
             throw t
+        } finally {
+            settle(id, entry)
         }
     }
 
@@ -264,25 +283,23 @@ class ModelStore(
     }
 
     fun release(id: String) {
-        val shouldDelete = synchronized(lock) {
+        val entry = synchronized(lock) {
             val e = entries[id] ?: return
             if (e.users > 0) e.users--
-            val idle = e.users == 0
-            when {
-                idle && e.deleteRequested -> {
-                    e.state = State.DELETING
-                    true
-                }
-                idle -> {
-                    // a delete() blocked on this session owns the wipe
-                    if (e.state != State.DELETING) e.state = State.READY
-                    false
-                }
-                else -> false
-            }
+            // A delete() that waits for this session owns the wipe.
+            if (e.users == 0 && e.state == State.IN_USE) e.state = State.READY
+            e
         }
-        if (shouldDelete) finishDelete(id)
-        synchronized(lock) { lock.notifyAll() }
+        settle(id, entry)
+    }
+
+    /** After the last user: do the wipe a delete() gave up waiting for. */
+    private fun settle(id: String, entry: Entry) {
+        val wipe = synchronized(lock) {
+            lock.notifyAll()
+            (!entry.busy && entry.deleteRequested).also { if (it) entry.deleteRequested = false }
+        }
+        if (wipe) finishDelete(id, entry)
     }
 
     // -------------------------------------------------------------- delete
@@ -294,42 +311,49 @@ class ModelStore(
      * release instead).
      */
     fun delete(id: String): Boolean {
-        val entry = synchronized(lock) {
-            entries[id] ?: return true
-        }
-        // Not evicted yet: that would close a model that is still speaking.
         val deadline = clock() + deleteWaitMs
-        synchronized(lock) {
-            entry.state = State.DELETING // refuse new sessions while waiting
-            while (entry.users > 0 && clock() < deadline) {
-                val wait = deadline - clock()
-                if (wait <= 0) break
-                try {
-                    lock.wait(wait.coerceAtLeast(1))
-                } catch (ie: InterruptedException) {
-                    Thread.currentThread().interrupt()
-                    break
-                }
+        val entry = synchronized(lock) {
+            val e = entries[id] ?: return true
+            if (e.state == State.DELETING) {
+                // Someone else is on it; a second wipe could hit a new download.
+                waitUntil(deadline) { e.state != State.DELETING }
+                return e.state != State.DELETING
             }
-            if (entry.users > 0) {
-                entry.deleteRequested = true // finish the job on last release
+            // Refuses new sessions and stops a download. Not evicted yet: that
+            // would close a model that is still speaking.
+            e.state = State.DELETING
+            waitUntil(deadline) { !e.busy }
+            if (e.busy) {
+                e.deleteRequested = true // finish the job on last release
                 return false
             }
+            e
         }
-        finishDelete(id)
+        finishDelete(id, entry)
         return true
     }
 
-    private fun finishDelete(id: String) {
-        evict(id)
-        val dir = dirFor(id)
-        if (dir.exists()) dir.deleteRecursively()
-        synchronized(lock) {
-            val e = entries[id] ?: return
-            if (e.users == 0) {
-                e.state = State.NOT_DOWNLOADED
-                e.deleteRequested = false
+    /** Call with [lock] held. */
+    private inline fun waitUntil(deadline: Long, done: () -> Boolean) {
+        while (!done()) {
+            val left = deadline - clock()
+            if (left <= 0) return
+            try {
+                lock.wait(left)
+            } catch (ie: InterruptedException) {
+                Thread.currentThread().interrupt()
+                return
             }
+        }
+    }
+
+    /** The entry is DELETING and idle, so nobody else touches the files. */
+    private fun finishDelete(id: String, entry: Entry) {
+        evict(id)
+        dirFor(id).deleteRecursively()
+        synchronized(lock) {
+            entry.state = State.NOT_DOWNLOADED
+            version++
             lock.notifyAll()
         }
     }
@@ -338,32 +362,31 @@ class ModelStore(
 
     /** Register an in-memory resource (closed on eviction or delete). */
     fun touch(id: String, resource: Any, close: () -> Unit) {
+        val old = ArrayList<() -> Unit>()
         synchronized(lock) {
             val previous = lru.put(id, resource)
-            if (previous != null && previous !== resource) closers[id]?.invoke()
-            closers[id] = close
-            while (lru.size > LRU_MAX_ENTRIES) evictLocked(lru.keys.first())
+            val closer = closers.put(id, close)
+            if (previous != null && previous !== resource && closer != null) old += closer
+            while (lru.size > LRU_MAX_ENTRIES) forget(lru.keys.first())?.let { old += it }
         }
+        old.forEach { it() }
     }
 
     fun lruGet(id: String): Any? = synchronized(lock) { lru[id] }
 
     /** Evict one id (or all when null) — closes resources, frees RAM. */
     fun evict(id: String? = null) {
-        synchronized(lock) {
-            if (id == null) {
-                for (key in lru.keys.toList()) evictLocked(key)
-            } else {
-                evictLocked(id)
-            }
+        val old = synchronized(lock) {
+            (if (id == null) lru.keys.toList() else listOf(id)).mapNotNull(::forget)
         }
+        // Closing a model takes a while and the UI needs the lock for state().
+        old.forEach { it() }
     }
 
-    private fun evictLocked(id: String) {
-        val removed = lru.remove(id)
-        if (removed != null) {
-            closers.remove(id)?.invoke()
-        }
+    /** Drop a resource; the caller must run the result to close it. */
+    private fun forget(id: String): (() -> Unit)? {
+        lru.remove(id)
+        return closers.remove(id)
     }
 
     fun lruSize(): Int = synchronized(lock) { lru.size }

@@ -21,9 +21,13 @@ import java.io.IOException
 import java.util.ArrayDeque
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -56,6 +60,8 @@ class SpeechEngine(
     private val pronunciation: Pronunciation,
     val store: ModelStore,
     private val cache: LruArtifactCache,
+    private val idleMillis: Long = IDLE_MILLIS,
+    private val packBase: String = EngineCatalog.RAW_BASE,
     private val load: (engineId: String, dir: File) -> SpeechModel,
 ) {
     enum class Outcome { DONE, STOPPED, MODEL_MISSING }
@@ -64,13 +70,19 @@ class SpeechEngine(
     private val renderer = Executors.newSingleThreadExecutor { r ->
         Thread(r, "vinext-render").apply { isDaemon = true }
     }
-    private val downloader = Executors.newSingleThreadExecutor { r ->
+    private val downloader = Executors.newFixedThreadPool(PARALLEL_DOWNLOADS) { r ->
         Thread(r, "vinext-download").apply { isDaemon = true }
+    }
+    /** Threads on demand: a removal waits for the speech that uses the files. */
+    private val remover = Executors.newCachedThreadPool { r ->
+        Thread(r, "vinext-remove").apply { isDaemon = true }
+    }
+    private val cleaner = Executors.newSingleThreadScheduledExecutor { r ->
+        Thread(r, "vinext-idle").apply { isDaemon = true }
     }
     private val downloadErrors = ConcurrentHashMap<String, String>()
     private val pendingDownloads: MutableSet<String> =
         Collections.newSetFromMap(ConcurrentHashMap())
-    private val packVoices = ConcurrentHashMap<String, List<SpeechVoice>>()
     private val modelLock = Any()
 
     /** Per engine: consecutive chunks that took longer to render than to play. */
@@ -108,18 +120,50 @@ class SpeechEngine(
     fun canSpeak(voice: SpeechVoice): Boolean =
         if (voice.engine == KOKORO) ready(KOKORO) else ready(TURBO) || ready(NANO)
 
+    /** All voices at one [ModelStore.version]. */
+    private class Voices(val version: Long, packs: Map<String, List<SpeechVoice>>, presets: List<SpeechVoice>) {
+        val all: List<SpeechVoice> = presets + packs.values.flatten()
+        val byId: Map<String, SpeechVoice> = all.associateBy { it.id }
+        val packOf: Map<String, String> =
+            packs.flatMap { (pack, voices) -> voices.map { it.id to pack } }.toMap()
+        val packSizes: Map<String, Int> = packs.mapValues { it.value.size }
+    }
+
+    @Volatile
+    private var known: Voices? = null
+    private val knownLock = Any()
+
+    /** Reads the packs again only after one came or went. */
+    private fun known(): Voices {
+        known?.takeIf { it.version == store.version }?.let { return it }
+        return synchronized(knownLock) {
+            // Taken first: a change while reading makes the result out of date.
+            val version = store.version
+            known?.takeIf { it.version == version }
+                ?: Voices(version, registry.packs.associate { it.id to voicesOfPack(it.id) }, presetVoices)
+                    .also { known = it }
+        }
+    }
+
     /** The preset voices, then those of every downloaded pack. */
-    fun voices(): List<SpeechVoice> =
-        presetVoices + EngineCatalog.PACKS.keys.flatMap(::voicesOfPack)
+    fun voices(): List<SpeechVoice> = known().all
+
+    fun voice(id: String?): SpeechVoice? = known().byId[id]
+
+    /** The pack a voice came with, null for a preset voice. */
+    fun packOf(voice: SpeechVoice): RegistryPack? =
+        known().packOf[voice.id]?.let { id -> registry.packs.first { it.id == id } }
+
+    /** A pack downloaded by an older app, with other voices than today's. */
+    fun outdated(pack: RegistryPack): Boolean =
+        ready(pack.id) && known().packSizes[pack.id] != pack.count
 
     private fun voicesOfPack(packId: String): List<SpeechVoice> {
-        if (store.state(packId) != ModelStore.State.READY) return emptyList()
-        return packVoices.getOrPut(packId) {
-            try {
-                parsePack(File(store.dirFor(packId), "$packId.json").readText())
-            } catch (e: Exception) {
-                emptyList() // a broken pack must not take the other voices down
-            }
+        if (!ready(packId)) return emptyList()
+        return try {
+            parsePack(File(store.dirFor(packId), "$packId.json").readText())
+        } catch (e: Exception) {
+            emptyList() // a broken pack must not take the other voices down
         }
     }
 
@@ -137,7 +181,7 @@ class SpeechEngine(
 
     /** The named voice, else the best one for [lang]. Null: not our language. */
     fun resolve(name: String?, lang: String): SpeechVoice? =
-        voices().firstOrNull { it.id == name }
+        voice(name)
             ?: if (lang.isEmpty() || Router.langMatches("vi", lang)) defaultVoice else presetFor(lang)
 
     /** What will really speak: [voice] itself or a similar one, or null. */
@@ -185,8 +229,11 @@ class SpeechEngine(
     ): Outcome {
         val plan = plan(text, requested)
         if (plan.isEmpty()) return Outcome.DONE
-        val voice = voiceFor(requested, tier, adaptive) ?: return Outcome.MODEL_MISSING
-        if (!store.acquire(voice.engine)) return Outcome.MODEL_MISSING
+        var voice: SpeechVoice
+        do { // again when the engine was removed just now: the other one may do
+            voice = voiceFor(requested, tier, adaptive) ?: return Outcome.MODEL_MISSING
+        } while (!store.acquire(voice.engine))
+        speakers.incrementAndGet()
 
         // Pitch = play the samples faster. The model is asked for speech that
         // is slower by the same factor, so the tempo stays right.
@@ -226,6 +273,8 @@ class SpeechEngine(
             abort.set(true)
             synchronized(job) {}
             store.release(voice.engine)
+            speakers.decrementAndGet()
+            restartIdleTimer(idleMillis)
         }
     }
 
@@ -326,12 +375,45 @@ class SpeechEngine(
         }
     }
 
+    /** Call with [modelLock] held: then nobody can start using the model. */
     private fun unload(engineId: String) {
         if (store.state(engineId) != ModelStore.State.IN_USE) store.evict(engineId)
     }
 
     /** Free the models' memory unless they are speaking; they reload on demand. */
     fun unloadIfIdle() = synchronized(modelLock) { EngineCatalog.ENGINES.forEach(::unload) }
+
+    // --------------------------------------------------------------- silence
+
+    /** Running [speak] calls. */
+    private val speakers = AtomicInteger()
+    private var idleTimer: ScheduledFuture<*>? = null
+    private val idleListeners = CopyOnWriteArraySet<() -> Unit>()
+
+    /** [listener] runs, on a thread of the engine, after 30 s of silence. */
+    fun addIdleListener(listener: () -> Unit) {
+        idleListeners += listener
+    }
+
+    fun removeIdleListener(listener: () -> Unit) {
+        idleListeners -= listener
+    }
+
+    /** Free the memory soon, without waiting for it: closing a model is slow. */
+    fun unloadSoon() = restartIdleTimer(0)
+
+    private fun restartIdleTimer(delay: Long) = synchronized(cleaner) {
+        idleTimer?.cancel(false)
+        idleTimer = cleaner.schedule(::onIdle, delay, TimeUnit.MILLISECONDS)
+    }
+
+    private fun onIdle() {
+        // Whoever is speaking now starts the timer again at the end. One who
+        // starts right after this check loads the model again: slower, not wrong.
+        if (speakers.get() > 0) return
+        unloadIfIdle()
+        idleListeners.forEach { it() }
+    }
 
     // ------------------------------------------------------------ downloads
 
@@ -340,21 +422,36 @@ class SpeechEngine(
      * [ModelStore.state], [ModelStore.progress] and [downloadError].
      */
     fun download(id: String) {
+        if (!pendingDownloads.add(id)) return
         downloadErrors.remove(id)
-        pendingDownloads.add(id)
         downloader.execute {
+            if (id !in pendingDownloads) return@execute // cancelled while it was waiting
             try {
+                val pack = registry.packs.firstOrNull { it.id == id }
+                if (pack != null && outdated(pack)) store.delete(id)
                 store.register(
-                    if (id in EngineCatalog.PACKS) EngineCatalog.packSpec(id)
+                    if (pack != null) EngineCatalog.packSpec(pack, packBase)
                     else EngineCatalog.engineSpec(id, registry),
                 )
-                store.download(id)
+                store.download(id) { _, _ ->
+                    if (id !in pendingDownloads) throw ModelStore.CancelledException(id)
+                }
+            } catch (_: ModelStore.CancelledException) {
+                // Half a model is of no use, unless it was asked for again.
+                if (id !in pendingDownloads) store.delete(id)
             } catch (e: Exception) {
                 downloadErrors[id] = e.message ?: e.javaClass.simpleName
             } finally {
                 pendingDownloads.remove(id)
             }
         }
+    }
+
+    /** Remove an engine or a pack; a running or waiting download of it stops. */
+    fun remove(id: String) {
+        pendingDownloads.remove(id)
+        downloadErrors.remove(id)
+        remover.execute { store.delete(id) }
     }
 
     fun downloading(id: String): Boolean = id in pendingDownloads
@@ -373,6 +470,11 @@ class SpeechEngine(
 
         /** Readers send one sentence per request; keep them apart. */
         private const val TAIL_S = 0.35
+
+        /** Unload the models after this much silence. */
+        const val IDLE_MILLIS = 30_000L
+
+        private const val PARALLEL_DOWNLOADS = 3
 
         private const val CACHE_BYTES = 64L * 1024 * 1024 // 11 to 22 minutes
 

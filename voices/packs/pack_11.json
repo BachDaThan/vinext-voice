@@ -1,0 +1,1312 @@
+{
+ "schema": "vinext-voice.pack/1",
+ "id": "pack_wuxia",
+ "file": "pack_11.json",
+ "title": "Kiếm Hiệp & Cổ Trang",
+ "genre": "wuxia",
+ "license": "MIT",
+ "source": "MIT DSP seeds (this repo) applied on top of Apache-2.0 base voices; no weights and no audio bundled",
+ "base_engines": [
+  "vieneu-nano",
+  "vieneu-turbo"
+ ],
+ "count": 72,
+ "voices": [
+  {
+   "id": "pack_wuxia_độc_cô_kiếm_000",
+   "name": "Độc Cô Kiếm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": -0.545,
+    "speed": 1.056,
+    "brightness_db": 2.437,
+    "reverb_mix": 0.199,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_đông_phương_uyển_nhi_001",
+   "name": "Đông Phương Uyển Nhi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -0.426,
+    "speed": 1.084,
+    "brightness_db": 3.993,
+    "reverb_mix": 0.177,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_tây_môn_phong_002",
+   "name": "Tây Môn Phong",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kiếm khách cô độc",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": -3.749,
+    "speed": 0.942,
+    "brightness_db": -3.957,
+    "reverb_mix": 0.1,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_nhạc_linh_vân_003",
+   "name": "Nhạc Linh Vân",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "quý phi thâm cung",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": -1.116,
+    "speed": 0.935,
+    "brightness_db": 0.232,
+    "reverb_mix": 0.266,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_hạ_hầu_vô_ưu_004",
+   "name": "Hạ Hầu Vô Ưu",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "người kể chương hồi",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -2.775,
+    "speed": 0.952,
+    "brightness_db": -0.344,
+    "reverb_mix": 0.153,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_yến_thập_tam_005",
+   "name": "Yến Thập Tam",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": -0.545,
+    "speed": 1.056,
+    "brightness_db": 2.437,
+    "reverb_mix": 0.199,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_liễu_như_yên_006",
+   "name": "Liễu Như Yên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": 0.514,
+    "speed": 0.981,
+    "brightness_db": 3.686,
+    "reverb_mix": 0.216,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_đoàn_lãng_007",
+   "name": "Đoàn Lãng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kiếm khách cô độc",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": -3.749,
+    "speed": 0.942,
+    "brightness_db": -3.957,
+    "reverb_mix": 0.1,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_mộc_tố_tâm_008",
+   "name": "Mộc Tố Tâm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "quý phi thâm cung",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": 0.769,
+    "speed": 0.88,
+    "brightness_db": 2.197,
+    "reverb_mix": 0.127,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_tiêu_trường_ca_009",
+   "name": "Tiêu Trường Ca",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "người kể chương hồi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": -0.967,
+    "speed": 1.009,
+    "brightness_db": -2.328,
+    "reverb_mix": 0.23,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_mộ_dung_bất_phàm_010",
+   "name": "Mộ Dung Bất Phàm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": -0.976,
+    "speed": 0.966,
+    "brightness_db": 2.594,
+    "reverb_mix": 0.201,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_triệu_vân_la_011",
+   "name": "Triệu Vân La",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -0.426,
+    "speed": 1.084,
+    "brightness_db": 3.993,
+    "reverb_mix": 0.177,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_độc_cô_phong_012",
+   "name": "Độc Cô Phong",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kiếm khách cô độc",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": -2.278,
+    "speed": 0.841,
+    "brightness_db": -0.955,
+    "reverb_mix": 0.181,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_hoàng_mẫn_013",
+   "name": "Hoàng Mẫn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "quý phi thâm cung",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": 0.769,
+    "speed": 0.88,
+    "brightness_db": 2.197,
+    "reverb_mix": 0.127,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_tây_môn_vô_ưu_014",
+   "name": "Tây Môn Vô Ưu",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "người kể chương hồi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": -1.376,
+    "speed": 0.914,
+    "brightness_db": 0.645,
+    "reverb_mix": 0.238,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_hạ_hầu_thập_tam_015",
+   "name": "Hạ Hầu Thập Tam",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": -1.078,
+    "speed": 1.06,
+    "brightness_db": -0.557,
+    "reverb_mix": 0.203,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_lâm_tử_vi_016",
+   "name": "Lâm Tử Vi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 0.824,
+    "speed": 0.996,
+    "brightness_db": 3.645,
+    "reverb_mix": 0.201,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_yến_lãng_017",
+   "name": "Yến Lãng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kiếm khách cô độc",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": -3.691,
+    "speed": 0.931,
+    "brightness_db": -1.183,
+    "reverb_mix": 0.074,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_đông_phương_linh_vân_018",
+   "name": "Đông Phương Linh Vân",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "quý phi thâm cung",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -1.373,
+    "speed": 0.857,
+    "brightness_db": 1.214,
+    "reverb_mix": 0.277,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_đoàn_trường_ca_019",
+   "name": "Đoàn Trường Ca",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "người kể chương hồi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": -1.118,
+    "speed": 1.0,
+    "brightness_db": -0.119,
+    "reverb_mix": 0.227,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_tiêu_bất_phàm_020",
+   "name": "Tiêu Bất Phàm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 0.951,
+    "brightness_db": 2.642,
+    "reverb_mix": 0.216,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_nhạc_như_yên_021",
+   "name": "Nhạc Như Yên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 0.824,
+    "speed": 0.996,
+    "brightness_db": 3.645,
+    "reverb_mix": 0.201,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_mộ_dung_kiếm_022",
+   "name": "Mộ Dung Kiếm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kiếm khách cô độc",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": -2.873,
+    "speed": 0.927,
+    "brightness_db": -3.57,
+    "reverb_mix": 0.217,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_liễu_tố_tâm_023",
+   "name": "Liễu Tố Tâm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "quý phi thâm cung",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": 0.769,
+    "speed": 0.88,
+    "brightness_db": 2.197,
+    "reverb_mix": 0.127,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_độc_cô_vô_ưu_024",
+   "name": "Độc Cô Vô Ưu",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "người kể chương hồi",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": -2.689,
+    "speed": 1.006,
+    "brightness_db": -1.78,
+    "reverb_mix": 0.237,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_tây_môn_thập_tam_025",
+   "name": "Tây Môn Thập Tam",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": -1.078,
+    "speed": 1.06,
+    "brightness_db": -0.557,
+    "reverb_mix": 0.203,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_mộc_vân_la_026",
+   "name": "Mộc Vân La",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": 0.824,
+    "speed": 0.996,
+    "brightness_db": 3.645,
+    "reverb_mix": 0.201,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_hạ_hầu_lãng_027",
+   "name": "Hạ Hầu Lãng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kiếm khách cô độc",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -3.763,
+    "speed": 0.862,
+    "brightness_db": -1.15,
+    "reverb_mix": 0.186,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_triệu_mẫn_028",
+   "name": "Triệu Mẫn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "quý phi thâm cung",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -0.406,
+    "speed": 0.877,
+    "brightness_db": 2.719,
+    "reverb_mix": 0.26,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_yến_trường_ca_029",
+   "name": "Yến Trường Ca",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "người kể chương hồi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": -2.671,
+    "speed": 0.943,
+    "brightness_db": -1.132,
+    "reverb_mix": 0.255,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_đoàn_bất_phàm_030",
+   "name": "Đoàn Bất Phàm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": -0.076,
+    "speed": 1.065,
+    "brightness_db": 2.262,
+    "reverb_mix": 0.219,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_hoàng_tử_vi_031",
+   "name": "Hoàng Tử Vi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": -0.426,
+    "speed": 1.084,
+    "brightness_db": 3.993,
+    "reverb_mix": 0.177,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_tiêu_kiếm_032",
+   "name": "Tiêu Kiếm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kiếm khách cô độc",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": -2.158,
+    "speed": 0.948,
+    "brightness_db": -3.766,
+    "reverb_mix": 0.062,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_lâm_uyển_nhi_033",
+   "name": "Lâm Uyển Nhi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "quý phi thâm cung",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": 0.472,
+    "speed": 0.871,
+    "brightness_db": -1.3,
+    "reverb_mix": 0.274,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_mộ_dung_phong_034",
+   "name": "Mộ Dung Phong",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "người kể chương hồi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": -2.791,
+    "speed": 0.983,
+    "brightness_db": -1.037,
+    "reverb_mix": 0.239,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_độc_cô_thập_tam_035",
+   "name": "Độc Cô Thập Tam",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": -1.562,
+    "speed": 1.048,
+    "brightness_db": 2.774,
+    "reverb_mix": 0.21,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_đông_phương_như_yên_036",
+   "name": "Đông Phương Như Yên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": 0.044,
+    "speed": 1.093,
+    "brightness_db": 3.84,
+    "reverb_mix": 0.197,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_tây_môn_lãng_037",
+   "name": "Tây Môn Lãng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kiếm khách cô độc",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": -3.749,
+    "speed": 0.942,
+    "brightness_db": -3.957,
+    "reverb_mix": 0.1,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_nhạc_tố_tâm_038",
+   "name": "Nhạc Tố Tâm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "quý phi thâm cung",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -0.406,
+    "speed": 0.877,
+    "brightness_db": 2.719,
+    "reverb_mix": 0.26,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_hạ_hầu_trường_ca_039",
+   "name": "Hạ Hầu Trường Ca",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "người kể chương hồi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": -2.773,
+    "speed": 0.919,
+    "brightness_db": -0.389,
+    "reverb_mix": 0.257,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_yến_bất_phàm_040",
+   "name": "Yến Bất Phàm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": -0.076,
+    "speed": 1.065,
+    "brightness_db": 2.262,
+    "reverb_mix": 0.219,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_liễu_vân_la_041",
+   "name": "Liễu Vân La",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 0.394,
+    "speed": 1.025,
+    "brightness_db": 3.782,
+    "reverb_mix": 0.202,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_đoàn_kiếm_042",
+   "name": "Đoàn Kiếm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kiếm khách cô độc",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": -2.242,
+    "speed": 0.876,
+    "brightness_db": -0.971,
+    "reverb_mix": 0.205,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_mộc_mẫn_043",
+   "name": "Mộc Mẫn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "quý phi thâm cung",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 0.472,
+    "speed": 0.871,
+    "brightness_db": -1.3,
+    "reverb_mix": 0.274,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_tiêu_phong_044",
+   "name": "Tiêu Phong",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "người kể chương hồi",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": -2.728,
+    "speed": 0.972,
+    "brightness_db": -1.763,
+    "reverb_mix": 0.213,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_mộ_dung_vô_ưu_045",
+   "name": "Mộ Dung Vô Ưu",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": -0.076,
+    "speed": 1.065,
+    "brightness_db": 2.262,
+    "reverb_mix": 0.219,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_triệu_tử_vi_046",
+   "name": "Triệu Tử Vi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": -0.426,
+    "speed": 1.084,
+    "brightness_db": 3.993,
+    "reverb_mix": 0.177,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_độc_cô_lãng_047",
+   "name": "Độc Cô Lãng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kiếm khách cô độc",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": -3.749,
+    "speed": 0.942,
+    "brightness_db": -3.957,
+    "reverb_mix": 0.1,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_hoàng_uyển_nhi_048",
+   "name": "Hoàng Uyển Nhi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "quý phi thâm cung",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -0.406,
+    "speed": 0.877,
+    "brightness_db": 2.719,
+    "reverb_mix": 0.26,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_tây_môn_trường_ca_049",
+   "name": "Tây Môn Trường Ca",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "người kể chương hồi",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": -1.101,
+    "speed": 0.936,
+    "brightness_db": 0.529,
+    "reverb_mix": 0.245,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_hạ_hầu_bất_phàm_050",
+   "name": "Hạ Hầu Bất Phàm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -0.076,
+    "speed": 1.065,
+    "brightness_db": 2.262,
+    "reverb_mix": 0.219,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_lâm_linh_vân_051",
+   "name": "Lâm Linh Vân",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": 0.997,
+    "speed": 0.993,
+    "brightness_db": 0.772,
+    "reverb_mix": 0.209,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_yến_kiếm_052",
+   "name": "Yến Kiếm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kiếm khách cô độc",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": -3.711,
+    "speed": 0.943,
+    "brightness_db": -0.519,
+    "reverb_mix": 0.068,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_đông_phương_tố_tâm_053",
+   "name": "Đông Phương Tố Tâm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "quý phi thâm cung",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": 0.964,
+    "speed": 0.867,
+    "brightness_db": 2.148,
+    "reverb_mix": 0.142,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_đoàn_phong_054",
+   "name": "Đoàn Phong",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "người kể chương hồi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": -0.804,
+    "speed": 0.946,
+    "brightness_db": -0.252,
+    "reverb_mix": 0.258,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_tiêu_vô_ưu_055",
+   "name": "Tiêu Vô Ưu",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": -0.732,
+    "speed": 1.055,
+    "brightness_db": 0.876,
+    "reverb_mix": 0.218,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_nhạc_vân_la_056",
+   "name": "Nhạc Vân La",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 0.136,
+    "speed": 1.052,
+    "brightness_db": 1.046,
+    "reverb_mix": 0.212,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_mộ_dung_thập_tam_057",
+   "name": "Mộ Dung Thập Tam",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kiếm khách cô độc",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": -3.776,
+    "speed": 0.859,
+    "brightness_db": -1.889,
+    "reverb_mix": 0.217,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_liễu_mẫn_058",
+   "name": "Liễu Mẫn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "20s",
+   "style": "quý phi thâm cung",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": -1.32,
+    "speed": 0.892,
+    "brightness_db": 2.143,
+    "reverb_mix": 0.27,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_độc_cô_trường_ca_059",
+   "name": "Độc Cô Trường Ca",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "senior",
+   "style": "người kể chương hồi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": -0.804,
+    "speed": 0.946,
+    "brightness_db": -0.252,
+    "reverb_mix": 0.258,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_tây_môn_bất_phàm_060",
+   "name": "Tây Môn Bất Phàm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": -0.076,
+    "speed": 1.065,
+    "brightness_db": 2.262,
+    "reverb_mix": 0.219,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_mộc_tử_vi_061",
+   "name": "Mộc Tử Vi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": 1.777,
+    "speed": 1.016,
+    "brightness_db": 0.576,
+    "reverb_mix": 0.213,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_hạ_hầu_kiếm_062",
+   "name": "Hạ Hầu Kiếm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kiếm khách cô độc",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": -3.749,
+    "speed": 0.942,
+    "brightness_db": -3.957,
+    "reverb_mix": 0.1,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_triệu_uyển_nhi_063",
+   "name": "Triệu Uyển Nhi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "quý phi thâm cung",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": 0.964,
+    "speed": 0.867,
+    "brightness_db": 2.148,
+    "reverb_mix": 0.142,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_yến_phong_064",
+   "name": "Yến Phong",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "người kể chương hồi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": -0.967,
+    "speed": 1.009,
+    "brightness_db": -2.328,
+    "reverb_mix": 0.23,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_đoàn_vô_ưu_065",
+   "name": "Đoàn Vô Ưu",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": -0.076,
+    "speed": 1.065,
+    "brightness_db": 2.262,
+    "reverb_mix": 0.219,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_hoàng_linh_vân_066",
+   "name": "Hoàng Linh Vân",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": 0.464,
+    "speed": 0.997,
+    "brightness_db": 1.652,
+    "reverb_mix": 0.212,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_tiêu_thập_tam_067",
+   "name": "Tiêu Thập Tam",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "kiếm khách cô độc",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": -3.597,
+    "speed": 0.845,
+    "brightness_db": -1.926,
+    "reverb_mix": 0.072,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_lâm_như_yên_068",
+   "name": "Lâm Như Yên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "quý phi thâm cung",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": -0.491,
+    "speed": 0.898,
+    "brightness_db": 0.008,
+    "reverb_mix": 0.279,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_mộ_dung_lãng_069",
+   "name": "Mộ Dung Lãng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "người kể chương hồi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": -2.689,
+    "speed": 1.006,
+    "brightness_db": -1.78,
+    "reverb_mix": 0.237,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_độc_cô_bất_phàm_070",
+   "name": "Độc Cô Bất Phàm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "đại hiệp hào sảng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": -2.108,
+    "speed": 1.047,
+    "brightness_db": 2.936,
+    "reverb_mix": 0.1,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_wuxia_đông_phương_vân_la_071",
+   "name": "Đông Phương Vân La",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "20s",
+   "style": "nữ hiệp giang hồ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": 0.411,
+    "speed": 1.075,
+    "brightness_db": 0.93,
+    "reverb_mix": 0.218,
+    "radio": false
+   }
+  }
+ ]
+}

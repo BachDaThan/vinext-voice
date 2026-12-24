@@ -28,8 +28,8 @@ android {
         applicationId = "com.vinext.voice"
         minSdk = 21
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
     }
 
     buildFeatures {
@@ -85,6 +85,9 @@ dependencies {
     // Ships as a prebuilt AAR from Maven: no NDK needed at build time, and
     // the default flavor still contains ZERO hand-built native code.
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+
+    // The voice list (Apache-2.0): only the visible rows of 1090 exist.
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
 
     // Unit tests only: JUnit4 + a real org.json implementation (the android.jar
     // stubs throw "not mocked" otherwise; the real classes shadow them at test

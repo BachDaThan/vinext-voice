@@ -143,21 +143,17 @@ class OmegaStreamingTest {
 
     @Test
     fun packSpecsPointAtRealSeedFiles() {
-        assertEquals(6, EngineCatalog.PACKS.size)
-        for ((packId, url) in EngineCatalog.PACKS) {
-            val spec = EngineCatalog.packSpec(packId)
+        assertEquals(14, registry.packs.size)
+        assertEquals(1000, registry.packs.sumOf { it.count })
+        for (pack in registry.packs) {
+            val spec = EngineCatalog.packSpec(pack)
             assertEquals("MIT", spec.license)
-            assertEquals(packId, spec.id)
-            assertEquals(1, spec.files.size)
-            assertEquals(url, spec.files[0].url)
-            assertTrue(url.endsWith(".json"))
-            assertTrue("raw host", url.startsWith("https://raw.githubusercontent.com/"))
-        }
-        try {
-            EngineCatalog.packSpec("pack_nope")
-            org.junit.Assert.fail("unknown pack must raise")
-        } catch (e: IllegalArgumentException) {
-            assertTrue(e.message!!.contains("pack_nope"))
+            assertEquals(pack.id, spec.id)
+            assertEquals("${pack.id}.json", spec.files.single().name)
+            val path = spec.files.single().url.removePrefix(EngineCatalog.RAW_BASE + "/")
+            val file = org.json.JSONObject(TestIo.repoFile(path).readText())
+            assertEquals(pack.id, file.getString("id"))
+            assertEquals(pack.count, file.getJSONArray("voices").length())
         }
     }
 

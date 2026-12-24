@@ -2,556 +2,1165 @@
  "schema": "vinext-voice.pack/1",
  "id": "pack_monster",
  "file": "pack_5.json",
- "title": "Quái Vật, Linh Thú & Phi Nhân Loại",
+ "title": "Quái Vật & Linh Thú",
+ "genre": "monster",
  "license": "MIT",
  "source": "MIT DSP seeds (this repo) applied on top of Apache-2.0 base voices; no weights and no audio bundled",
  "base_engines": [
   "vieneu-nano",
   "vieneu-turbo"
  ],
- "count": 32,
+ "count": 64,
  "voices": [
   {
-   "id": "pack_monster_rồng_cổ_đại_vô_địch_000",
-   "name": "Rồng Cổ Đại Vô Địch",
+   "id": "pack_monster_cổ_long_thiết_huyết_000",
+   "name": "Cổ Long Thiết Huyết",
    "lang": "vi",
    "gender": "male",
-   "age": "teens",
+   "region": "nam",
+   "age": "senior",
    "style": "quái vật gầm",
-   "engine": "vieneu-nano",
-   "base_voice": "Adam",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
    "dsp": {
-    "pitch_st": -3.193,
-    "speed": 0.918,
-    "brightness_db": -0.837,
-    "reverb_mix": 0.336,
-    "radio": true
-   }
-  },
-  {
-   "id": "pack_monster_tinh_linh_thiết_huyết_001",
-   "name": "Tinh Linh Thiết Huyết",
-   "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "linh thú cổ",
-   "engine": "vieneu-nano",
-   "base_voice": "Anh Khôi",
-   "dsp": {
-    "pitch_st": -4.186,
-    "speed": 0.876,
-    "brightness_db": -2.174,
-    "reverb_mix": 0.252,
+    "pitch_st": -5.927,
+    "speed": 0.912,
+    "brightness_db": -0.027,
+    "reverb_mix": 0.211,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_ác_quỷ_vong_linh_002",
-   "name": "Ác Quỷ Vong Linh",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "hồn ma thì thầm",
-   "engine": "vieneu-nano",
-   "base_voice": "Hữu Quân",
-   "dsp": {
-    "pitch_st": -2.579,
-    "speed": 0.944,
-    "brightness_db": -0.011,
-    "reverb_mix": 0.388,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_monster_hồn_ma_thần_điện_003",
-   "name": "Hồn Ma Thần Điện",
+   "id": "pack_monster_cổ_long_vong_linh_001",
+   "name": "Cổ Long Vong Linh",
    "lang": "vi",
    "gender": "female",
-   "age": "40s",
-   "style": "quái vật gầm",
+   "region": "bac",
+   "age": "senior",
+   "style": "linh thú cổ đại",
    "engine": "vieneu-nano",
    "base_voice": "Mai Anh",
    "dsp": {
-    "pitch_st": -3.572,
-    "speed": 0.902,
-    "brightness_db": -1.348,
-    "reverb_mix": 0.304,
+    "pitch_st": -4.511,
+    "speed": 0.829,
+    "brightness_db": -1.022,
+    "reverb_mix": 0.412,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_linh_thú_vô_địch_004",
-   "name": "Linh Thú Vô Địch",
-   "lang": "vi",
-   "gender": "male",
-   "age": "senior",
-   "style": "linh thú cổ",
-   "engine": "vieneu-nano",
-   "base_voice": "Minh Quân",
-   "dsp": {
-    "pitch_st": -4.566,
-    "speed": 0.86,
-    "brightness_db": -2.684,
-    "reverb_mix": 0.22,
-    "radio": true
-   }
-  },
-  {
-   "id": "pack_monster_thủy_quái_thiết_huyết_005",
-   "name": "Thủy Quái Thiết Huyết",
-   "lang": "vi",
-   "gender": "male",
-   "age": "teens",
-   "style": "hồn ma thì thầm",
-   "engine": "vieneu-nano",
-   "base_voice": "Mạnh Dũng",
-   "dsp": {
-    "pitch_st": -2.959,
-    "speed": 0.928,
-    "brightness_db": -0.521,
-    "reverb_mix": 0.356,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_monster_sói_lửa_vong_linh_006",
-   "name": "Sói Lửa Vong Linh",
+   "id": "pack_monster_thủy_quái_ngàn_năm_002",
+   "name": "Thủy Quái Ngàn Năm",
    "lang": "vi",
    "gender": "female",
-   "age": "20s",
-   "style": "quái vật gầm",
+   "region": "bac",
+   "age": "teens",
+   "style": "yêu tinh the thé",
    "engine": "vieneu-nano",
    "base_voice": "Mỹ Duyên",
    "dsp": {
-    "pitch_st": -3.952,
-    "speed": 0.886,
-    "brightness_db": -1.858,
-    "reverb_mix": 0.272,
+    "pitch_st": 4.536,
+    "speed": 1.228,
+    "brightness_db": 4.771,
+    "reverb_mix": 0.21,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_băng_phượng_thần_điện_007",
-   "name": "Băng Phượng Thần Điện",
+   "id": "pack_monster_sói_lửa_mê_hoặc_003",
+   "name": "Sói Lửa Mê Hoặc",
    "lang": "vi",
    "gender": "female",
+   "region": "bac",
    "age": "30s",
-   "style": "linh thú cổ",
+   "style": "hồn ma thì thầm",
    "engine": "vieneu-nano",
    "base_voice": "Trúc Ly",
    "dsp": {
-    "pitch_st": -2.345,
-    "speed": 0.954,
-    "brightness_db": 0.305,
-    "reverb_mix": 0.408,
+    "pitch_st": 2.953,
+    "speed": 0.83,
+    "brightness_db": -5.935,
+    "reverb_mix": 0.443,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_rồng_cổ_đại_thiết_huyết_008",
-   "name": "Rồng Cổ Đại Thiết Huyết",
+   "id": "pack_monster_thủy_quái_vô_địch_004",
+   "name": "Thủy Quái Vô Địch",
    "lang": "vi",
-   "gender": "female",
-   "age": "40s",
-   "style": "hồn ma thì thầm",
-   "engine": "vieneu-nano",
-   "base_voice": "Xuân Tiên",
-   "dsp": {
-    "pitch_st": -3.338,
-    "speed": 0.912,
-    "brightness_db": -1.032,
-    "reverb_mix": 0.324,
-    "radio": true
-   }
-  },
-  {
-   "id": "pack_monster_tinh_linh_vong_linh_009",
-   "name": "Tinh Linh Vong Linh",
-   "lang": "vi",
-   "gender": "female",
+   "gender": "male",
+   "region": "bac",
    "age": "senior",
    "style": "quái vật gầm",
    "engine": "vieneu-nano",
-   "base_voice": "Ái Hân",
+   "base_voice": "Anh Khôi",
    "dsp": {
-    "pitch_st": -4.331,
-    "speed": 0.87,
-    "brightness_db": -2.369,
-    "reverb_mix": 0.24,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_monster_ác_quỷ_thần_điện_010",
-   "name": "Ác Quỷ Thần Điện",
-   "lang": "vi",
-   "gender": "male",
-   "age": "teens",
-   "style": "linh thú cổ",
-   "engine": "vieneu-nano",
-   "base_voice": "Đức Trí",
-   "dsp": {
-    "pitch_st": -2.724,
-    "speed": 0.938,
-    "brightness_db": -0.206,
-    "reverb_mix": 0.376,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_monster_hồn_ma_vô_địch_011",
-   "name": "Hồn Ma Vô Địch",
-   "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "hồn ma thì thầm",
-   "engine": "vieneu-turbo",
-   "base_voice": "Adam",
-   "dsp": {
-    "pitch_st": -3.717,
-    "speed": 0.896,
-    "brightness_db": -1.543,
-    "reverb_mix": 0.292,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_monster_linh_thú_thiết_huyết_012",
-   "name": "Linh Thú Thiết Huyết",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "quái vật gầm",
-   "engine": "vieneu-turbo",
-   "base_voice": "Adam bựa",
-   "dsp": {
-    "pitch_st": -4.71,
-    "speed": 0.854,
-    "brightness_db": -2.879,
-    "reverb_mix": 0.208,
-    "radio": true
-   }
-  },
-  {
-   "id": "pack_monster_thủy_quái_vong_linh_013",
-   "name": "Thủy Quái Vong Linh",
-   "lang": "vi",
-   "gender": "male",
-   "age": "40s",
-   "style": "linh thú cổ",
-   "engine": "vieneu-turbo",
-   "base_voice": "Hải Đăng",
-   "dsp": {
-    "pitch_st": -3.104,
-    "speed": 0.922,
-    "brightness_db": -0.716,
+    "pitch_st": -4.215,
+    "speed": 0.919,
+    "brightness_db": -4.956,
     "reverb_mix": 0.344,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_sói_lửa_thần_điện_014",
-   "name": "Sói Lửa Thần Điện",
+   "id": "pack_monster_sói_lửa_viễn_cổ_005",
+   "name": "Sói Lửa Viễn Cổ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "linh thú cổ đại",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": -2.94,
+    "speed": 0.821,
+    "brightness_db": 1.35,
+    "reverb_mix": 0.399,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_ác_quỷ_sương_đêm_006",
+   "name": "Ác Quỷ Sương Đêm",
    "lang": "vi",
    "gender": "female",
-   "age": "senior",
+   "region": "bac",
+   "age": "teens",
+   "style": "yêu tinh the thé",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": 4.536,
+    "speed": 1.228,
+    "brightness_db": 4.771,
+    "reverb_mix": 0.21,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_ác_quỷ_thâm_uyên_007",
+   "name": "Ác Quỷ Thâm Uyên",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
    "style": "hồn ma thì thầm",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": 2.953,
+    "speed": 0.83,
+    "brightness_db": -5.935,
+    "reverb_mix": 0.443,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_băng_phượng_cuồng_nộ_008",
+   "name": "Băng Phượng Cuồng Nộ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "quái vật gầm",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": -5.986,
+    "speed": 0.837,
+    "brightness_db": -4.979,
+    "reverb_mix": 0.38,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_băng_phượng_bí_ẩn_009",
+   "name": "Băng Phượng Bí Ẩn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "senior",
+   "style": "linh thú cổ đại",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": -4.503,
+    "speed": 0.932,
+    "brightness_db": 1.973,
+    "reverb_mix": 0.25,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_hồ_yêu_hoang_dã_010",
+   "name": "Hồ Yêu Hoang Dã",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "yêu tinh the thé",
    "engine": "vieneu-turbo",
    "base_voice": "Kim Thanh",
    "dsp": {
-    "pitch_st": -4.097,
-    "speed": 0.88,
-    "brightness_db": -2.053,
-    "reverb_mix": 0.26,
+    "pitch_st": 4.536,
+    "speed": 1.228,
+    "brightness_db": 4.771,
+    "reverb_mix": 0.21,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_băng_phượng_vô_địch_015",
-   "name": "Băng Phượng Vô Địch",
+   "id": "pack_monster_thạch_nhân_vong_linh_011",
+   "name": "Thạch Nhân Vong Linh",
    "lang": "vi",
    "gender": "female",
-   "age": "teens",
-   "style": "quái vật gầm",
+   "region": "bac",
+   "age": "30s",
+   "style": "hồn ma thì thầm",
    "engine": "vieneu-turbo",
    "base_voice": "Mai Anh",
    "dsp": {
-    "pitch_st": -2.49,
-    "speed": 0.948,
-    "brightness_db": 0.11,
-    "reverb_mix": 0.395,
+    "pitch_st": 2.953,
+    "speed": 0.83,
+    "brightness_db": -5.935,
+    "reverb_mix": 0.443,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_rồng_cổ_đại_vong_linh_016",
-   "name": "Rồng Cổ Đại Vong Linh",
+   "id": "pack_monster_hồ_yêu_bất_tử_012",
+   "name": "Hồ Yêu Bất Tử",
    "lang": "vi",
    "gender": "male",
-   "age": "20s",
-   "style": "linh thú cổ",
-   "engine": "vieneu-turbo",
-   "base_voice": "Minh Triết",
+   "region": "bac",
+   "age": "senior",
+   "style": "quái vật gầm",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
    "dsp": {
-    "pitch_st": -3.483,
-    "speed": 0.906,
-    "brightness_db": -1.227,
-    "reverb_mix": 0.311,
-    "radio": true
-   }
-  },
-  {
-   "id": "pack_monster_tinh_linh_thần_điện_017",
-   "name": "Tinh Linh Thần Điện",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "hồn ma thì thầm",
-   "engine": "vieneu-turbo",
-   "base_voice": "Minh Đức",
-   "dsp": {
-    "pitch_st": -4.476,
-    "speed": 0.864,
-    "brightness_db": -2.564,
-    "reverb_mix": 0.227,
+    "pitch_st": -4.656,
+    "speed": 0.918,
+    "brightness_db": -4.665,
+    "reverb_mix": 0.203,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_ác_quỷ_vô_địch_018",
-   "name": "Ác Quỷ Vô Địch",
+   "id": "pack_monster_thạch_nhân_thiết_huyết_013",
+   "name": "Thạch Nhân Thiết Huyết",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "senior",
+   "style": "linh thú cổ đại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -2.572,
+    "speed": 0.924,
+    "brightness_db": -2.807,
+    "reverb_mix": 0.431,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_bóng_ma_ngàn_năm_014",
+   "name": "Bóng Ma Ngàn Năm",
    "lang": "vi",
    "gender": "female",
-   "age": "40s",
-   "style": "quái vật gầm",
+   "region": "nam",
+   "age": "teens",
+   "style": "yêu tinh the thé",
    "engine": "vieneu-turbo",
    "base_voice": "Mỹ Duyên",
    "dsp": {
-    "pitch_st": -2.869,
-    "speed": 0.932,
-    "brightness_db": -0.401,
-    "reverb_mix": 0.363,
+    "pitch_st": 5.675,
+    "speed": 1.129,
+    "brightness_db": 4.267,
+    "reverb_mix": 0.204,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_hồn_ma_thiết_huyết_019",
-   "name": "Hồn Ma Thiết Huyết",
+   "id": "pack_monster_bóng_ma_vô_địch_015",
+   "name": "Bóng Ma Vô Địch",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "hồn ma thì thầm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": 2.953,
+    "speed": 0.83,
+    "brightness_db": -5.935,
+    "reverb_mix": 0.443,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_cổ_long_vô_địch_016",
+   "name": "Cổ Long Vô Địch",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "quái vật gầm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": -5.986,
+    "speed": 0.837,
+    "brightness_db": -4.979,
+    "reverb_mix": 0.38,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_cổ_long_ngàn_năm_017",
+   "name": "Cổ Long Ngàn Năm",
    "lang": "vi",
    "gender": "female",
+   "region": "bac",
    "age": "senior",
-   "style": "linh thú cổ",
+   "style": "linh thú cổ đại",
    "engine": "vieneu-turbo",
    "base_voice": "Ngọc Huyền",
    "dsp": {
-    "pitch_st": -3.862,
-    "speed": 0.89,
-    "brightness_db": -1.738,
-    "reverb_mix": 0.279,
+    "pitch_st": -4.581,
+    "speed": 0.857,
+    "brightness_db": -2.979,
+    "reverb_mix": 0.397,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_linh_thú_vong_linh_020",
-   "name": "Linh Thú Vong Linh",
+   "id": "pack_monster_thủy_quái_mê_hoặc_018",
+   "name": "Thủy Quái Mê Hoặc",
    "lang": "vi",
    "gender": "female",
+   "region": "bac",
    "age": "teens",
-   "style": "hồn ma thì thầm",
+   "style": "yêu tinh the thé",
    "engine": "vieneu-turbo",
    "base_voice": "Ngọc Linh",
    "dsp": {
-    "pitch_st": -2.255,
-    "speed": 0.958,
-    "brightness_db": 0.425,
-    "reverb_mix": 0.415,
-    "radio": true
+    "pitch_st": 5.057,
+    "speed": 1.154,
+    "brightness_db": 4.522,
+    "reverb_mix": 0.225,
+    "radio": false
    }
   },
   {
-   "id": "pack_monster_thủy_quái_thần_điện_021",
-   "name": "Thủy Quái Thần Điện",
+   "id": "pack_monster_sói_lửa_sương_đêm_019",
+   "name": "Sói Lửa Sương Đêm",
    "lang": "vi",
    "gender": "female",
-   "age": "20s",
-   "style": "quái vật gầm",
+   "region": "trung",
+   "age": "30s",
+   "style": "hồn ma thì thầm",
    "engine": "vieneu-turbo",
    "base_voice": "Ngọc Trân",
    "dsp": {
-    "pitch_st": -3.248,
-    "speed": 0.916,
-    "brightness_db": -0.911,
-    "reverb_mix": 0.331,
+    "pitch_st": 2.957,
+    "speed": 0.9,
+    "brightness_db": -5.973,
+    "reverb_mix": 0.398,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_sói_lửa_vô_địch_022",
-   "name": "Sói Lửa Vô Địch",
+   "id": "pack_monster_thủy_quái_viễn_cổ_020",
+   "name": "Thủy Quái Viễn Cổ",
    "lang": "vi",
    "gender": "male",
+   "region": "nam",
+   "age": "senior",
+   "style": "quái vật gầm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": -5.927,
+    "speed": 0.912,
+    "brightness_db": -0.027,
+    "reverb_mix": 0.211,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_sói_lửa_thâm_uyên_021",
+   "name": "Sói Lửa Thâm Uyên",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "linh thú cổ đại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": -3.486,
+    "speed": 0.821,
+    "brightness_db": 1.552,
+    "reverb_mix": 0.444,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_ác_quỷ_bí_ẩn_022",
+   "name": "Ác Quỷ Bí Ẩn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "yêu tinh the thé",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": 4.536,
+    "speed": 1.228,
+    "brightness_db": 4.771,
+    "reverb_mix": 0.21,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_ác_quỷ_cuồng_nộ_023",
+   "name": "Ác Quỷ Cuồng Nộ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
    "age": "30s",
-   "style": "linh thú cổ",
+   "style": "hồn ma thì thầm",
    "engine": "vieneu-turbo",
    "base_voice": "Phạm Tuyên",
    "dsp": {
-    "pitch_st": -4.242,
-    "speed": 0.874,
-    "brightness_db": -2.248,
-    "reverb_mix": 0.247,
+    "pitch_st": 2.953,
+    "speed": 0.83,
+    "brightness_db": -5.935,
+    "reverb_mix": 0.443,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_băng_phượng_thiết_huyết_023",
-   "name": "Băng Phượng Thiết Huyết",
+   "id": "pack_monster_băng_phượng_bất_tử_024",
+   "name": "Băng Phượng Bất Tử",
    "lang": "vi",
    "gender": "male",
-   "age": "40s",
-   "style": "hồn ma thì thầm",
+   "region": "trung",
+   "age": "senior",
+   "style": "quái vật gầm",
    "engine": "vieneu-turbo",
    "base_voice": "Quang Sơn",
    "dsp": {
-    "pitch_st": -2.635,
-    "speed": 0.942,
-    "brightness_db": -0.085,
-    "reverb_mix": 0.383,
+    "pitch_st": -4.656,
+    "speed": 0.918,
+    "brightness_db": -4.665,
+    "reverb_mix": 0.203,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_rồng_cổ_đại_thần_điện_024",
-   "name": "Rồng Cổ Đại Thần Điện",
+   "id": "pack_monster_băng_phượng_hoang_dã_025",
+   "name": "Băng Phượng Hoang Dã",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "senior",
+   "style": "linh thú cổ đại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": -4.503,
+    "speed": 0.932,
+    "brightness_db": 1.973,
+    "reverb_mix": 0.25,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_hồ_yêu_vong_linh_026",
+   "name": "Hồ Yêu Vong Linh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "yêu tinh the thé",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": 4.536,
+    "speed": 1.228,
+    "brightness_db": 4.771,
+    "reverb_mix": 0.21,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_thạch_nhân_ngàn_năm_027",
+   "name": "Thạch Nhân Ngàn Năm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "hồn ma thì thầm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 2.953,
+    "speed": 0.83,
+    "brightness_db": -5.935,
+    "reverb_mix": 0.443,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_hồ_yêu_thiết_huyết_028",
+   "name": "Hồ Yêu Thiết Huyết",
    "lang": "vi",
    "gender": "male",
+   "region": "bac",
    "age": "senior",
    "style": "quái vật gầm",
    "engine": "vieneu-turbo",
    "base_voice": "Quốc Tuấn",
    "dsp": {
-    "pitch_st": -3.628,
-    "speed": 0.9,
-    "brightness_db": -1.422,
-    "reverb_mix": 0.299,
-    "radio": true
-   }
-  },
-  {
-   "id": "pack_monster_tinh_linh_vô_địch_025",
-   "name": "Tinh Linh Vô Địch",
-   "lang": "vi",
-   "gender": "female",
-   "age": "teens",
-   "style": "linh thú cổ",
-   "engine": "vieneu-turbo",
-   "base_voice": "Quỳnh Anh",
-   "dsp": {
-    "pitch_st": -4.621,
-    "speed": 0.858,
-    "brightness_db": -2.759,
-    "reverb_mix": 0.215,
+    "pitch_st": -5.986,
+    "speed": 0.837,
+    "brightness_db": -4.979,
+    "reverb_mix": 0.38,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_ác_quỷ_thiết_huyết_026",
-   "name": "Ác Quỷ Thiết Huyết",
+   "id": "pack_monster_thạch_nhân_vô_địch_029",
+   "name": "Thạch Nhân Vô Địch",
    "lang": "vi",
    "gender": "male",
-   "age": "20s",
-   "style": "hồn ma thì thầm",
+   "region": "bac",
+   "age": "senior",
+   "style": "linh thú cổ đại",
    "engine": "vieneu-turbo",
    "base_voice": "Thanh Bình",
    "dsp": {
-    "pitch_st": -3.014,
-    "speed": 0.926,
-    "brightness_db": -0.596,
-    "reverb_mix": 0.351,
+    "pitch_st": -2.223,
+    "speed": 0.856,
+    "brightness_db": -2.891,
+    "reverb_mix": 0.439,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_hồn_ma_vong_linh_027",
-   "name": "Hồn Ma Vong Linh",
+   "id": "pack_monster_bóng_ma_mê_hoặc_030",
+   "name": "Bóng Ma Mê Hoặc",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "yêu tinh the thé",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": 4.536,
+    "speed": 1.228,
+    "brightness_db": 4.771,
+    "reverb_mix": 0.21,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_bóng_ma_viễn_cổ_031",
+   "name": "Bóng Ma Viễn Cổ",
    "lang": "vi",
    "gender": "male",
+   "region": "bac",
    "age": "30s",
-   "style": "quái vật gầm",
+   "style": "hồn ma thì thầm",
    "engine": "vieneu-turbo",
    "base_voice": "Thiền Tâm Đức",
    "dsp": {
-    "pitch_st": -4.007,
-    "speed": 0.884,
-    "brightness_db": -1.933,
-    "reverb_mix": 0.267,
+    "pitch_st": 2.953,
+    "speed": 0.83,
+    "brightness_db": -5.935,
+    "reverb_mix": 0.443,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_linh_thú_thần_điện_028",
-   "name": "Linh Thú Thần Điện",
+   "id": "pack_monster_cổ_long_viễn_cổ_032",
+   "name": "Cổ Long Viễn Cổ",
    "lang": "vi",
    "gender": "male",
-   "age": "40s",
-   "style": "linh thú cổ",
+   "region": "bac",
+   "age": "senior",
+   "style": "quái vật gầm",
    "engine": "vieneu-turbo",
    "base_voice": "Thiện Minh",
    "dsp": {
-    "pitch_st": -2.4,
-    "speed": 0.952,
-    "brightness_db": 0.23,
-    "reverb_mix": 0.403,
-    "radio": true
+    "pitch_st": -4.656,
+    "speed": 0.918,
+    "brightness_db": -4.665,
+    "reverb_mix": 0.203,
+    "radio": false
    }
   },
   {
-   "id": "pack_monster_thủy_quái_vô_địch_029",
-   "name": "Thủy Quái Vô Địch",
+   "id": "pack_monster_cổ_long_mê_hoặc_033",
+   "name": "Cổ Long Mê Hoặc",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "senior",
+   "style": "linh thú cổ đại",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -4.581,
+    "speed": 0.857,
+    "brightness_db": -2.979,
+    "reverb_mix": 0.397,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_thủy_quái_sương_đêm_034",
+   "name": "Thủy Quái Sương Đêm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "yêu tinh the thé",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 5.057,
+    "speed": 1.154,
+    "brightness_db": 4.522,
+    "reverb_mix": 0.225,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_sói_lửa_bí_ẩn_035",
+   "name": "Sói Lửa Bí Ẩn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "hồn ma thì thầm",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": 2.953,
+    "speed": 0.83,
+    "brightness_db": -5.935,
+    "reverb_mix": 0.443,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_thủy_quái_thâm_uyên_036",
+   "name": "Thủy Quái Thâm Uyên",
    "lang": "vi",
    "gender": "male",
+   "region": "nam",
    "age": "senior",
-   "style": "hồn ma thì thầm",
+   "style": "quái vật gầm",
    "engine": "vieneu-turbo",
    "base_voice": "Thái Sơn",
    "dsp": {
-    "pitch_st": -3.393,
-    "speed": 0.91,
-    "brightness_db": -1.106,
-    "reverb_mix": 0.319,
+    "pitch_st": -4.215,
+    "speed": 0.919,
+    "brightness_db": -4.956,
+    "reverb_mix": 0.344,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_sói_lửa_thiết_huyết_030",
-   "name": "Sói Lửa Thiết Huyết",
+   "id": "pack_monster_sói_lửa_cuồng_nộ_037",
+   "name": "Sói Lửa Cuồng Nộ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "linh thú cổ đại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": -3.127,
+    "speed": 0.82,
+    "brightness_db": -0.601,
+    "reverb_mix": 0.428,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_ác_quỷ_hoang_dã_038",
+   "name": "Ác Quỷ Hoang Dã",
    "lang": "vi",
    "gender": "female",
+   "region": "bac",
    "age": "teens",
-   "style": "quái vật gầm",
-   "engine": "vieneu-turbo",
-   "base_voice": "Thùy Dung",
+   "style": "yêu tinh the thé",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
    "dsp": {
-    "pitch_st": -4.386,
-    "speed": 0.867,
-    "brightness_db": -2.443,
-    "reverb_mix": 0.235,
+    "pitch_st": 5.057,
+    "speed": 1.154,
+    "brightness_db": 4.522,
+    "reverb_mix": 0.225,
     "radio": false
    }
   },
   {
-   "id": "pack_monster_băng_phượng_vong_linh_031",
+   "id": "pack_monster_ác_quỷ_bất_tử_039",
+   "name": "Ác Quỷ Bất Tử",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "hồn ma thì thầm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 2.953,
+    "speed": 0.83,
+    "brightness_db": -5.935,
+    "reverb_mix": 0.443,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_băng_phượng_thiết_huyết_040",
+   "name": "Băng Phượng Thiết Huyết",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "senior",
+   "style": "quái vật gầm",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -4.333,
+    "speed": 0.889,
+    "brightness_db": -4.861,
+    "reverb_mix": 0.201,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_băng_phượng_vong_linh_041",
    "name": "Băng Phượng Vong Linh",
    "lang": "vi",
    "gender": "female",
-   "age": "20s",
-   "style": "linh thú cổ",
+   "region": "nam",
+   "age": "senior",
+   "style": "linh thú cổ đại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": -4.542,
+    "speed": 0.895,
+    "brightness_db": 1.997,
+    "reverb_mix": 0.429,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_hồ_yêu_ngàn_năm_042",
+   "name": "Hồ Yêu Ngàn Năm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "yêu tinh the thé",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": 4.381,
+    "speed": 1.226,
+    "brightness_db": 2.82,
+    "reverb_mix": 0.234,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_thạch_nhân_mê_hoặc_043",
+   "name": "Thạch Nhân Mê Hoặc",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "hồn ma thì thầm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 2.953,
+    "speed": 0.83,
+    "brightness_db": -5.935,
+    "reverb_mix": 0.443,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_hồ_yêu_vô_địch_044",
+   "name": "Hồ Yêu Vô Địch",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "quái vật gầm",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": -4.656,
+    "speed": 0.918,
+    "brightness_db": -4.665,
+    "reverb_mix": 0.203,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_thạch_nhân_viễn_cổ_045",
+   "name": "Thạch Nhân Viễn Cổ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "linh thú cổ đại",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": -2.47,
+    "speed": 0.83,
+    "brightness_db": 1.131,
+    "reverb_mix": 0.428,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_bóng_ma_sương_đêm_046",
+   "name": "Bóng Ma Sương Đêm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "yêu tinh the thé",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 5.057,
+    "speed": 1.154,
+    "brightness_db": 4.522,
+    "reverb_mix": 0.225,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_bóng_ma_thâm_uyên_047",
+   "name": "Bóng Ma Thâm Uyên",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "hồn ma thì thầm",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": 2.953,
+    "speed": 0.83,
+    "brightness_db": -5.935,
+    "reverb_mix": 0.443,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_cổ_long_thâm_uyên_048",
+   "name": "Cổ Long Thâm Uyên",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "quái vật gầm",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": -5.974,
+    "speed": 0.804,
+    "brightness_db": -3.989,
+    "reverb_mix": 0.25,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_cổ_long_sương_đêm_049",
+   "name": "Cổ Long Sương Đêm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "senior",
+   "style": "linh thú cổ đại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": -4.511,
+    "speed": 0.829,
+    "brightness_db": -1.022,
+    "reverb_mix": 0.412,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_thủy_quái_bí_ẩn_050",
+   "name": "Thủy Quái Bí Ẩn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "yêu tinh the thé",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": 4.536,
+    "speed": 1.228,
+    "brightness_db": 4.771,
+    "reverb_mix": 0.21,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_sói_lửa_hoang_dã_051",
+   "name": "Sói Lửa Hoang Dã",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "hồn ma thì thầm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": 2.953,
+    "speed": 0.83,
+    "brightness_db": -5.935,
+    "reverb_mix": 0.443,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_thủy_quái_cuồng_nộ_052",
+   "name": "Thủy Quái Cuồng Nộ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "senior",
+   "style": "quái vật gầm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -5.958,
+    "speed": 0.911,
+    "brightness_db": -4.938,
+    "reverb_mix": 0.259,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_sói_lửa_bất_tử_053",
+   "name": "Sói Lửa Bất Tử",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "linh thú cổ đại",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -3.176,
+    "speed": 0.836,
+    "brightness_db": 1.492,
+    "reverb_mix": 0.421,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_ác_quỷ_vong_linh_054",
+   "name": "Ác Quỷ Vong Linh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "teens",
+   "style": "yêu tinh the thé",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": 4.699,
+    "speed": 1.203,
+    "brightness_db": 4.718,
+    "reverb_mix": 0.227,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_ác_quỷ_thiết_huyết_055",
+   "name": "Ác Quỷ Thiết Huyết",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "hồn ma thì thầm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": 2.953,
+    "speed": 0.83,
+    "brightness_db": -5.935,
+    "reverb_mix": 0.443,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_băng_phượng_vô_địch_056",
+   "name": "Băng Phượng Vô Địch",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "quái vật gầm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": -4.656,
+    "speed": 0.918,
+    "brightness_db": -4.665,
+    "reverb_mix": 0.203,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_băng_phượng_ngàn_năm_057",
+   "name": "Băng Phượng Ngàn Năm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "senior",
+   "style": "linh thú cổ đại",
    "engine": "vieneu-turbo",
    "base_voice": "Thục Đoan",
    "dsp": {
-    "pitch_st": -2.78,
-    "speed": 0.935,
-    "brightness_db": -0.28,
-    "reverb_mix": 0.371,
+    "pitch_st": -4.542,
+    "speed": 0.895,
+    "brightness_db": 1.997,
+    "reverb_mix": 0.429,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_hồ_yêu_mê_hoặc_058",
+   "name": "Hồ Yêu Mê Hoặc",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "yêu tinh the thé",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": 4.001,
+    "speed": 1.218,
+    "brightness_db": 4.095,
+    "reverb_mix": 0.175,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_thạch_nhân_sương_đêm_059",
+   "name": "Thạch Nhân Sương Đêm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "hồn ma thì thầm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": 2.953,
+    "speed": 0.83,
+    "brightness_db": -5.935,
+    "reverb_mix": 0.443,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_hồ_yêu_viễn_cổ_060",
+   "name": "Hồ Yêu Viễn Cổ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "quái vật gầm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": -4.656,
+    "speed": 0.918,
+    "brightness_db": -4.665,
+    "reverb_mix": 0.203,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_thạch_nhân_thâm_uyên_061",
+   "name": "Thạch Nhân Thâm Uyên",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "senior",
+   "style": "linh thú cổ đại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": -4.542,
+    "speed": 0.895,
+    "brightness_db": 1.997,
+    "reverb_mix": 0.429,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_bóng_ma_bí_ẩn_062",
+   "name": "Bóng Ma Bí Ẩn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "yêu tinh the thé",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 5.057,
+    "speed": 1.154,
+    "brightness_db": 4.522,
+    "reverb_mix": 0.225,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_monster_bóng_ma_cuồng_nộ_063",
+   "name": "Bóng Ma Cuồng Nộ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "30s",
+   "style": "hồn ma thì thầm",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": 2.826,
+    "speed": 0.809,
+    "brightness_db": -5.351,
+    "reverb_mix": 0.419,
     "radio": false
    }
   }

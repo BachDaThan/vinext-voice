@@ -143,7 +143,43 @@ New Kotlin modules (all unit-tested in CI):
 | `SpeechEngine.kt` + `LruArtifactCache.kt` | One instance per process. Renders 2 chunks ahead of playback; disk LRU of PCM so re-reads cost 0 render. Replaces `StreamingCoordinator`, and `UtteranceBuffer`: the framework closes a request as soon as `onSynthesizeText` returns, so audio cannot be delivered later from a timer. Queued lines are already gapless because the framework synthesizes the next one while the previous plays. |
 | `ModelStore.kt` + `EngineCatalog.kt` | Multi-file HF packages with real sizes from the HF tree API, SHA-256 verify, safe delete-while-in-use (waits for the last `release()`), in-memory LRU with close-on-evict, LicenseGuard. |
 | `OrtBackend.kt` | NNAPI preferred, CPU fallback without crash (disaster #3), INT8 graphs load with no special flags; `onnxruntime-android` (MIT) from Maven. |
-| `MainActivity.kt` | 1-tap TTS settings, 2-step hint, "try it" with real audio and a voice list, gear switch, downloads of the three engines and the voice packs. |
+| `MainActivity.kt` | Two pages: the voices (search, chips, tap to hear) and the setup (TTS settings, background permission, gear switch, downloads of the three engines and the 14 voice packs). |
+| `VoiceCatalog.kt` + `VoiceListAdapter.kt` | Search without accents and filters over 1090 voices; `RecyclerView` keeps only the visible rows. |
+| `ReadingState.kt` | Foreground service, notification and wake lock while reading. |
+
+## Reading with the screen off
+
+`ReadingState` puts the service in the foreground (`mediaPlayback`) from the
+first sentence until 30 s of silence, when the models leave memory too.
+
+**On Android 12+ this needs the battery exemption** (button "Cho phép đọc nền").
+A TTS engine is bound by the system on behalf of the reader, so a reader on the
+screen does not entitle the engine to a foreground service. Tried on emulators
+(Android 14 and 15, x86_64, real Nano weights, a small reader app that queues
+sentences; screen off, unplugged, battery saver, forced deep Doze):
+
+| | Android 14 | Android 15 |
+|---|---|---|
+| With the exemption, 30 sentences in Doze | all read, foreground, wake lock valid | same |
+| Without it, playing soon after the reader has started | foreground, all read in Doze | foreground refused |
+| Without it, playing later | foreground refused | foreground refused |
+| Foreground refused, forced Doze | still read, wake lock **disabled** | same |
+| App memory while reading / 36 s after the end | about 610 / 63 MB | about 610 / 67 MB |
+
+What this does not show: an emulator's processor never sleeps, so a disabled
+wake lock costs nothing there. On a phone it can stop the voice between two
+sentences. Battery managers that phone makers add are not covered either.
+
+## The voice list in numbers
+
+* Search: 0.04 ms per query on a desktop JVM, worst query of the test 0.3 to
+  1.7 ms. On the emulators one key press, new list included, took the UI thread
+  6 to 10 ms (median) and 32 ms at worst.
+* Scrolling all 1090 rows creates 7 row views. 60 frames per second could not
+  be checked: the emulator draws in software. Its frames took 40 to 48 ms
+  (median) here and 57 to 93 ms in the app list of Android's own settings.
+* `getVoices()` hands all 1090 voices to a reader in one Binder reply, limited to
+  about 1 MB per process. Two readers asking at once got all of them.
 
 ## Out of scope / non-goals
 

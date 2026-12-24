@@ -2,895 +2,1452 @@
  "schema": "vinext-voice.pack/1",
  "id": "pack_daily",
  "file": "pack_1.json",
- "title": "Đời Thường & Kể Chuyện",
+ "title": "Đời Thường Miền Bắc",
+ "genre": "daily",
  "license": "MIT",
  "source": "MIT DSP seeds (this repo) applied on top of Apache-2.0 base voices; no weights and no audio bundled",
  "base_engines": [
   "vieneu-nano",
   "vieneu-turbo"
  ],
- "count": 52,
+ "count": 80,
  "voices": [
   {
-   "id": "pack_daily_an_nam_000",
-   "name": "An Nam",
+   "id": "pack_daily_nguyễn_minh_000",
+   "name": "Nguyễn Minh",
    "lang": "vi",
    "gender": "male",
-   "age": "teens",
+   "region": "bac",
+   "age": "30s",
    "style": "kể chuyện đời thường",
-   "engine": "vieneu-nano",
-   "base_voice": "Adam",
-   "dsp": {
-    "pitch_st": 0.56,
-    "speed": 1.028,
-    "brightness_db": 0.807,
-    "reverb_mix": 0.062,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_minh_bắc_001",
-   "name": "Minh Bắc",
-   "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "bản tin sáng",
    "engine": "vieneu-nano",
    "base_voice": "Anh Khôi",
    "dsp": {
-    "pitch_st": -0.281,
-    "speed": 0.986,
-    "brightness_db": -0.186,
-    "reverb_mix": 0.024,
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_hoàng_trung_002",
-   "name": "Hoàng Trung",
+   "id": "pack_daily_nguyễn_thu_001",
+   "name": "Nguyễn Thu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -2.371,
+    "speed": 0.863,
+    "brightness_db": -3.393,
+    "reverb_mix": 0.053,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_trần_hoàng_002",
+   "name": "Trần Hoàng",
    "lang": "vi",
    "gender": "male",
-   "age": "30s",
-   "style": "podcast nhẹ nhàng",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
    "engine": "vieneu-nano",
    "base_voice": "Hữu Quân",
    "dsp": {
-    "pitch_st": 1.079,
-    "speed": 1.054,
-    "brightness_db": 1.421,
-    "reverb_mix": 0.085,
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_thu_giang_003",
-   "name": "Thu Giang",
+   "id": "pack_daily_trần_linh_003",
+   "name": "Trần Linh",
    "lang": "vi",
    "gender": "female",
-   "age": "40s",
-   "style": "đọc sách tâm lý",
-   "engine": "vieneu-nano",
-   "base_voice": "Mai Anh",
-   "dsp": {
-    "pitch_st": 0.239,
-    "speed": 1.012,
-    "brightness_db": 0.428,
-    "reverb_mix": 0.047,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_bảo_sơn_004",
-   "name": "Bảo Sơn",
-   "lang": "vi",
-   "gender": "male",
+   "region": "bac",
    "age": "senior",
-   "style": "thuyết minh du lịch",
-   "engine": "vieneu-nano",
-   "base_voice": "Minh Quân",
-   "dsp": {
-    "pitch_st": -0.602,
-    "speed": 0.97,
-    "brightness_db": -0.566,
-    "reverb_mix": 0.009,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_linh_hạ_005",
-   "name": "Linh Hạ",
-   "lang": "vi",
-   "gender": "male",
-   "age": "teens",
-   "style": "kể chuyện đời thường",
-   "engine": "vieneu-nano",
-   "base_voice": "Mạnh Dũng",
-   "dsp": {
-    "pitch_st": 0.758,
-    "speed": 1.038,
-    "brightness_db": 1.041,
-    "reverb_mix": 0.071,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_nam_thành_006",
-   "name": "Nam Thành",
-   "lang": "vi",
-   "gender": "female",
-   "age": "20s",
-   "style": "bản tin sáng",
+   "style": "ông bà kể chuyện xưa",
    "engine": "vieneu-nano",
    "base_voice": "Mỹ Duyên",
    "dsp": {
-    "pitch_st": -0.082,
-    "speed": 0.996,
-    "brightness_db": 0.048,
-    "reverb_mix": 0.033,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_nga_phúc_007",
-   "name": "Nga Phúc",
-   "lang": "vi",
-   "gender": "female",
-   "age": "30s",
-   "style": "podcast nhẹ nhàng",
-   "engine": "vieneu-nano",
-   "base_voice": "Trúc Ly",
-   "dsp": {
-    "pitch_st": 1.277,
-    "speed": 1.064,
-    "brightness_db": 1.655,
-    "reverb_mix": 0.094,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_tuấn_nam_008",
-   "name": "Tuấn Nam",
-   "lang": "vi",
-   "gender": "female",
-   "age": "40s",
-   "style": "đọc sách tâm lý",
-   "engine": "vieneu-nano",
-   "base_voice": "Xuân Tiên",
-   "dsp": {
-    "pitch_st": 0.437,
-    "speed": 1.022,
-    "brightness_db": 0.662,
-    "reverb_mix": 0.056,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_hà_bắc_009",
-   "name": "Hà Bắc",
-   "lang": "vi",
-   "gender": "female",
-   "age": "senior",
-   "style": "thuyết minh du lịch",
-   "engine": "vieneu-nano",
-   "base_voice": "Ái Hân",
-   "dsp": {
-    "pitch_st": -0.403,
-    "speed": 0.98,
-    "brightness_db": -0.331,
-    "reverb_mix": 0.018,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_khánh_trung_010",
-   "name": "Khánh Trung",
-   "lang": "vi",
-   "gender": "male",
-   "age": "teens",
-   "style": "kể chuyện đời thường",
-   "engine": "vieneu-nano",
-   "base_voice": "Đức Trí",
-   "dsp": {
-    "pitch_st": 0.956,
-    "speed": 1.048,
-    "brightness_db": 1.276,
-    "reverb_mix": 0.08,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_trang_giang_011",
-   "name": "Trang Giang",
-   "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "bản tin sáng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Adam",
-   "dsp": {
-    "pitch_st": 0.116,
-    "speed": 1.006,
-    "brightness_db": 0.283,
-    "reverb_mix": 0.042,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_sơn_sơn_012",
-   "name": "Sơn Sơn",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "podcast nhẹ nhàng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Adam bựa",
-   "dsp": {
-    "pitch_st": -0.724,
-    "speed": 0.964,
-    "brightness_db": -0.71,
-    "reverb_mix": 0.003,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_mai_hạ_013",
-   "name": "Mai Hạ",
-   "lang": "vi",
-   "gender": "male",
-   "age": "40s",
-   "style": "đọc sách tâm lý",
-   "engine": "vieneu-turbo",
-   "base_voice": "Hải Đăng",
-   "dsp": {
-    "pitch_st": 0.635,
-    "speed": 1.032,
-    "brightness_db": 0.896,
-    "reverb_mix": 0.065,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_duy_thành_014",
-   "name": "Duy Thành",
-   "lang": "vi",
-   "gender": "female",
-   "age": "senior",
-   "style": "thuyết minh du lịch",
-   "engine": "vieneu-turbo",
-   "base_voice": "Kim Thanh",
-   "dsp": {
-    "pitch_st": -0.205,
-    "speed": 0.99,
-    "brightness_db": -0.097,
-    "reverb_mix": 0.027,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_phương_phúc_015",
-   "name": "Phương Phúc",
-   "lang": "vi",
-   "gender": "female",
-   "age": "teens",
-   "style": "kể chuyện đời thường",
-   "engine": "vieneu-turbo",
-   "base_voice": "Mai Anh",
-   "dsp": {
-    "pitch_st": 1.155,
-    "speed": 1.058,
-    "brightness_db": 1.51,
-    "reverb_mix": 0.089,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_khoa_nam_016",
-   "name": "Khoa Nam",
-   "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "bản tin sáng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Minh Triết",
-   "dsp": {
-    "pitch_st": 0.314,
-    "speed": 1.016,
-    "brightness_db": 0.517,
-    "reverb_mix": 0.051,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_thanh_bắc_017",
-   "name": "Thanh Bắc",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "podcast nhẹ nhàng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Minh Đức",
-   "dsp": {
-    "pitch_st": -0.526,
-    "speed": 0.974,
-    "brightness_db": -0.476,
-    "reverb_mix": 0.012,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_vy_trung_018",
-   "name": "Vy Trung",
-   "lang": "vi",
-   "gender": "female",
-   "age": "40s",
-   "style": "đọc sách tâm lý",
-   "engine": "vieneu-turbo",
-   "base_voice": "Mỹ Duyên",
-   "dsp": {
-    "pitch_st": 0.834,
-    "speed": 1.042,
-    "brightness_db": 1.131,
-    "reverb_mix": 0.074,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_hùng_giang_019",
-   "name": "Hùng Giang",
-   "lang": "vi",
-   "gender": "female",
-   "age": "senior",
-   "style": "thuyết minh du lịch",
-   "engine": "vieneu-turbo",
-   "base_voice": "Ngọc Huyền",
-   "dsp": {
-    "pitch_st": -0.007,
-    "speed": 1.0,
-    "brightness_db": 0.138,
-    "reverb_mix": 0.036,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_ngọc_sơn_020",
-   "name": "Ngọc Sơn",
-   "lang": "vi",
-   "gender": "female",
-   "age": "teens",
-   "style": "kể chuyện đời thường",
-   "engine": "vieneu-turbo",
-   "base_voice": "Ngọc Linh",
-   "dsp": {
-    "pitch_st": 1.353,
-    "speed": 1.068,
-    "brightness_db": 1.745,
-    "reverb_mix": 0.098,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_long_hạ_021",
-   "name": "Long Hạ",
-   "lang": "vi",
-   "gender": "female",
-   "age": "20s",
-   "style": "bản tin sáng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Ngọc Trân",
-   "dsp": {
-    "pitch_st": 0.513,
-    "speed": 1.026,
-    "brightness_db": 0.752,
-    "reverb_mix": 0.06,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_trúc_thành_022",
-   "name": "Trúc Thành",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "podcast nhẹ nhàng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Phạm Tuyên",
-   "dsp": {
-    "pitch_st": -0.327,
-    "speed": 0.984,
-    "brightness_db": -0.242,
+    "pitch_st": -3.168,
+    "speed": 0.823,
+    "brightness_db": -2.792,
     "reverb_mix": 0.021,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_đức_phúc_023",
-   "name": "Đức Phúc",
-   "lang": "vi",
-   "gender": "male",
-   "age": "40s",
-   "style": "đọc sách tâm lý",
-   "engine": "vieneu-turbo",
-   "base_voice": "Quang Sơn",
-   "dsp": {
-    "pitch_st": 1.032,
-    "speed": 1.052,
-    "brightness_db": 1.365,
-    "reverb_mix": 0.083,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_an_bắc_024",
-   "name": "An Bắc",
-   "lang": "vi",
-   "gender": "male",
-   "age": "senior",
-   "style": "thuyết minh du lịch",
-   "engine": "vieneu-turbo",
-   "base_voice": "Quốc Tuấn",
-   "dsp": {
-    "pitch_st": 0.192,
-    "speed": 1.01,
-    "brightness_db": 0.372,
-    "reverb_mix": 0.045,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_minh_trung_025",
-   "name": "Minh Trung",
+   "id": "pack_daily_lê_nga_004",
+   "name": "Lê Nga",
    "lang": "vi",
    "gender": "female",
-   "age": "teens",
+   "region": "bac",
+   "age": "30s",
    "style": "kể chuyện đời thường",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_lê_bảo_005",
+   "name": "Lê Bảo",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": -2.371,
+    "speed": 0.863,
+    "brightness_db": -3.393,
+    "reverb_mix": 0.053,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_phạm_hà_006",
+   "name": "Phạm Hà",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_phạm_tuấn_007",
+   "name": "Phạm Tuấn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": -3.168,
+    "speed": 0.823,
+    "brightness_db": -2.792,
+    "reverb_mix": 0.021,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_vũ_khánh_008",
+   "name": "Vũ Khánh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_vũ_trang_009",
+   "name": "Vũ Trang",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -2.371,
+    "speed": 0.863,
+    "brightness_db": -3.393,
+    "reverb_mix": 0.053,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_đỗ_sơn_010",
+   "name": "Đỗ Sơn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_đỗ_mai_011",
+   "name": "Đỗ Mai",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": -3.168,
+    "speed": 0.823,
+    "brightness_db": -2.792,
+    "reverb_mix": 0.021,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_bùi_phương_012",
+   "name": "Bùi Phương",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_bùi_duy_013",
+   "name": "Bùi Duy",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": -2.371,
+    "speed": 0.863,
+    "brightness_db": -3.393,
+    "reverb_mix": 0.053,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_đặng_vy_014",
+   "name": "Đặng Vy",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
    "engine": "vieneu-turbo",
    "base_voice": "Quỳnh Anh",
    "dsp": {
-    "pitch_st": -0.648,
-    "speed": 0.968,
-    "brightness_db": -0.621,
-    "reverb_mix": 0.007,
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_hoàng_giang_026",
-   "name": "Hoàng Giang",
+   "id": "pack_daily_đặng_khoa_015",
+   "name": "Đặng Khoa",
    "lang": "vi",
    "gender": "male",
-   "age": "20s",
-   "style": "bản tin sáng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Thanh Bình",
-   "dsp": {
-    "pitch_st": 0.711,
-    "speed": 1.036,
-    "brightness_db": 0.986,
-    "reverb_mix": 0.069,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_thu_sơn_027",
-   "name": "Thu Sơn",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "podcast nhẹ nhàng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Thiền Tâm Đức",
-   "dsp": {
-    "pitch_st": -0.129,
-    "speed": 0.994,
-    "brightness_db": -0.007,
-    "reverb_mix": 0.03,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_bảo_hạ_028",
-   "name": "Bảo Hạ",
-   "lang": "vi",
-   "gender": "male",
-   "age": "40s",
-   "style": "đọc sách tâm lý",
-   "engine": "vieneu-turbo",
-   "base_voice": "Thiện Minh",
-   "dsp": {
-    "pitch_st": 1.231,
-    "speed": 1.062,
-    "brightness_db": 1.6,
-    "reverb_mix": 0.092,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_linh_thành_029",
-   "name": "Linh Thành",
-   "lang": "vi",
-   "gender": "male",
+   "region": "bac",
    "age": "senior",
-   "style": "thuyết minh du lịch",
+   "style": "ông bà kể chuyện xưa",
    "engine": "vieneu-turbo",
-   "base_voice": "Thái Sơn",
+   "base_voice": "Minh Đức",
    "dsp": {
-    "pitch_st": 0.39,
-    "speed": 1.02,
-    "brightness_db": 0.607,
-    "reverb_mix": 0.054,
+    "pitch_st": -3.168,
+    "speed": 0.823,
+    "brightness_db": -2.792,
+    "reverb_mix": 0.021,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_nam_phúc_030",
-   "name": "Nam Phúc",
+   "id": "pack_daily_ngô_hùng_016",
+   "name": "Ngô Hùng",
    "lang": "vi",
-   "gender": "female",
-   "age": "teens",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
    "style": "kể chuyện đời thường",
    "engine": "vieneu-turbo",
-   "base_voice": "Thùy Dung",
+   "base_voice": "Phạm Tuyên",
    "dsp": {
-    "pitch_st": -0.45,
-    "speed": 0.977,
-    "brightness_db": -0.386,
-    "reverb_mix": 0.016,
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_nga_nam_031",
-   "name": "Nga Nam",
+   "id": "pack_daily_ngô_ngọc_017",
+   "name": "Ngô Ngọc",
    "lang": "vi",
    "gender": "female",
-   "age": "20s",
-   "style": "bản tin sáng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Thục Đoan",
-   "dsp": {
-    "pitch_st": 0.91,
-    "speed": 1.045,
-    "brightness_db": 1.22,
-    "reverb_mix": 0.078,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_tuấn_bắc_032",
-   "name": "Tuấn Bắc",
-   "lang": "vi",
-   "gender": "female",
+   "region": "bac",
    "age": "30s",
-   "style": "podcast nhẹ nhàng",
+   "style": "tâm sự đêm khuya",
    "engine": "vieneu-turbo",
    "base_voice": "Trúc Ly",
    "dsp": {
-    "pitch_st": 0.069,
-    "speed": 1.003,
-    "brightness_db": 0.227,
-    "reverb_mix": 0.04,
+    "pitch_st": -2.371,
+    "speed": 0.863,
+    "brightness_db": -3.393,
+    "reverb_mix": 0.053,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_hà_trung_033",
-   "name": "Hà Trung",
+   "id": "pack_daily_hồ_long_018",
+   "name": "Hồ Long",
    "lang": "vi",
    "gender": "male",
-   "age": "40s",
-   "style": "đọc sách tâm lý",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
    "engine": "vieneu-turbo",
-   "base_voice": "Xuân Vĩnh",
+   "base_voice": "Quốc Tuấn",
    "dsp": {
-    "pitch_st": -0.771,
-    "speed": 0.961,
-    "brightness_db": -0.766,
-    "reverb_mix": 0.001,
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_khánh_giang_034",
-   "name": "Khánh Giang",
+   "id": "pack_daily_hồ_hương_019",
+   "name": "Hồ Hương",
    "lang": "vi",
    "gender": "female",
+   "region": "bac",
    "age": "senior",
-   "style": "thuyết minh du lịch",
+   "style": "ông bà kể chuyện xưa",
    "engine": "vieneu-turbo",
    "base_voice": "Đoan Trang",
    "dsp": {
-    "pitch_st": 0.589,
-    "speed": 1.029,
-    "brightness_db": 0.841,
-    "reverb_mix": 0.063,
+    "pitch_st": -3.168,
+    "speed": 0.823,
+    "brightness_db": -2.792,
+    "reverb_mix": 0.021,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_trang_sơn_035",
-   "name": "Trang Sơn",
-   "lang": "vi",
-   "gender": "male",
-   "age": "teens",
-   "style": "kể chuyện đời thường",
-   "engine": "vieneu-turbo",
-   "base_voice": "Đức Trí",
-   "dsp": {
-    "pitch_st": -0.252,
-    "speed": 0.987,
-    "brightness_db": -0.152,
-    "reverb_mix": 0.025,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_sơn_hạ_036",
-   "name": "Sơn Hạ",
-   "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "bản tin sáng",
-   "engine": "vieneu-nano",
-   "base_voice": "Adam",
-   "dsp": {
-    "pitch_st": 1.108,
-    "speed": 1.055,
-    "brightness_db": 1.455,
-    "reverb_mix": 0.087,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_mai_thành_037",
-   "name": "Mai Thành",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "podcast nhẹ nhàng",
-   "engine": "vieneu-nano",
-   "base_voice": "Anh Khôi",
-   "dsp": {
-    "pitch_st": 0.268,
-    "speed": 1.013,
-    "brightness_db": 0.462,
-    "reverb_mix": 0.049,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_duy_phúc_038",
-   "name": "Duy Phúc",
-   "lang": "vi",
-   "gender": "male",
-   "age": "40s",
-   "style": "đọc sách tâm lý",
-   "engine": "vieneu-nano",
-   "base_voice": "Hữu Quân",
-   "dsp": {
-    "pitch_st": -0.573,
-    "speed": 0.971,
-    "brightness_db": -0.531,
-    "reverb_mix": 0.01,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_phương_nam_039",
-   "name": "Phương Nam",
+   "id": "pack_daily_dương_lan_020",
+   "name": "Dương Lan",
    "lang": "vi",
    "gender": "female",
-   "age": "senior",
-   "style": "thuyết minh du lịch",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
    "engine": "vieneu-nano",
    "base_voice": "Mai Anh",
    "dsp": {
-    "pitch_st": 0.787,
-    "speed": 1.039,
-    "brightness_db": 1.076,
-    "reverb_mix": 0.072,
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_khoa_bắc_040",
-   "name": "Khoa Bắc",
+   "id": "pack_daily_dương_kiên_021",
+   "name": "Dương Kiên",
    "lang": "vi",
    "gender": "male",
-   "age": "teens",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": -2.371,
+    "speed": 0.863,
+    "brightness_db": -3.393,
+    "reverb_mix": 0.053,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_phan_thảo_022",
+   "name": "Phan Thảo",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_phan_quang_023",
+   "name": "Phan Quang",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": -3.168,
+    "speed": 0.823,
+    "brightness_db": -2.792,
+    "reverb_mix": 0.021,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_nguyễn_hoàng_024",
+   "name": "Nguyễn Hoàng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_nguyễn_linh_025",
+   "name": "Nguyễn Linh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -2.371,
+    "speed": 0.863,
+    "brightness_db": -3.393,
+    "reverb_mix": 0.053,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_trần_bảo_026",
+   "name": "Trần Bảo",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_trần_nga_027",
+   "name": "Trần Nga",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": -3.168,
+    "speed": 0.823,
+    "brightness_db": -2.792,
+    "reverb_mix": 0.021,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_lê_hà_028",
+   "name": "Lê Hà",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_lê_tuấn_029",
+   "name": "Lê Tuấn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": -2.371,
+    "speed": 0.863,
+    "brightness_db": -3.393,
+    "reverb_mix": 0.053,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_phạm_trang_030",
+   "name": "Phạm Trang",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_phạm_khánh_031",
+   "name": "Phạm Khánh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": -3.168,
+    "speed": 0.823,
+    "brightness_db": -2.792,
+    "reverb_mix": 0.021,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_vũ_sơn_032",
+   "name": "Vũ Sơn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
    "style": "kể chuyện đời thường",
    "engine": "vieneu-nano",
    "base_voice": "Minh Quân",
    "dsp": {
-    "pitch_st": -0.053,
-    "speed": 0.997,
-    "brightness_db": 0.082,
-    "reverb_mix": 0.034,
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_thanh_trung_041",
-   "name": "Thanh Trung",
+   "id": "pack_daily_vũ_mai_033",
+   "name": "Vũ Mai",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": -2.371,
+    "speed": 0.863,
+    "brightness_db": -3.393,
+    "reverb_mix": 0.053,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_đỗ_duy_034",
+   "name": "Đỗ Duy",
    "lang": "vi",
    "gender": "male",
+   "region": "bac",
    "age": "20s",
-   "style": "bản tin sáng",
+   "style": "bạn thân hoạt bát",
    "engine": "vieneu-nano",
    "base_voice": "Mạnh Dũng",
    "dsp": {
-    "pitch_st": 1.306,
-    "speed": 1.065,
-    "brightness_db": 1.689,
-    "reverb_mix": 0.096,
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_vy_giang_042",
-   "name": "Vy Giang",
+   "id": "pack_daily_đỗ_phương_035",
+   "name": "Đỗ Phương",
    "lang": "vi",
    "gender": "female",
-   "age": "30s",
-   "style": "podcast nhẹ nhàng",
-   "engine": "vieneu-nano",
-   "base_voice": "Mỹ Duyên",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
    "dsp": {
-    "pitch_st": 0.466,
-    "speed": 1.023,
-    "brightness_db": 0.696,
-    "reverb_mix": 0.058,
+    "pitch_st": -3.168,
+    "speed": 0.823,
+    "brightness_db": -2.792,
+    "reverb_mix": 0.021,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_hùng_sơn_043",
-   "name": "Hùng Sơn",
+   "id": "pack_daily_bùi_vy_036",
+   "name": "Bùi Vy",
    "lang": "vi",
    "gender": "female",
-   "age": "40s",
-   "style": "đọc sách tâm lý",
-   "engine": "vieneu-nano",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
+   "engine": "vieneu-turbo",
    "base_voice": "Trúc Ly",
    "dsp": {
-    "pitch_st": -0.374,
-    "speed": 0.981,
-    "brightness_db": -0.297,
-    "reverb_mix": 0.019,
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_ngọc_hạ_044",
-   "name": "Ngọc Hạ",
-   "lang": "vi",
-   "gender": "female",
-   "age": "senior",
-   "style": "thuyết minh du lịch",
-   "engine": "vieneu-nano",
-   "base_voice": "Xuân Tiên",
-   "dsp": {
-    "pitch_st": 0.985,
-    "speed": 1.049,
-    "brightness_db": 1.31,
-    "reverb_mix": 0.081,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_long_thành_045",
-   "name": "Long Thành",
-   "lang": "vi",
-   "gender": "female",
-   "age": "teens",
-   "style": "kể chuyện đời thường",
-   "engine": "vieneu-nano",
-   "base_voice": "Ái Hân",
-   "dsp": {
-    "pitch_st": 0.145,
-    "speed": 1.007,
-    "brightness_db": 0.317,
-    "reverb_mix": 0.043,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_daily_trúc_phúc_046",
-   "name": "Trúc Phúc",
+   "id": "pack_daily_bùi_khoa_037",
+   "name": "Bùi Khoa",
    "lang": "vi",
    "gender": "male",
-   "age": "20s",
-   "style": "bản tin sáng",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
    "engine": "vieneu-nano",
    "base_voice": "Đức Trí",
    "dsp": {
-    "pitch_st": -0.695,
-    "speed": 0.965,
-    "brightness_db": -0.676,
-    "reverb_mix": 0.005,
+    "pitch_st": -2.371,
+    "speed": 0.863,
+    "brightness_db": -3.393,
+    "reverb_mix": 0.053,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_đức_nam_047",
-   "name": "Đức Nam",
+   "id": "pack_daily_đặng_ngọc_038",
+   "name": "Đặng Ngọc",
    "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "podcast nhẹ nhàng",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
    "engine": "vieneu-turbo",
-   "base_voice": "Adam",
+   "base_voice": "Đoan Trang",
    "dsp": {
-    "pitch_st": 0.664,
-    "speed": 1.033,
-    "brightness_db": 0.931,
-    "reverb_mix": 0.067,
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_an_trung_048",
-   "name": "An Trung",
+   "id": "pack_daily_đặng_hùng_039",
+   "name": "Đặng Hùng",
    "lang": "vi",
    "gender": "male",
-   "age": "40s",
-   "style": "đọc sách tâm lý",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
    "engine": "vieneu-turbo",
    "base_voice": "Adam bựa",
    "dsp": {
-    "pitch_st": -0.176,
-    "speed": 0.991,
-    "brightness_db": -0.062,
-    "reverb_mix": 0.028,
+    "pitch_st": -3.168,
+    "speed": 0.823,
+    "brightness_db": -2.792,
+    "reverb_mix": 0.021,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_minh_giang_049",
-   "name": "Minh Giang",
+   "id": "pack_daily_ngô_long_040",
+   "name": "Ngô Long",
    "lang": "vi",
    "gender": "male",
-   "age": "senior",
-   "style": "thuyết minh du lịch",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
    "engine": "vieneu-turbo",
    "base_voice": "Hải Đăng",
    "dsp": {
-    "pitch_st": 1.184,
-    "speed": 1.059,
-    "brightness_db": 1.544,
-    "reverb_mix": 0.09,
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_hoàng_sơn_050",
-   "name": "Hoàng Sơn",
+   "id": "pack_daily_ngô_hương_041",
+   "name": "Ngô Hương",
    "lang": "vi",
    "gender": "female",
-   "age": "teens",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -0.925,
+    "speed": 0.869,
+    "brightness_db": -3.23,
+    "reverb_mix": 0.137,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_hồ_kiên_042",
+   "name": "Hồ Kiên",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_hồ_lan_043",
+   "name": "Hồ Lan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -1.033,
+    "speed": 0.847,
+    "brightness_db": -0.662,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_dương_thảo_044",
+   "name": "Dương Thảo",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_dương_quang_045",
+   "name": "Dương Quang",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": -2.371,
+    "speed": 0.863,
+    "brightness_db": -3.393,
+    "reverb_mix": 0.053,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_phan_yến_046",
+   "name": "Phan Yến",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_phan_huy_047",
+   "name": "Phan Huy",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": -3.168,
+    "speed": 0.823,
+    "brightness_db": -2.792,
+    "reverb_mix": 0.021,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_nguyễn_bảo_048",
+   "name": "Nguyễn Bảo",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
    "style": "kể chuyện đời thường",
    "engine": "vieneu-turbo",
-   "base_voice": "Kim Thanh",
+   "base_voice": "Thanh Bình",
    "dsp": {
-    "pitch_st": 0.343,
-    "speed": 1.017,
-    "brightness_db": 0.551,
-    "reverb_mix": 0.052,
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
     "radio": false
    }
   },
   {
-   "id": "pack_daily_thu_hạ_051",
-   "name": "Thu Hạ",
+   "id": "pack_daily_nguyễn_nga_049",
+   "name": "Nguyễn Nga",
    "lang": "vi",
    "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": -0.925,
+    "speed": 0.869,
+    "brightness_db": -3.23,
+    "reverb_mix": 0.137,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_trần_tuấn_050",
+   "name": "Trần Tuấn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
    "age": "20s",
-   "style": "bản tin sáng",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_trần_hà_051",
+   "name": "Trần Hà",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
    "engine": "vieneu-turbo",
    "base_voice": "Mai Anh",
    "dsp": {
-    "pitch_st": -0.497,
-    "speed": 0.975,
-    "brightness_db": -0.442,
+    "pitch_st": -1.033,
+    "speed": 0.847,
+    "brightness_db": -0.662,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_lê_trang_052",
+   "name": "Lê Trang",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_lê_khánh_053",
+   "name": "Lê Khánh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": -2.371,
+    "speed": 0.863,
+    "brightness_db": -3.393,
+    "reverb_mix": 0.053,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_phạm_mai_054",
+   "name": "Phạm Mai",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_phạm_sơn_055",
+   "name": "Phạm Sơn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": -3.168,
+    "speed": 0.823,
+    "brightness_db": -2.792,
+    "reverb_mix": 0.021,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_vũ_duy_056",
+   "name": "Vũ Duy",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_vũ_phương_057",
+   "name": "Vũ Phương",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": -0.925,
+    "speed": 0.869,
+    "brightness_db": -3.23,
+    "reverb_mix": 0.137,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_đỗ_khoa_058",
+   "name": "Đỗ Khoa",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_đỗ_vy_059",
+   "name": "Đỗ Vy",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -1.033,
+    "speed": 0.847,
+    "brightness_db": -0.662,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_bùi_ngọc_060",
+   "name": "Bùi Ngọc",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_bùi_hùng_061",
+   "name": "Bùi Hùng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": -0.925,
+    "speed": 0.869,
+    "brightness_db": -3.23,
+    "reverb_mix": 0.137,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_đặng_hương_062",
+   "name": "Đặng Hương",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_đặng_long_063",
+   "name": "Đặng Long",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": -1.033,
+    "speed": 0.847,
+    "brightness_db": -0.662,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_ngô_kiên_064",
+   "name": "Ngô Kiên",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_ngô_lan_065",
+   "name": "Ngô Lan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": -0.925,
+    "speed": 0.869,
+    "brightness_db": -3.23,
+    "reverb_mix": 0.137,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_hồ_quang_066",
+   "name": "Hồ Quang",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_hồ_thảo_067",
+   "name": "Hồ Thảo",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -1.033,
+    "speed": 0.847,
+    "brightness_db": -0.662,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_dương_yến_068",
+   "name": "Dương Yến",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_dương_huy_069",
+   "name": "Dương Huy",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": -0.925,
+    "speed": 0.869,
+    "brightness_db": -3.23,
+    "reverb_mix": 0.137,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_phan_thu_070",
+   "name": "Phan Thu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_phan_minh_071",
+   "name": "Phan Minh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": -1.033,
+    "speed": 0.847,
+    "brightness_db": -0.662,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_nguyễn_tuấn_072",
+   "name": "Nguyễn Tuấn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_nguyễn_hà_073",
+   "name": "Nguyễn Hà",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": -0.925,
+    "speed": 0.869,
+    "brightness_db": -3.23,
+    "reverb_mix": 0.137,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_trần_khánh_074",
+   "name": "Trần Khánh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_trần_trang_075",
+   "name": "Trần Trang",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": -1.033,
+    "speed": 0.847,
+    "brightness_db": -0.662,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_lê_mai_076",
+   "name": "Lê Mai",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "kể chuyện đời thường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": 1.376,
+    "speed": 1.05,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_lê_sơn_077",
+   "name": "Lê Sơn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tâm sự đêm khuya",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": -0.925,
+    "speed": 0.869,
+    "brightness_db": -3.23,
+    "reverb_mix": 0.137,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_phạm_phương_078",
+   "name": "Phạm Phương",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn thân hoạt bát",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 2.737,
+    "speed": 1.145,
+    "brightness_db": 3.246,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_daily_phạm_duy_079",
+   "name": "Phạm Duy",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "senior",
+   "style": "ông bà kể chuyện xưa",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": -1.033,
+    "speed": 0.847,
+    "brightness_db": -0.662,
     "reverb_mix": 0.014,
     "radio": false
    }

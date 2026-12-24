@@ -23,6 +23,10 @@ Apache License, Version 2.0:
     The Android app contains data generated from its English and Japanese
     dictionaries and a Kotlin port of its rules.
 
+  - AndroidX RecyclerView — list view of the Android app
+    Copyright The Android Open Source Project.
+    https://developer.android.com/jetpack/androidx
+
   - sea-g2p — Vietnamese grapheme-to-phoneme library
     https://pypi.org/project/sea-g2p/
 

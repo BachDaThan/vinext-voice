@@ -6,7 +6,7 @@ vùng / phong cách, và lộ trình tích hợp vào **vBook** cùng mọi app 
 khác qua **Android System TTS Engine**.
 
 > Trạng thái: script Python và **app Android đều đọc được bằng cả ba engine**
-> (VieNeu Turbo, VieNeu Nano, Kokoro), 90 giọng gốc + 320 giọng biến tấu. Model
+> (VieNeu Turbo, VieNeu Nano, Kokoro), 90 giọng gốc + 1000 giọng biến tấu. Model
 > weights tải về máy bạn lúc chạy (repo không chứa trọng số — xem
 > [LICENSES.md](LICENSES.md)). Tốc độ trên điện thoại thật chưa được đo.
 
@@ -43,6 +43,25 @@ non-commercial): xem [docs/ANIME.md](docs/ANIME.md).
 Tổng: **90 giọng** (45 nam / 45 nữ), metadata đầy đủ cho UI:
 `gender`, `region`, `style`, `age` (schema sẵn — age sẽ có khi thêm giọng
 character giai đoạn 2).
+
+### 1000 giọng biến tấu, 14 gói
+
+Mỗi biến tấu là một **seed DSP** (cao độ, tốc độ, độ sáng, vang, radio) áp lên một
+giọng gốc, không phải một người đọc mới: 1000 seed dùng chung 90 giọng gốc. Seed
+của cùng một giọng gốc được đặt cách xa nhau để dễ phân biệt
+([docs/VOICE_FX.md](docs/VOICE_FX.md)). Mỗi gói chỉ 21–38 KB.
+
+| Gói | Seed | Gói | Seed |
+|---|---|---|---|
+| Đời Thường Miền Bắc | 80 | Ngự Tỷ & Băng Sơn | 72 |
+| Đời Thường Trung & Nam | 72 | Thiếu Niên & Nam Thần | 72 |
+| Loli & Thiếu Nữ Anime | 72 | Kinh Dị & Trinh Thám | 72 |
+| Lão Tổ & Ma Tôn Tiên Hiệp | 80 | Kiếm Hiệp & Cổ Trang | 72 |
+| Giọng Hệ Thống & AI | 64 | Ngôn Tình & Đô Thị | 64 |
+| Quái Vật & Linh Thú | 64 | Tin Tức, Podcast & Sách Nói | 60 |
+| Anh · Nhật · Trung | 100 | Âu · Ấn · Mỹ Latinh | 56 |
+
+Tạo lại: `python scripts/gen_packs.py` (tất định, không dùng số ngẫu nhiên).
 
 ## Cài đặt
 
@@ -98,8 +117,8 @@ gradle -p android -PwithEspeakNg assembleEspeakDebug
 ```
 
 Đọc ngay trên máy, offline sau khi tải gói trong app: tiếng Việt bằng VieNeu
-Turbo (48 kHz, 25 giọng gốc + 111 biến tấu) hoặc VieNeu Nano (11 + 109), và Anh,
-Nhật, Trung, Tây Ban Nha, Pháp, Hindi, Ý, Bồ Đào Nha bằng Kokoro (54 + 100). Chế
+Turbo (48 kHz, 25 giọng gốc + 582 biến tấu) hoặc VieNeu Nano (11 + 262), và Anh,
+Nhật, Trung, Tây Ban Nha, Pháp, Hindi, Ý, Bồ Đào Nha bằng Kokoro (54 + 156). Chế
 độ Tự động / Chất lượng / Nhanh chọn Turbo hay Nano theo pin và cấu hình máy. Chi
 tiết: `android/README.md` + `docs/ANDROID_TTS.md`.
 
@@ -109,7 +128,7 @@ tiết: `android/README.md` + `docs/ANDROID_TTS.md`.
 python -m unittest discover -s tests -v
 ```
 
-126 test: router (hard-filter ngôn ngữ, chấm điểm soft-attr, deterministic,
+132 test: router (hard-filter ngôn ngữ, chấm điểm soft-attr, deterministic,
 fallback), text-chunking (giữ nguyên văn bản, câu cảm/chữ không bị cắt),
 **cảnh báo bẫy đọc** (số dài/ngày/giờ/viết tắt/đoạn quá dài), giọng **ja/zh
 có mặt** trong registry + ref 54 giọng chính thức, và **license-guard** cho

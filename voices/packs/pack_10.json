@@ -1,0 +1,1312 @@
+{
+ "schema": "vinext-voice.pack/1",
+ "id": "pack_horror",
+ "file": "pack_10.json",
+ "title": "Kinh Dị & Trinh Thám",
+ "genre": "horror",
+ "license": "MIT",
+ "source": "MIT DSP seeds (this repo) applied on top of Apache-2.0 base voices; no weights and no audio bundled",
+ "base_engines": [
+  "vieneu-nano",
+  "vieneu-turbo"
+ ],
+ "count": 72,
+ "voices": [
+  {
+   "id": "pack_horror_thám_tử_khải_000",
+   "name": "Thám tử Khải",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": -1.269,
+    "speed": 0.916,
+    "brightness_db": -1.646,
+    "reverb_mix": 0.318,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_bà_đồng_hạnh_001",
+   "name": "Bà đồng Hạnh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -2.156,
+    "speed": 0.948,
+    "brightness_db": 0.153,
+    "reverb_mix": 0.002,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_bác_sĩ_vĩnh_002",
+   "name": "Bác sĩ Vĩnh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": -4.733,
+    "speed": 0.866,
+    "brightness_db": 1.967,
+    "reverb_mix": 0.135,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_cô_giáo_liên_003",
+   "name": "Cô giáo Liên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": 2.433,
+    "speed": 1.199,
+    "brightness_db": -2.803,
+    "reverb_mix": 0.19,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_y_tá_quế_004",
+   "name": "Y tá Quế",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -1.221,
+    "speed": 0.85,
+    "brightness_db": -4.424,
+    "reverb_mix": 0.311,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_người_gác_lâm_005",
+   "name": "Người gác Lâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": -1.774,
+    "speed": 1.035,
+    "brightness_db": -0.848,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_góa_phụ_tịnh_006",
+   "name": "Góa phụ Tịnh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -4.49,
+    "speed": 0.848,
+    "brightness_db": 1.913,
+    "reverb_mix": 0.15,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_kẻ_lạ_đăng_007",
+   "name": "Kẻ lạ Đăng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": 0.906,
+    "speed": 1.178,
+    "brightness_db": -2.22,
+    "reverb_mix": 0.212,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_thầy_trác_008",
+   "name": "Thầy Trác",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": -3.168,
+    "speed": 0.87,
+    "brightness_db": -1.04,
+    "reverb_mix": 0.319,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_người_vợ_mỵ_009",
+   "name": "Người vợ Mỵ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -2.156,
+    "speed": 0.948,
+    "brightness_db": 0.153,
+    "reverb_mix": 0.002,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_cai_ngục_quyền_010",
+   "name": "Cai ngục Quyền",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": -4.928,
+    "speed": 0.927,
+    "brightness_db": 1.997,
+    "reverb_mix": 0.144,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_nữ_cảnh_sát_loan_011",
+   "name": "Nữ cảnh sát Loan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": 2.433,
+    "speed": 1.199,
+    "brightness_db": -2.803,
+    "reverb_mix": 0.19,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_bà_đồng_liên_012",
+   "name": "Bà đồng Liên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -1.221,
+    "speed": 0.85,
+    "brightness_db": -4.424,
+    "reverb_mix": 0.311,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_thám_tử_vĩnh_013",
+   "name": "Thám tử Vĩnh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": -1.597,
+    "speed": 1.056,
+    "brightness_db": -0.839,
+    "reverb_mix": 0.064,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_cô_giáo_quế_014",
+   "name": "Cô giáo Quế",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": -4.49,
+    "speed": 0.848,
+    "brightness_db": 1.913,
+    "reverb_mix": 0.15,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_bác_sĩ_lâm_015",
+   "name": "Bác sĩ Lâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": 2.433,
+    "speed": 1.199,
+    "brightness_db": -2.803,
+    "reverb_mix": 0.19,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_người_gác_đăng_016",
+   "name": "Người gác Đăng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": -3.168,
+    "speed": 0.87,
+    "brightness_db": -1.04,
+    "reverb_mix": 0.319,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_y_tá_tịnh_017",
+   "name": "Y tá Tịnh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": -2.156,
+    "speed": 0.948,
+    "brightness_db": 0.153,
+    "reverb_mix": 0.002,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_kẻ_lạ_trác_018",
+   "name": "Kẻ lạ Trác",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": -4.93,
+    "speed": 0.97,
+    "brightness_db": -2.938,
+    "reverb_mix": 0.04,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_góa_phụ_mỵ_019",
+   "name": "Góa phụ Mỵ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": 2.433,
+    "speed": 1.199,
+    "brightness_db": -2.803,
+    "reverb_mix": 0.19,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_người_vợ_loan_020",
+   "name": "Người vợ Loan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -1.221,
+    "speed": 0.85,
+    "brightness_db": -4.424,
+    "reverb_mix": 0.311,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_thầy_quyền_021",
+   "name": "Thầy Quyền",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -1.774,
+    "speed": 1.035,
+    "brightness_db": -0.848,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_nữ_cảnh_sát_diệu_022",
+   "name": "Nữ cảnh sát Diệu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": -4.967,
+    "speed": 0.864,
+    "brightness_db": 0.016,
+    "reverb_mix": 0.157,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_cai_ngục_uy_023",
+   "name": "Cai ngục Uy",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": 2.433,
+    "speed": 1.199,
+    "brightness_db": -2.803,
+    "reverb_mix": 0.19,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_thám_tử_lâm_024",
+   "name": "Thám tử Lâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": -1.221,
+    "speed": 0.85,
+    "brightness_db": -4.424,
+    "reverb_mix": 0.311,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_bà_đồng_quế_025",
+   "name": "Bà đồng Quế",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -1.253,
+    "speed": 1.022,
+    "brightness_db": 2.231,
+    "reverb_mix": 0.002,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_bác_sĩ_đăng_026",
+   "name": "Bác sĩ Đăng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": -4.878,
+    "speed": 0.971,
+    "brightness_db": 1.973,
+    "reverb_mix": 0.008,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_cô_giáo_tịnh_027",
+   "name": "Cô giáo Tịnh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 2.433,
+    "speed": 1.199,
+    "brightness_db": -2.803,
+    "reverb_mix": 0.19,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_y_tá_mỵ_028",
+   "name": "Y tá Mỵ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -1.221,
+    "speed": 0.85,
+    "brightness_db": -4.424,
+    "reverb_mix": 0.311,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_người_gác_trác_029",
+   "name": "Người gác Trác",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": -1.451,
+    "speed": 1.05,
+    "brightness_db": -0.966,
+    "reverb_mix": 0.089,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_góa_phụ_loan_030",
+   "name": "Góa phụ Loan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": -4.94,
+    "speed": 0.849,
+    "brightness_db": -0.934,
+    "reverb_mix": 0.003,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_kẻ_lạ_quyền_031",
+   "name": "Kẻ lạ Quyền",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": 2.433,
+    "speed": 1.199,
+    "brightness_db": -2.803,
+    "reverb_mix": 0.19,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_thầy_uy_032",
+   "name": "Thầy Uy",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": -1.219,
+    "speed": 0.92,
+    "brightness_db": -4.469,
+    "reverb_mix": 0.248,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_người_vợ_diệu_033",
+   "name": "Người vợ Diệu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -1.131,
+    "speed": 0.982,
+    "brightness_db": -1.033,
+    "reverb_mix": 0.093,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_cai_ngục_khải_034",
+   "name": "Cai ngục Khải",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": -4.996,
+    "speed": 0.922,
+    "brightness_db": 1.03,
+    "reverb_mix": 0.046,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_nữ_cảnh_sát_hạnh_035",
+   "name": "Nữ cảnh sát Hạnh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": 2.433,
+    "speed": 1.199,
+    "brightness_db": -2.803,
+    "reverb_mix": 0.19,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_bà_đồng_tịnh_036",
+   "name": "Bà đồng Tịnh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": -1.221,
+    "speed": 0.85,
+    "brightness_db": -4.424,
+    "reverb_mix": 0.311,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_thám_tử_đăng_037",
+   "name": "Thám tử Đăng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": -1.451,
+    "speed": 1.05,
+    "brightness_db": -0.966,
+    "reverb_mix": 0.089,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_cô_giáo_mỵ_038",
+   "name": "Cô giáo Mỵ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": -4.94,
+    "speed": 0.849,
+    "brightness_db": -0.934,
+    "reverb_mix": 0.003,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_bác_sĩ_trác_039",
+   "name": "Bác sĩ Trác",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": 0.711,
+    "speed": 1.195,
+    "brightness_db": -2.177,
+    "reverb_mix": 0.197,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_người_gác_quyền_040",
+   "name": "Người gác Quyền",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": -1.221,
+    "speed": 0.85,
+    "brightness_db": -4.424,
+    "reverb_mix": 0.311,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_y_tá_loan_041",
+   "name": "Y tá Loan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": -1.884,
+    "speed": 0.959,
+    "brightness_db": -0.739,
+    "reverb_mix": 0.01,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_kẻ_lạ_uy_042",
+   "name": "Kẻ lạ Uy",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": -4.829,
+    "speed": 0.875,
+    "brightness_db": 1.95,
+    "reverb_mix": 0.031,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_góa_phụ_diệu_043",
+   "name": "Góa phụ Diệu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 2.433,
+    "speed": 1.199,
+    "brightness_db": -2.803,
+    "reverb_mix": 0.19,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_người_vợ_hạnh_044",
+   "name": "Người vợ Hạnh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -2.725,
+    "speed": 0.88,
+    "brightness_db": -3.954,
+    "reverb_mix": 0.309,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_thầy_khải_045",
+   "name": "Thầy Khải",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": -1.774,
+    "speed": 1.035,
+    "brightness_db": -0.848,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_nữ_cảnh_sát_liên_046",
+   "name": "Nữ cảnh sát Liên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -4.957,
+    "speed": 0.845,
+    "brightness_db": -1.989,
+    "reverb_mix": 0.033,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_cai_ngục_vĩnh_047",
+   "name": "Cai ngục Vĩnh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": 0.711,
+    "speed": 1.195,
+    "brightness_db": -2.177,
+    "reverb_mix": 0.197,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_thám_tử_trác_048",
+   "name": "Thám tử Trác",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -2.868,
+    "speed": 0.824,
+    "brightness_db": -3.934,
+    "reverb_mix": 0.319,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_bà_đồng_mỵ_049",
+   "name": "Bà đồng Mỵ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": -1.997,
+    "speed": 0.945,
+    "brightness_db": 0.87,
+    "reverb_mix": 0.007,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_bác_sĩ_quyền_050",
+   "name": "Bác sĩ Quyền",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": -4.878,
+    "speed": 0.971,
+    "brightness_db": 1.973,
+    "reverb_mix": 0.008,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_cô_giáo_loan_051",
+   "name": "Cô giáo Loan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 2.433,
+    "speed": 1.199,
+    "brightness_db": -2.803,
+    "reverb_mix": 0.19,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_y_tá_diệu_052",
+   "name": "Y tá Diệu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": -2.725,
+    "speed": 0.88,
+    "brightness_db": -3.954,
+    "reverb_mix": 0.309,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_người_gác_uy_053",
+   "name": "Người gác Uy",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": -1.451,
+    "speed": 1.05,
+    "brightness_db": -0.966,
+    "reverb_mix": 0.089,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_góa_phụ_hạnh_054",
+   "name": "Góa phụ Hạnh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -4.957,
+    "speed": 0.845,
+    "brightness_db": -1.989,
+    "reverb_mix": 0.033,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_kẻ_lạ_khải_055",
+   "name": "Kẻ lạ Khải",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": 0.711,
+    "speed": 1.195,
+    "brightness_db": -2.177,
+    "reverb_mix": 0.197,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_thầy_vĩnh_056",
+   "name": "Thầy Vĩnh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": -3.14,
+    "speed": 0.915,
+    "brightness_db": -3.153,
+    "reverb_mix": 0.304,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_người_vợ_liên_057",
+   "name": "Người vợ Liên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": -1.997,
+    "speed": 0.945,
+    "brightness_db": 0.87,
+    "reverb_mix": 0.007,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_cai_ngục_lâm_058",
+   "name": "Cai ngục Lâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": -4.93,
+    "speed": 0.97,
+    "brightness_db": -2.938,
+    "reverb_mix": 0.04,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_nữ_cảnh_sát_quế_059",
+   "name": "Nữ cảnh sát Quế",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": 2.433,
+    "speed": 1.199,
+    "brightness_db": -2.803,
+    "reverb_mix": 0.19,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_bà_đồng_loan_060",
+   "name": "Bà đồng Loan",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": -2.725,
+    "speed": 0.88,
+    "brightness_db": -3.954,
+    "reverb_mix": 0.309,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_thám_tử_quyền_061",
+   "name": "Thám tử Quyền",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": -1.179,
+    "speed": 0.941,
+    "brightness_db": 2.142,
+    "reverb_mix": 0.097,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_cô_giáo_diệu_062",
+   "name": "Cô giáo Diệu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -4.957,
+    "speed": 0.845,
+    "brightness_db": -1.989,
+    "reverb_mix": 0.033,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_bác_sĩ_uy_063",
+   "name": "Bác sĩ Uy",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": 2.979,
+    "speed": 1.199,
+    "brightness_db": -2.965,
+    "reverb_mix": 0.156,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_người_gác_khải_064",
+   "name": "Người gác Khải",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": -3.26,
+    "speed": 0.918,
+    "brightness_db": -3.842,
+    "reverb_mix": 0.258,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_y_tá_hạnh_065",
+   "name": "Y tá Hạnh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -1.884,
+    "speed": 0.959,
+    "brightness_db": -0.739,
+    "reverb_mix": 0.01,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_kẻ_lạ_vĩnh_066",
+   "name": "Kẻ lạ Vĩnh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": -4.507,
+    "speed": 0.844,
+    "brightness_db": 0.858,
+    "reverb_mix": 0.021,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_góa_phụ_liên_067",
+   "name": "Góa phụ Liên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 2.433,
+    "speed": 1.199,
+    "brightness_db": -2.803,
+    "reverb_mix": 0.19,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_người_vợ_quế_068",
+   "name": "Người vợ Quế",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "50s",
+   "style": "người kể chuyện ma",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": -2.725,
+    "speed": 0.88,
+    "brightness_db": -3.954,
+    "reverb_mix": 0.309,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_thầy_lâm_069",
+   "name": "Thầy Lâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "thám tử lạnh lùng",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": -1.61,
+    "speed": 1.053,
+    "brightness_db": 2.317,
+    "reverb_mix": 0.083,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_horror_nữ_cảnh_sát_tịnh_070",
+   "name": "Nữ cảnh sát Tịnh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "kẻ giấu mặt qua điện thoại",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -4.957,
+    "speed": 0.845,
+    "brightness_db": -1.989,
+    "reverb_mix": 0.033,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_horror_cai_ngục_đăng_071",
+   "name": "Cai ngục Đăng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nhân chứng run rẩy",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": 2.433,
+    "speed": 1.199,
+    "brightness_db": -2.803,
+    "reverb_mix": 0.19,
+    "radio": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,1312 @@
+{
+ "schema": "vinext-voice.pack/1",
+ "id": "pack_hero",
+ "file": "pack_9.json",
+ "title": "Thiếu Niên & Nam Thần",
+ "genre": "anime",
+ "license": "MIT",
+ "source": "MIT DSP seeds (this repo) applied on top of Apache-2.0 base voices; no weights and no audio bundled",
+ "base_engines": [
+  "vieneu-nano",
+  "vieneu-turbo"
+ ],
+ "count": 72,
+ "voices": [
+  {
+   "id": "pack_hero_cố_akira_000",
+   "name": "Cố Akira",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": 4.193,
+    "speed": 1.044,
+    "brightness_db": 1.38,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_lục_ren_001",
+   "name": "Lục Ren",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": -1.352,
+    "speed": 0.907,
+    "brightness_db": -1.553,
+    "reverb_mix": 0.002,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_hàn_dạ_thần_002",
+   "name": "Hàn Dạ Thần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": -3.111,
+    "speed": 1.023,
+    "brightness_db": 2.979,
+    "reverb_mix": 0.026,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kurogane_kaito_003",
+   "name": "Kurogane Kaito",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": 5.994,
+    "speed": 1.024,
+    "brightness_db": 0.88,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_phó_nhất_bạch_004",
+   "name": "Phó Nhất Bạch",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": 4.124,
+    "speed": 1.174,
+    "brightness_db": 3.762,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kazama_sora_005",
+   "name": "Kazama Sora",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": -1.352,
+    "speed": 0.907,
+    "brightness_db": -1.553,
+    "reverb_mix": 0.002,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_tống_tư_niên_006",
+   "name": "Tống Tư Niên",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": -2.754,
+    "speed": 0.995,
+    "brightness_db": 2.893,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_cố_ren_007",
+   "name": "Cố Ren",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": 5.994,
+    "speed": 1.024,
+    "brightness_db": 0.88,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_lục_dạ_thần_008",
+   "name": "Lục Dạ Thần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": 4.124,
+    "speed": 1.174,
+    "brightness_db": 3.762,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_hàn_kaito_009",
+   "name": "Hàn Kaito",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": 0.861,
+    "speed": 0.906,
+    "brightness_db": -2.919,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kurogane_nhất_bạch_010",
+   "name": "Kurogane Nhất Bạch",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -3.111,
+    "speed": 1.023,
+    "brightness_db": 2.979,
+    "reverb_mix": 0.026,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_phó_sora_011",
+   "name": "Phó Sora",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": 5.994,
+    "speed": 1.024,
+    "brightness_db": 0.88,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kazama_tư_niên_012",
+   "name": "Kazama Tư Niên",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": 4.124,
+    "speed": 1.174,
+    "brightness_db": 3.762,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_tống_haru_013",
+   "name": "Tống Haru",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": 0.861,
+    "speed": 0.906,
+    "brightness_db": -2.919,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_cố_dạ_thần_014",
+   "name": "Cố Dạ Thần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": -2.502,
+    "speed": 1.017,
+    "brightness_db": 2.76,
+    "reverb_mix": 0.054,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_lục_kaito_015",
+   "name": "Lục Kaito",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": 5.931,
+    "speed": 1.173,
+    "brightness_db": 3.262,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_hàn_nhất_bạch_016",
+   "name": "Hàn Nhất Bạch",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": 4.124,
+    "speed": 1.174,
+    "brightness_db": 3.762,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kurogane_sora_017",
+   "name": "Kurogane Sora",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": 0.861,
+    "speed": 0.906,
+    "brightness_db": -2.919,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_phó_tư_niên_018",
+   "name": "Phó Tư Niên",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": -2.253,
+    "speed": 0.996,
+    "brightness_db": 2.731,
+    "reverb_mix": 0.023,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kazama_haru_019",
+   "name": "Kazama Haru",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": 5.994,
+    "speed": 1.024,
+    "brightness_db": 0.88,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_tống_cảnh_thâm_020",
+   "name": "Tống Cảnh Thâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": 4.193,
+    "speed": 1.044,
+    "brightness_db": 1.38,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_cố_kaito_021",
+   "name": "Cố Kaito",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": -1.352,
+    "speed": 0.907,
+    "brightness_db": -1.553,
+    "reverb_mix": 0.002,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_lục_nhất_bạch_022",
+   "name": "Lục Nhất Bạch",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": -3.111,
+    "speed": 1.023,
+    "brightness_db": 2.979,
+    "reverb_mix": 0.026,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_hàn_sora_023",
+   "name": "Hàn Sora",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": 5.994,
+    "speed": 1.024,
+    "brightness_db": 0.88,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kurogane_tư_niên_024",
+   "name": "Kurogane Tư Niên",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 4.006,
+    "speed": 1.042,
+    "brightness_db": 3.819,
+    "reverb_mix": 0.044,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_phó_haru_025",
+   "name": "Phó Haru",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": -1.366,
+    "speed": 0.904,
+    "brightness_db": -2.292,
+    "reverb_mix": 0.021,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kazama_cảnh_thâm_026",
+   "name": "Kazama Cảnh Thâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": -2.253,
+    "speed": 0.996,
+    "brightness_db": 2.731,
+    "reverb_mix": 0.023,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_tống_takumi_027",
+   "name": "Tống Takumi",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": 5.994,
+    "speed": 1.024,
+    "brightness_db": 0.88,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_cố_nhất_bạch_028",
+   "name": "Cố Nhất Bạch",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": 4.006,
+    "speed": 1.042,
+    "brightness_db": 3.819,
+    "reverb_mix": 0.044,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_lục_sora_029",
+   "name": "Lục Sora",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": 0.861,
+    "speed": 0.906,
+    "brightness_db": -2.919,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_hàn_tư_niên_030",
+   "name": "Hàn Tư Niên",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": -2.489,
+    "speed": 1.02,
+    "brightness_db": -0.395,
+    "reverb_mix": 0.031,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kurogane_haru_031",
+   "name": "Kurogane Haru",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": 5.994,
+    "speed": 1.024,
+    "brightness_db": 0.88,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_phó_cảnh_thâm_032",
+   "name": "Phó Cảnh Thâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": 4.061,
+    "speed": 1.048,
+    "brightness_db": 0.592,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kazama_takumi_033",
+   "name": "Kazama Takumi",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": 0.861,
+    "speed": 0.906,
+    "brightness_db": -2.919,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_tống_vũ_034",
+   "name": "Tống Vũ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": -3.149,
+    "speed": 1.022,
+    "brightness_db": -0.951,
+    "reverb_mix": 0.05,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_cố_sora_035",
+   "name": "Cố Sora",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": 5.981,
+    "speed": 1.179,
+    "brightness_db": 0.035,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_lục_tư_niên_036",
+   "name": "Lục Tư Niên",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": 4.061,
+    "speed": 1.048,
+    "brightness_db": 0.592,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_hàn_haru_037",
+   "name": "Hàn Haru",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": 0.861,
+    "speed": 0.906,
+    "brightness_db": -2.919,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kurogane_cảnh_thâm_038",
+   "name": "Kurogane Cảnh Thâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": -2.109,
+    "speed": 1.024,
+    "brightness_db": 2.656,
+    "reverb_mix": 0.094,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_phó_takumi_039",
+   "name": "Phó Takumi",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 5.981,
+    "speed": 1.179,
+    "brightness_db": 0.035,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kazama_vũ_040",
+   "name": "Kazama Vũ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": 4.061,
+    "speed": 1.048,
+    "brightness_db": 0.592,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_tống_akira_041",
+   "name": "Tống Akira",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": 0.861,
+    "speed": 0.906,
+    "brightness_db": -2.919,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_cố_tư_niên_042",
+   "name": "Cố Tư Niên",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": -3.149,
+    "speed": 1.022,
+    "brightness_db": -0.951,
+    "reverb_mix": 0.05,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_lục_haru_043",
+   "name": "Lục Haru",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": 5.981,
+    "speed": 1.179,
+    "brightness_db": 0.035,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_hàn_cảnh_thâm_044",
+   "name": "Hàn Cảnh Thâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": 4.061,
+    "speed": 1.048,
+    "brightness_db": 0.592,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kurogane_takumi_045",
+   "name": "Kurogane Takumi",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": 0.861,
+    "speed": 0.906,
+    "brightness_db": -2.919,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_phó_vũ_046",
+   "name": "Phó Vũ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": -3.149,
+    "speed": 1.022,
+    "brightness_db": -0.951,
+    "reverb_mix": 0.05,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kazama_akira_047",
+   "name": "Kazama Akira",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": 5.994,
+    "speed": 1.024,
+    "brightness_db": 0.88,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_tống_ren_048",
+   "name": "Tống Ren",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": 4.061,
+    "speed": 1.048,
+    "brightness_db": 0.592,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_cố_haru_049",
+   "name": "Cố Haru",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": 0.861,
+    "speed": 0.906,
+    "brightness_db": -2.919,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_lục_cảnh_thâm_050",
+   "name": "Lục Cảnh Thâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": -2.001,
+    "speed": 1.017,
+    "brightness_db": 2.599,
+    "reverb_mix": 0.028,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_hàn_takumi_051",
+   "name": "Hàn Takumi",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": 5.994,
+    "speed": 1.024,
+    "brightness_db": 0.88,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kurogane_vũ_052",
+   "name": "Kurogane Vũ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": 4.061,
+    "speed": 1.048,
+    "brightness_db": 0.592,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_phó_akira_053",
+   "name": "Phó Akira",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 0.861,
+    "speed": 0.906,
+    "brightness_db": -2.919,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kazama_ren_054",
+   "name": "Kazama Ren",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": -2.001,
+    "speed": 1.017,
+    "brightness_db": 2.599,
+    "reverb_mix": 0.028,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_tống_dạ_thần_055",
+   "name": "Tống Dạ Thần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": 5.994,
+    "speed": 1.024,
+    "brightness_db": 0.88,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_cố_cảnh_thâm_056",
+   "name": "Cố Cảnh Thâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": 4.124,
+    "speed": 1.174,
+    "brightness_db": 3.762,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_lục_takumi_057",
+   "name": "Lục Takumi",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 0.861,
+    "speed": 0.906,
+    "brightness_db": -2.919,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_hàn_vũ_058",
+   "name": "Hàn Vũ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -3.149,
+    "speed": 1.022,
+    "brightness_db": -0.951,
+    "reverb_mix": 0.05,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kurogane_akira_059",
+   "name": "Kurogane Akira",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": 5.994,
+    "speed": 1.024,
+    "brightness_db": 0.88,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_phó_ren_060",
+   "name": "Phó Ren",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": 4.124,
+    "speed": 1.174,
+    "brightness_db": 3.762,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kazama_dạ_thần_061",
+   "name": "Kazama Dạ Thần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": 0.861,
+    "speed": 0.906,
+    "brightness_db": -2.919,
+    "reverb_mix": 0.015,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_tống_kaito_062",
+   "name": "Tống Kaito",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": -3.111,
+    "speed": 1.023,
+    "brightness_db": 2.979,
+    "reverb_mix": 0.026,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_cố_takumi_063",
+   "name": "Cố Takumi",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 5.994,
+    "speed": 1.024,
+    "brightness_db": 0.88,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_lục_vũ_064",
+   "name": "Lục Vũ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": 4.124,
+    "speed": 1.174,
+    "brightness_db": 3.762,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_hàn_akira_065",
+   "name": "Hàn Akira",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": 0.993,
+    "speed": 0.903,
+    "brightness_db": -2.23,
+    "reverb_mix": 0.041,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kurogane_ren_066",
+   "name": "Kurogane Ren",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": -3.125,
+    "speed": 0.943,
+    "brightness_db": 2.186,
+    "reverb_mix": 0.091,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_phó_dạ_thần_067",
+   "name": "Phó Dạ Thần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": 5.931,
+    "speed": 1.173,
+    "brightness_db": 3.262,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_kazama_kaito_068",
+   "name": "Kazama Kaito",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "teens",
+   "style": "thiếu niên nhiệt huyết",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 4.179,
+    "speed": 1.179,
+    "brightness_db": 0.535,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_tống_nhất_bạch_069",
+   "name": "Tống Nhất Bạch",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "nam thần ấm áp",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": -1.344,
+    "speed": 1.002,
+    "brightness_db": -2.957,
+    "reverb_mix": 0.025,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_cố_vũ_070",
+   "name": "Cố Vũ",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "nam chính lạnh lùng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 0.928,
+    "brightness_db": 2.376,
+    "reverb_mix": 0.032,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_hero_lục_akira_071",
+   "name": "Lục Akira",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "teens",
+   "style": "cậu bé tinh nghịch",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": 5.945,
+    "speed": 1.129,
+    "brightness_db": 0.054,
+    "reverb_mix": 0.036,
+    "radio": false
+   }
+  }
+ ]
+}

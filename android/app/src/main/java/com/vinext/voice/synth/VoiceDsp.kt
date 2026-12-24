@@ -34,7 +34,8 @@ data class VoiceDsp(
     /** Colour [wav] in place of a new voice; an identity seed returns it as is. */
     fun colour(wav: FloatArray, sampleRate: Int): FloatArray {
         if (!colours) return wav
-        var y = DoubleArray(wav.size) { wav[it].toDouble() }
+        // One NaN sample would spread through the filters over all that follows.
+        var y = DoubleArray(wav.size) { if (wav[it].isFinite()) wav[it].toDouble() else 0.0 }
         if (abs(brightnessDb) >= 0.05) y = highShelf(sampleRate, 3000.0, brightnessDb).run(y)
         if (reverbMix > 0) y = reverb(y, sampleRate, reverbMix)
         if (radio) y = radio(y, sampleRate)
@@ -45,13 +46,17 @@ data class VoiceDsp(
 
     companion object {
         /** Parse and clamp to SAFE_DSP_LIMITS, like `voice_fx.clamp_seed`. */
-        fun fromSeed(o: JSONObject) = VoiceDsp(
-            pitchSemitones = o.optDouble("pitch_st", 0.0).coerceIn(-6.0, 6.0),
-            speed = o.optDouble("speed", 1.0).coerceIn(0.80, 1.25),
-            brightnessDb = o.optDouble("brightness_db", 0.0).coerceIn(-6.0, 6.0),
-            reverbMix = o.optDouble("reverb_mix", 0.0).coerceIn(0.0, 0.45),
-            radio = o.optBoolean("radio", false),
-        )
+        fun fromSeed(o: JSONObject): VoiceDsp {
+            fun value(key: String, normal: Double, min: Double, max: Double): Double =
+                o.optDouble(key, normal).let { if (it.isNaN()) normal else it.coerceIn(min, max) }
+            return VoiceDsp(
+                pitchSemitones = value("pitch_st", 0.0, -6.0, 6.0),
+                speed = value("speed", 1.0, 0.80, 1.25),
+                brightnessDb = value("brightness_db", 0.0, -6.0, 6.0),
+                reverbMix = value("reverb_mix", 0.0, 0.0, 0.45),
+                radio = o.optBoolean("radio", false),
+            )
+        }
     }
 }
 
