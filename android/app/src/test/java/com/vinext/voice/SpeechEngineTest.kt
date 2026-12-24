@@ -345,15 +345,12 @@ class SpeechEngineTest {
     @Test
     fun everyShippedSeedHasABaseVoice() {
         val e = engine()
-        var seeds = 0
-        for ((n, id) in EngineCatalog.PACKS.keys.withIndex()) {
-            val json = TestIo.repoFile("voices/packs/pack_${n + 1}.json").readText()
-            install(e.store, id, "$id.json", json)
-            seeds += org.json.JSONObject(json).getJSONArray("voices").length()
+        for (pack in registry.packs) {
+            install(e.store, pack.id, "${pack.id}.json", TestIo.repoFile(pack.file).readText())
         }
-        assertEquals(320, seeds)
-        assertEquals(90 + 320, e.voices().size)
-        assertEquals("ids are unique", 410, e.voices().map { it.id }.toSet().size)
+        assertEquals(90 + 1000, e.voices().size)
+        assertEquals("ids are unique", 1090, e.voices().map { it.id }.toSet().size)
+        assertTrue(registry.packs.none(e::outdated))
     }
 
     @Test

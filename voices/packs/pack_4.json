@@ -2,555 +2,1165 @@
  "schema": "vinext-voice.pack/1",
  "id": "pack_system",
  "file": "pack_4.json",
- "title": "Khoa Học Viễn Tưởng & Hệ Thống",
+ "title": "Giọng Hệ Thống & AI",
+ "genre": "system",
  "license": "MIT",
  "source": "MIT DSP seeds (this repo) applied on top of Apache-2.0 base voices; no weights and no audio bundled",
  "base_engines": [
-  "vieneu-nano"
+  "vieneu-nano",
+  "vieneu-turbo"
  ],
- "count": 32,
+ "count": 64,
  "voices": [
   {
-   "id": "pack_system_hệ_thống_alpha_01_000",
-   "name": "Hệ Thống Alpha-01",
+   "id": "pack_system_alpha_zero_000",
+   "name": "Alpha Zero",
    "lang": "vi",
    "gender": "male",
-   "age": "teens",
+   "region": "nam",
+   "age": "20s",
    "style": "giọng Hệ Thống",
    "engine": "vieneu-nano",
    "base_voice": "Adam",
    "dsp": {
-    "pitch_st": 0.218,
-    "speed": 1.029,
-    "brightness_db": 1.281,
-    "reverb_mix": 0.049,
+    "pitch_st": 1.89,
+    "speed": 1.134,
+    "brightness_db": 3.262,
+    "reverb_mix": 0.099,
     "radio": true
    }
   },
   {
-   "id": "pack_system_hệ_thống_beta_07_001",
-   "name": "Hệ Thống Beta-07",
+   "id": "pack_system_alpha_nova_001",
+   "name": "Alpha Nova",
    "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "AI tàu vũ trụ",
-   "engine": "vieneu-nano",
-   "base_voice": "Anh Khôi",
-   "dsp": {
-    "pitch_st": -0.164,
-    "speed": 0.999,
-    "brightness_db": -0.438,
-    "reverb_mix": 0.019,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_gamma_09_002",
-   "name": "Hệ Thống Gamma-09",
-   "lang": "vi",
-   "gender": "male",
+   "gender": "female",
+   "region": "nam",
    "age": "30s",
-   "style": "trợ lý robot",
-   "engine": "vieneu-nano",
-   "base_voice": "Hữu Quân",
-   "dsp": {
-    "pitch_st": 0.454,
-    "speed": 1.048,
-    "brightness_db": 2.343,
-    "reverb_mix": 0.068,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_delta_12_003",
-   "name": "Hệ Thống Delta-12",
-   "lang": "vi",
-   "gender": "female",
-   "age": "40s",
-   "style": "giọng Hệ Thống",
-   "engine": "vieneu-nano",
-   "base_voice": "Mai Anh",
-   "dsp": {
-    "pitch_st": 0.072,
-    "speed": 1.018,
-    "brightness_db": 0.625,
-    "reverb_mix": 0.038,
-    "radio": true
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_epsilon_01_004",
-   "name": "Hệ Thống Epsilon-01",
-   "lang": "vi",
-   "gender": "male",
-   "age": "senior",
    "style": "AI tàu vũ trụ",
-   "engine": "vieneu-nano",
-   "base_voice": "Minh Quân",
-   "dsp": {
-    "pitch_st": -0.31,
-    "speed": 0.987,
-    "brightness_db": -1.094,
-    "reverb_mix": 0.007,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_zeta_07_005",
-   "name": "Hệ Thống Zeta-07",
-   "lang": "vi",
-   "gender": "male",
-   "age": "teens",
-   "style": "trợ lý robot",
-   "engine": "vieneu-nano",
-   "base_voice": "Mạnh Dũng",
-   "dsp": {
-    "pitch_st": 0.308,
-    "speed": 1.037,
-    "brightness_db": 1.687,
-    "reverb_mix": 0.057,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_eta_09_006",
-   "name": "Hệ Thống Eta-09",
-   "lang": "vi",
-   "gender": "female",
-   "age": "20s",
-   "style": "giọng Hệ Thống",
-   "engine": "vieneu-nano",
+   "engine": "vieneu-turbo",
    "base_voice": "Mỹ Duyên",
    "dsp": {
-    "pitch_st": -0.074,
-    "speed": 1.006,
-    "brightness_db": -0.032,
-    "reverb_mix": 0.026,
-    "radio": true
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_theta_12_007",
-   "name": "Hệ Thống Theta-12",
-   "lang": "vi",
-   "gender": "female",
-   "age": "30s",
-   "style": "AI tàu vũ trụ",
-   "engine": "vieneu-nano",
-   "base_voice": "Trúc Ly",
-   "dsp": {
-    "pitch_st": 0.544,
-    "speed": 1.056,
-    "brightness_db": 2.749,
-    "reverb_mix": 0.076,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_alpha_07_008",
-   "name": "Hệ Thống Alpha-07",
-   "lang": "vi",
-   "gender": "female",
-   "age": "40s",
-   "style": "trợ lý robot",
-   "engine": "vieneu-nano",
-   "base_voice": "Xuân Tiên",
-   "dsp": {
-    "pitch_st": 0.162,
-    "speed": 1.025,
-    "brightness_db": 1.03,
-    "reverb_mix": 0.045,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_beta_09_009",
-   "name": "Hệ Thống Beta-09",
-   "lang": "vi",
-   "gender": "female",
-   "age": "senior",
-   "style": "giọng Hệ Thống",
-   "engine": "vieneu-nano",
-   "base_voice": "Ái Hân",
-   "dsp": {
-    "pitch_st": -0.22,
-    "speed": 0.994,
-    "brightness_db": -0.688,
-    "reverb_mix": 0.014,
-    "radio": true
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_gamma_12_010",
-   "name": "Hệ Thống Gamma-12",
-   "lang": "vi",
-   "gender": "male",
-   "age": "teens",
-   "style": "AI tàu vũ trụ",
-   "engine": "vieneu-nano",
-   "base_voice": "Đức Trí",
-   "dsp": {
-    "pitch_st": 0.398,
-    "speed": 1.044,
-    "brightness_db": 2.093,
-    "reverb_mix": 0.064,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_delta_01_011",
-   "name": "Hệ Thống Delta-01",
-   "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "trợ lý robot",
-   "engine": "vieneu-nano",
-   "base_voice": "Adam",
-   "dsp": {
-    "pitch_st": 0.016,
-    "speed": 1.013,
-    "brightness_db": 0.374,
-    "reverb_mix": 0.033,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_epsilon_07_012",
-   "name": "Hệ Thống Epsilon-07",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "giọng Hệ Thống",
-   "engine": "vieneu-nano",
-   "base_voice": "Anh Khôi",
-   "dsp": {
-    "pitch_st": -0.366,
-    "speed": 0.983,
-    "brightness_db": -1.345,
-    "reverb_mix": 0.003,
-    "radio": true
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_zeta_09_013",
-   "name": "Hệ Thống Zeta-09",
-   "lang": "vi",
-   "gender": "male",
-   "age": "40s",
-   "style": "AI tàu vũ trụ",
-   "engine": "vieneu-nano",
-   "base_voice": "Hữu Quân",
-   "dsp": {
-    "pitch_st": 0.252,
+    "pitch_st": -2.858,
     "speed": 1.032,
-    "brightness_db": 1.436,
-    "reverb_mix": 0.052,
+    "brightness_db": 4.976,
+    "reverb_mix": 0.109,
     "radio": false
    }
   },
   {
-   "id": "pack_system_hệ_thống_eta_12_014",
-   "name": "Hệ Thống Eta-12",
-   "lang": "vi",
-   "gender": "female",
-   "age": "senior",
-   "style": "trợ lý robot",
-   "engine": "vieneu-nano",
-   "base_voice": "Mai Anh",
-   "dsp": {
-    "pitch_st": -0.129,
-    "speed": 1.002,
-    "brightness_db": -0.283,
-    "reverb_mix": 0.022,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_theta_01_015",
-   "name": "Hệ Thống Theta-01",
+   "id": "pack_system_beta_01_002",
+   "name": "Beta 01",
    "lang": "vi",
    "gender": "male",
-   "age": "teens",
-   "style": "giọng Hệ Thống",
-   "engine": "vieneu-nano",
-   "base_voice": "Minh Quân",
-   "dsp": {
-    "pitch_st": 0.489,
-    "speed": 1.051,
-    "brightness_db": 2.498,
-    "reverb_mix": 0.071,
-    "radio": true
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_alpha_09_016",
-   "name": "Hệ Thống Alpha-09",
-   "lang": "vi",
-   "gender": "male",
+   "region": "nam",
    "age": "20s",
-   "style": "AI tàu vũ trụ",
-   "engine": "vieneu-nano",
-   "base_voice": "Mạnh Dũng",
-   "dsp": {
-    "pitch_st": 0.107,
-    "speed": 1.021,
-    "brightness_db": 0.78,
-    "reverb_mix": 0.041,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_beta_12_017",
-   "name": "Hệ Thống Beta-12",
-   "lang": "vi",
-   "gender": "female",
-   "age": "30s",
    "style": "trợ lý robot",
-   "engine": "vieneu-nano",
-   "base_voice": "Mỹ Duyên",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
    "dsp": {
-    "pitch_st": -0.275,
-    "speed": 0.99,
-    "brightness_db": -0.939,
-    "reverb_mix": 0.01,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_gamma_01_018",
-   "name": "Hệ Thống Gamma-01",
-   "lang": "vi",
-   "gender": "female",
-   "age": "40s",
-   "style": "giọng Hệ Thống",
-   "engine": "vieneu-nano",
-   "base_voice": "Trúc Ly",
-   "dsp": {
-    "pitch_st": 0.343,
-    "speed": 1.039,
-    "brightness_db": 1.842,
-    "reverb_mix": 0.059,
+    "pitch_st": 4.405,
+    "speed": 1.193,
+    "brightness_db": 3.67,
+    "reverb_mix": 0.079,
     "radio": true
    }
   },
   {
-   "id": "pack_system_hệ_thống_delta_07_019",
-   "name": "Hệ Thống Delta-07",
+   "id": "pack_system_beta_09_003",
+   "name": "Beta 09",
    "lang": "vi",
    "gender": "female",
-   "age": "senior",
-   "style": "AI tàu vũ trụ",
-   "engine": "vieneu-nano",
-   "base_voice": "Xuân Tiên",
+   "region": "trung",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
    "dsp": {
-    "pitch_st": -0.039,
-    "speed": 1.009,
-    "brightness_db": 0.123,
-    "reverb_mix": 0.029,
+    "pitch_st": -0.737,
+    "speed": 1.131,
+    "brightness_db": 5.498,
+    "reverb_mix": 0.166,
     "radio": false
    }
   },
   {
-   "id": "pack_system_hệ_thống_epsilon_09_020",
-   "name": "Hệ Thống Epsilon-09",
+   "id": "pack_system_gamma_iris_004",
+   "name": "Gamma Iris",
    "lang": "vi",
    "gender": "female",
-   "age": "teens",
+   "region": "nam",
+   "age": "20s",
+   "style": "giọng Hệ Thống",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": -1.358,
+    "speed": 1.131,
+    "brightness_db": 3.979,
+    "reverb_mix": 0.005,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_gamma_07_005",
+   "name": "Gamma 07",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "AI tàu vũ trụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": -1.436,
+    "speed": 0.92,
+    "brightness_db": 4.677,
+    "reverb_mix": 0.131,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_delta_eve_006",
+   "name": "Delta Eve",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
    "style": "trợ lý robot",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": 1.668,
+    "speed": 1.129,
+    "brightness_db": 0.013,
+    "reverb_mix": 0.044,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_delta_prime_007",
+   "name": "Delta Prime",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": 1.718,
+    "speed": 1.174,
+    "brightness_db": 4.762,
+    "reverb_mix": 0.179,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_omega_x_008",
+   "name": "Omega X",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "giọng Hệ Thống",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": 1.89,
+    "speed": 1.134,
+    "brightness_db": 3.262,
+    "reverb_mix": 0.099,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_omega_12_009",
+   "name": "Omega 12",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "AI tàu vũ trụ",
    "engine": "vieneu-nano",
    "base_voice": "Ái Hân",
    "dsp": {
-    "pitch_st": 0.579,
-    "speed": 1.058,
-    "brightness_db": 2.904,
-    "reverb_mix": 0.078,
+    "pitch_st": -2.858,
+    "speed": 1.032,
+    "brightness_db": 4.976,
+    "reverb_mix": 0.109,
     "radio": false
    }
   },
   {
-   "id": "pack_system_hệ_thống_zeta_12_021",
-   "name": "Hệ Thống Zeta-12",
+   "id": "pack_system_zeta_core_010",
+   "name": "Zeta Core",
    "lang": "vi",
    "gender": "male",
+   "region": "nam",
    "age": "20s",
-   "style": "giọng Hệ Thống",
-   "engine": "vieneu-nano",
+   "style": "trợ lý robot",
+   "engine": "vieneu-turbo",
    "base_voice": "Đức Trí",
    "dsp": {
-    "pitch_st": 0.197,
-    "speed": 1.028,
-    "brightness_db": 1.185,
-    "reverb_mix": 0.048,
+    "pitch_st": 4.405,
+    "speed": 1.193,
+    "brightness_db": 3.67,
+    "reverb_mix": 0.079,
     "radio": true
    }
   },
   {
-   "id": "pack_system_hệ_thống_eta_01_022",
-   "name": "Hệ Thống Eta-01",
+   "id": "pack_system_zeta_luna_011",
+   "name": "Zeta Luna",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": -0.737,
+    "speed": 1.131,
+    "brightness_db": 5.498,
+    "reverb_mix": 0.166,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_sigma_nova_012",
+   "name": "Sigma Nova",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "giọng Hệ Thống",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -0.733,
+    "speed": 1.14,
+    "brightness_db": 3.874,
+    "reverb_mix": 0.039,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_sigma_zero_013",
+   "name": "Sigma Zero",
    "lang": "vi",
    "gender": "male",
+   "region": "nam",
    "age": "30s",
    "style": "AI tàu vũ trụ",
    "engine": "vieneu-nano",
    "base_voice": "Adam",
    "dsp": {
-    "pitch_st": -0.185,
-    "speed": 0.997,
-    "brightness_db": -0.533,
-    "reverb_mix": 0.017,
+    "pitch_st": -0.923,
+    "speed": 0.936,
+    "brightness_db": 4.543,
+    "reverb_mix": 0.255,
     "radio": false
    }
   },
   {
-   "id": "pack_system_hệ_thống_theta_07_023",
-   "name": "Hệ Thống Theta-07",
+   "id": "pack_system_theta_09_014",
+   "name": "Theta 09",
    "lang": "vi",
-   "gender": "male",
-   "age": "40s",
+   "gender": "female",
+   "region": "trung",
+   "age": "20s",
    "style": "trợ lý robot",
-   "engine": "vieneu-nano",
-   "base_voice": "Anh Khôi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
    "dsp": {
-    "pitch_st": 0.433,
-    "speed": 1.047,
-    "brightness_db": 2.248,
-    "reverb_mix": 0.067,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_system_hệ_thống_alpha_12_024",
-   "name": "Hệ Thống Alpha-12",
-   "lang": "vi",
-   "gender": "male",
-   "age": "senior",
-   "style": "giọng Hệ Thống",
-   "engine": "vieneu-nano",
-   "base_voice": "Hữu Quân",
-   "dsp": {
-    "pitch_st": 0.051,
-    "speed": 1.016,
-    "brightness_db": 0.529,
-    "reverb_mix": 0.036,
+    "pitch_st": 1.523,
+    "speed": 1.089,
+    "brightness_db": 0.019,
+    "reverb_mix": 0.06,
     "radio": true
    }
   },
   {
-   "id": "pack_system_hệ_thống_beta_01_025",
-   "name": "Hệ Thống Beta-01",
+   "id": "pack_system_theta_01_015",
+   "name": "Theta 01",
    "lang": "vi",
-   "gender": "female",
-   "age": "teens",
-   "style": "AI tàu vũ trụ",
-   "engine": "vieneu-nano",
-   "base_voice": "Mai Anh",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
    "dsp": {
-    "pitch_st": -0.331,
-    "speed": 0.986,
-    "brightness_db": -1.19,
-    "reverb_mix": 0.006,
+    "pitch_st": 1.531,
+    "speed": 1.177,
+    "brightness_db": 4.045,
+    "reverb_mix": 0.171,
     "radio": false
    }
   },
   {
-   "id": "pack_system_hệ_thống_gamma_07_026",
-   "name": "Hệ Thống Gamma-07",
+   "id": "pack_system_alpha_01_016",
+   "name": "Alpha 01",
    "lang": "vi",
    "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "giọng Hệ Thống",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": 1.89,
+    "speed": 1.134,
+    "brightness_db": 3.262,
+    "reverb_mix": 0.099,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_alpha_09_017",
+   "name": "Alpha 09",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "AI tàu vũ trụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": -2.746,
+    "speed": 1.024,
+    "brightness_db": 4.992,
+    "reverb_mix": 0.225,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_beta_07_018",
+   "name": "Beta 07",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "20s",
+   "style": "trợ lý robot",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": 4.327,
+    "speed": 1.049,
+    "brightness_db": 0.104,
+    "reverb_mix": 0.012,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_beta_iris_019",
+   "name": "Beta Iris",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": -0.737,
+    "speed": 1.131,
+    "brightness_db": 5.498,
+    "reverb_mix": 0.166,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_gamma_eve_020",
+   "name": "Gamma Eve",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "giọng Hệ Thống",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": -0.733,
+    "speed": 1.14,
+    "brightness_db": 3.874,
+    "reverb_mix": 0.039,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_gamma_prime_021",
+   "name": "Gamma Prime",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "AI tàu vũ trụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": -2.061,
+    "speed": 1.033,
+    "brightness_db": 4.794,
+    "reverb_mix": 0.25,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_delta_12_022",
+   "name": "Delta 12",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "trợ lý robot",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": 1.668,
+    "speed": 1.129,
+    "brightness_db": 0.013,
+    "reverb_mix": 0.044,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_delta_x_023",
+   "name": "Delta X",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 1.531,
+    "speed": 1.177,
+    "brightness_db": 4.045,
+    "reverb_mix": 0.171,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_omega_core_024",
+   "name": "Omega Core",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "giọng Hệ Thống",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": -1.358,
+    "speed": 1.131,
+    "brightness_db": 3.979,
+    "reverb_mix": 0.005,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_omega_luna_025",
+   "name": "Omega Luna",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "30s",
+   "style": "AI tàu vũ trụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": -2.348,
+    "speed": 0.964,
+    "brightness_db": 4.901,
+    "reverb_mix": 0.116,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_zeta_zero_026",
+   "name": "Zeta Zero",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
    "age": "20s",
    "style": "trợ lý robot",
    "engine": "vieneu-nano",
-   "base_voice": "Minh Quân",
+   "base_voice": "Adam",
    "dsp": {
-    "pitch_st": 0.287,
-    "speed": 1.035,
-    "brightness_db": 1.591,
-    "reverb_mix": 0.055,
+    "pitch_st": 4.491,
+    "speed": 1.044,
+    "brightness_db": 0.99,
+    "reverb_mix": 0.033,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_zeta_nova_027",
+   "name": "Zeta Nova",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 0.406,
+    "speed": 1.051,
+    "brightness_db": 5.142,
+    "reverb_mix": 0.176,
     "radio": false
    }
   },
   {
-   "id": "pack_system_hệ_thống_delta_09_027",
-   "name": "Hệ Thống Delta-09",
+   "id": "pack_system_sigma_09_028",
+   "name": "Sigma 09",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "giọng Hệ Thống",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": -1.418,
+    "speed": 1.13,
+    "brightness_db": 0.049,
+    "reverb_mix": 0.025,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_sigma_01_029",
+   "name": "Sigma 01",
    "lang": "vi",
    "gender": "male",
+   "region": "bac",
    "age": "30s",
+   "style": "AI tàu vũ trụ",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": -2.915,
+    "speed": 0.995,
+    "brightness_db": 4.997,
+    "reverb_mix": 0.262,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_theta_iris_030",
+   "name": "Theta Iris",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "trợ lý robot",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": 1.688,
+    "speed": 1.085,
+    "brightness_db": 0.904,
+    "reverb_mix": 0.0,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_theta_07_031",
+   "name": "Theta 07",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": -0.103,
+    "speed": 1.172,
+    "brightness_db": 5.317,
+    "reverb_mix": 0.157,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_alpha_07_032",
+   "name": "Alpha 07",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
    "style": "giọng Hệ Thống",
    "engine": "vieneu-nano",
    "base_voice": "Mạnh Dũng",
    "dsp": {
-    "pitch_st": -0.095,
-    "speed": 1.004,
-    "brightness_db": -0.128,
-    "reverb_mix": 0.024,
+    "pitch_st": -1.358,
+    "speed": 1.131,
+    "brightness_db": 3.979,
+    "reverb_mix": 0.005,
     "radio": true
    }
   },
   {
-   "id": "pack_system_hệ_thống_epsilon_12_028",
-   "name": "Hệ Thống Epsilon-12",
+   "id": "pack_system_alpha_iris_033",
+   "name": "Alpha Iris",
    "lang": "vi",
    "gender": "female",
-   "age": "40s",
+   "region": "bac",
+   "age": "30s",
    "style": "AI tàu vũ trụ",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -2.858,
+    "speed": 1.032,
+    "brightness_db": 4.976,
+    "reverb_mix": 0.109,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_beta_prime_034",
+   "name": "Beta Prime",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "trợ lý robot",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 4.491,
+    "speed": 1.044,
+    "brightness_db": 0.99,
+    "reverb_mix": 0.033,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_beta_eve_035",
+   "name": "Beta Eve",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
    "engine": "vieneu-nano",
    "base_voice": "Mỹ Duyên",
    "dsp": {
-    "pitch_st": 0.523,
-    "speed": 1.054,
-    "brightness_db": 2.653,
-    "reverb_mix": 0.074,
+    "pitch_st": -0.799,
+    "speed": 1.166,
+    "brightness_db": 4.776,
+    "reverb_mix": 0.129,
     "radio": false
    }
   },
   {
-   "id": "pack_system_hệ_thống_zeta_01_029",
-   "name": "Hệ Thống Zeta-01",
+   "id": "pack_system_gamma_12_036",
+   "name": "Gamma 12",
    "lang": "vi",
    "gender": "female",
-   "age": "senior",
-   "style": "trợ lý robot",
+   "region": "bac",
+   "age": "20s",
+   "style": "giọng Hệ Thống",
    "engine": "vieneu-nano",
    "base_voice": "Trúc Ly",
    "dsp": {
-    "pitch_st": 0.141,
-    "speed": 1.023,
-    "brightness_db": 0.935,
-    "reverb_mix": 0.043,
+    "pitch_st": -1.358,
+    "speed": 1.131,
+    "brightness_db": 3.979,
+    "reverb_mix": 0.005,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_gamma_x_037",
+   "name": "Gamma X",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "AI tàu vũ trụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -2.574,
+    "speed": 1.017,
+    "brightness_db": 4.928,
+    "reverb_mix": 0.126,
     "radio": false
    }
   },
   {
-   "id": "pack_system_hệ_thống_eta_07_030",
-   "name": "Hệ Thống Eta-07",
+   "id": "pack_system_delta_luna_038",
+   "name": "Delta Luna",
    "lang": "vi",
    "gender": "female",
-   "age": "teens",
-   "style": "giọng Hệ Thống",
+   "region": "bac",
+   "age": "20s",
+   "style": "trợ lý robot",
    "engine": "vieneu-nano",
    "base_voice": "Xuân Tiên",
    "dsp": {
-    "pitch_st": -0.241,
-    "speed": 0.993,
-    "brightness_db": -0.784,
+    "pitch_st": 4.278,
+    "speed": 1.158,
+    "brightness_db": 0.125,
+    "reverb_mix": 0.0,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_delta_core_039",
+   "name": "Delta Core",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": -0.103,
+    "speed": 1.172,
+    "brightness_db": 5.317,
+    "reverb_mix": 0.157,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_omega_zero_040",
+   "name": "Omega Zero",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "giọng Hệ Thống",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": -1.358,
+    "speed": 1.131,
+    "brightness_db": 3.979,
+    "reverb_mix": 0.005,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_omega_nova_041",
+   "name": "Omega Nova",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "AI tàu vũ trụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": -2.801,
+    "speed": 0.95,
+    "brightness_db": 4.955,
+    "reverb_mix": 0.135,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_zeta_01_042",
+   "name": "Zeta 01",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "trợ lý robot",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": 4.491,
+    "speed": 1.044,
+    "brightness_db": 0.99,
+    "reverb_mix": 0.033,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_zeta_09_043",
+   "name": "Zeta 09",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": 0.743,
+    "speed": 1.067,
+    "brightness_db": 5.094,
+    "reverb_mix": 0.161,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_sigma_iris_044",
+   "name": "Sigma Iris",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "giọng Hệ Thống",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -1.358,
+    "speed": 1.131,
+    "brightness_db": 3.979,
+    "reverb_mix": 0.005,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_sigma_07_045",
+   "name": "Sigma 07",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "AI tàu vũ trụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": -0.579,
+    "speed": 0.921,
+    "brightness_db": 4.415,
+    "reverb_mix": 0.236,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_theta_eve_046",
+   "name": "Theta Eve",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "trợ lý robot",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 3.789,
+    "speed": 1.088,
+    "brightness_db": 0.28,
     "reverb_mix": 0.013,
     "radio": true
    }
   },
   {
-   "id": "pack_system_hệ_thống_theta_09_031",
-   "name": "Hệ Thống Theta-09",
+   "id": "pack_system_theta_prime_047",
+   "name": "Theta Prime",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": -0.103,
+    "speed": 1.172,
+    "brightness_db": 5.317,
+    "reverb_mix": 0.157,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_alpha_prime_048",
+   "name": "Alpha Prime",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "20s",
+   "style": "giọng Hệ Thống",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": -1.358,
+    "speed": 1.131,
+    "brightness_db": 3.979,
+    "reverb_mix": 0.005,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_alpha_eve_049",
+   "name": "Alpha Eve",
    "lang": "vi",
    "gender": "female",
-   "age": "20s",
+   "region": "bac",
+   "age": "30s",
    "style": "AI tàu vũ trụ",
-   "engine": "vieneu-nano",
-   "base_voice": "Ái Hân",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
    "dsp": {
-    "pitch_st": 0.377,
-    "speed": 1.042,
-    "brightness_db": 1.997,
-    "reverb_mix": 0.062,
+    "pitch_st": -1.264,
+    "speed": 1.033,
+    "brightness_db": 4.613,
+    "reverb_mix": 0.212,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_beta_x_050",
+   "name": "Beta X",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "trợ lý robot",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": 4.491,
+    "speed": 1.044,
+    "brightness_db": 0.99,
+    "reverb_mix": 0.033,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_beta_12_051",
+   "name": "Beta 12",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": -0.799,
+    "speed": 1.166,
+    "brightness_db": 4.776,
+    "reverb_mix": 0.129,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_gamma_luna_052",
+   "name": "Gamma Luna",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "20s",
+   "style": "giọng Hệ Thống",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": -1.418,
+    "speed": 1.13,
+    "brightness_db": 0.049,
+    "reverb_mix": 0.025,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_gamma_core_053",
+   "name": "Gamma Core",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "AI tàu vũ trụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": -1.433,
+    "speed": 1.004,
+    "brightness_db": 4.618,
+    "reverb_mix": 0.248,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_delta_nova_054",
+   "name": "Delta Nova",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "trợ lý robot",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": 4.278,
+    "speed": 1.158,
+    "brightness_db": 0.125,
+    "reverb_mix": 0.0,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_delta_zero_055",
+   "name": "Delta Zero",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": -0.103,
+    "speed": 1.172,
+    "brightness_db": 5.317,
+    "reverb_mix": 0.157,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_omega_01_056",
+   "name": "Omega 01",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "giọng Hệ Thống",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": -1.358,
+    "speed": 1.131,
+    "brightness_db": 3.979,
+    "reverb_mix": 0.005,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_omega_09_057",
+   "name": "Omega 09",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "AI tàu vũ trụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": -2.801,
+    "speed": 0.95,
+    "brightness_db": 4.955,
+    "reverb_mix": 0.135,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_zeta_07_058",
+   "name": "Zeta 07",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "trợ lý robot",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": 4.491,
+    "speed": 1.044,
+    "brightness_db": 0.99,
+    "reverb_mix": 0.033,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_zeta_iris_059",
+   "name": "Zeta Iris",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": 0.085,
+    "speed": 1.17,
+    "brightness_db": 2.034,
+    "reverb_mix": 0.165,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_sigma_eve_060",
+   "name": "Sigma Eve",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "giọng Hệ Thống",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -1.358,
+    "speed": 1.131,
+    "brightness_db": 3.979,
+    "reverb_mix": 0.005,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_sigma_prime_061",
+   "name": "Sigma Prime",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "AI tàu vũ trụ",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": -0.579,
+    "speed": 0.921,
+    "brightness_db": 4.415,
+    "reverb_mix": 0.236,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_system_theta_12_062",
+   "name": "Theta 12",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "trợ lý robot",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": 4.278,
+    "speed": 1.158,
+    "brightness_db": 0.125,
+    "reverb_mix": 0.0,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_system_theta_x_063",
+   "name": "Theta X",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "thông báo nhiệm vụ",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -0.612,
+    "speed": 1.163,
+    "brightness_db": 5.493,
+    "reverb_mix": 0.137,
     "radio": false
    }
   }

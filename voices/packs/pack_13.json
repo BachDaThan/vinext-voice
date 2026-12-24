@@ -1,0 +1,1096 @@
+{
+ "schema": "vinext-voice.pack/1",
+ "id": "pack_news",
+ "file": "pack_13.json",
+ "title": "Tin Tức, Podcast & Sách Nói",
+ "genre": "news",
+ "license": "MIT",
+ "source": "MIT DSP seeds (this repo) applied on top of Apache-2.0 base voices; no weights and no audio bundled",
+ "base_engines": [
+  "vieneu-nano",
+  "vieneu-turbo"
+ ],
+ "count": 60,
+ "voices": [
+  {
+   "id": "pack_news_cao_đăng_khoa_000",
+   "name": "Cao Đăng Khoa",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": 0.951,
+    "speed": 1.137,
+    "brightness_db": 1.909,
+    "reverb_mix": 0.047,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_cao_khánh_linh_001",
+   "name": "Cao Khánh Linh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": -1.744,
+    "speed": 0.993,
+    "brightness_db": -2.957,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đinh_quốc_việt_002",
+   "name": "Đinh Quốc Việt",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": -2.26,
+    "speed": 0.904,
+    "brightness_db": 0.911,
+    "reverb_mix": 0.035,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đinh_thùy_dung_003",
+   "name": "Đinh Thùy Dung",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -2.841,
+    "speed": 1.016,
+    "brightness_db": 3.493,
+    "reverb_mix": 0.123,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_lâm_hoài_anh_004",
+   "name": "Lâm Hoài Anh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 0.281,
+    "speed": 1.124,
+    "brightness_db": 0.237,
+    "reverb_mix": 0.006,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_lâm_thành_trung_005",
+   "name": "Lâm Thành Trung",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": -0.867,
+    "speed": 0.917,
+    "brightness_db": -2.537,
+    "reverb_mix": 0.055,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_trịnh_bích_ngọc_006",
+   "name": "Trịnh Bích Ngọc",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": -0.92,
+    "speed": 0.959,
+    "brightness_db": -2.328,
+    "reverb_mix": 0.065,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_trịnh_anh_dũng_007",
+   "name": "Trịnh Anh Dũng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": -2.34,
+    "speed": 1.016,
+    "brightness_db": 3.352,
+    "reverb_mix": 0.098,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đoàn_trọng_nhân_008",
+   "name": "Đoàn Trọng Nhân",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": -0.861,
+    "speed": 1.138,
+    "brightness_db": 1.735,
+    "reverb_mix": 0.026,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đoàn_diệu_thúy_009",
+   "name": "Đoàn Diệu Thúy",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -1.064,
+    "speed": 0.96,
+    "brightness_db": -2.454,
+    "reverb_mix": 0.075,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_mai_gia_bảo_010",
+   "name": "Mai Gia Bảo",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": -1.967,
+    "speed": 0.872,
+    "brightness_db": -0.58,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_mai_minh_châu_011",
+   "name": "Mai Minh Châu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": -1.32,
+    "speed": 1.029,
+    "brightness_db": 0.172,
+    "reverb_mix": 0.138,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_tạ_khánh_linh_012",
+   "name": "Tạ Khánh Linh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": -1.144,
+    "speed": 1.131,
+    "brightness_db": 0.037,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_tạ_đăng_khoa_013",
+   "name": "Tạ Đăng Khoa",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": 0.461,
+    "speed": 0.905,
+    "brightness_db": -2.919,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_cao_thùy_dung_014",
+   "name": "Cao Thùy Dung",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -0.686,
+    "speed": 0.867,
+    "brightness_db": 0.454,
+    "reverb_mix": 0.008,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_cao_quốc_việt_015",
+   "name": "Cao Quốc Việt",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": -0.977,
+    "speed": 0.922,
+    "brightness_db": 2.904,
+    "reverb_mix": 0.105,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đinh_thành_trung_016",
+   "name": "Đinh Thành Trung",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": -1.144,
+    "speed": 1.131,
+    "brightness_db": 0.037,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đinh_hoài_anh_017",
+   "name": "Đinh Hoài Anh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": -0.728,
+    "speed": 0.9,
+    "brightness_db": 0.248,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_lâm_anh_dũng_018",
+   "name": "Lâm Anh Dũng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": -0.455,
+    "speed": 0.928,
+    "brightness_db": -2.452,
+    "reverb_mix": 0.036,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_lâm_bích_ngọc_019",
+   "name": "Lâm Bích Ngọc",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -1.113,
+    "speed": 0.955,
+    "brightness_db": 1.522,
+    "reverb_mix": 0.139,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_trịnh_diệu_thúy_020",
+   "name": "Trịnh Diệu Thúy",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 0.045,
+    "speed": 1.138,
+    "brightness_db": 0.322,
+    "reverb_mix": 0.011,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_trịnh_trọng_nhân_021",
+   "name": "Trịnh Trọng Nhân",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": 0.344,
+    "speed": 0.911,
+    "brightness_db": -2.87,
+    "reverb_mix": 0.056,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đoàn_minh_châu_022",
+   "name": "Đoàn Minh Châu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -0.433,
+    "speed": 0.887,
+    "brightness_db": 0.338,
+    "reverb_mix": 0.011,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đoàn_gia_bảo_023",
+   "name": "Đoàn Gia Bảo",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -1.048,
+    "speed": 0.929,
+    "brightness_db": 2.892,
+    "reverb_mix": 0.148,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_mai_đăng_khoa_024",
+   "name": "Mai Đăng Khoa",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": -0.542,
+    "speed": 1.136,
+    "brightness_db": 0.496,
+    "reverb_mix": 0.032,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_mai_khánh_linh_025",
+   "name": "Mai Khánh Linh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": -1.023,
+    "speed": 0.961,
+    "brightness_db": -2.516,
+    "reverb_mix": 0.059,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_tạ_quốc_việt_026",
+   "name": "Tạ Quốc Việt",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": -0.736,
+    "speed": 0.863,
+    "brightness_db": -0.223,
+    "reverb_mix": 0.039,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_tạ_thùy_dung_027",
+   "name": "Tạ Thùy Dung",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": -2.768,
+    "speed": 0.975,
+    "brightness_db": 3.46,
+    "reverb_mix": 0.159,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_cao_hoài_anh_028",
+   "name": "Cao Hoài Anh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": -1.144,
+    "speed": 1.131,
+    "brightness_db": 0.037,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_cao_thành_trung_029",
+   "name": "Cao Thành Trung",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -1.744,
+    "speed": 0.993,
+    "brightness_db": -2.957,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đinh_bích_ngọc_030",
+   "name": "Đinh Bích Ngọc",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": -0.686,
+    "speed": 0.867,
+    "brightness_db": 0.454,
+    "reverb_mix": 0.008,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đinh_anh_dũng_031",
+   "name": "Đinh Anh Dũng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": -1.586,
+    "speed": 0.928,
+    "brightness_db": 3.095,
+    "reverb_mix": 0.077,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_lâm_trọng_nhân_032",
+   "name": "Lâm Trọng Nhân",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": 1.164,
+    "speed": 1.052,
+    "brightness_db": 2.432,
+    "reverb_mix": 0.007,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_lâm_diệu_thúy_033",
+   "name": "Lâm Diệu Thúy",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": -0.203,
+    "speed": 0.911,
+    "brightness_db": -2.728,
+    "reverb_mix": 0.074,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_trịnh_gia_bảo_034",
+   "name": "Trịnh Gia Bảo",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -0.527,
+    "speed": 0.865,
+    "brightness_db": -2.419,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_trịnh_minh_châu_035",
+   "name": "Trịnh Minh Châu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": -2.911,
+    "speed": 1.023,
+    "brightness_db": 3.481,
+    "reverb_mix": 0.046,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đoàn_khánh_linh_036",
+   "name": "Đoàn Khánh Linh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": -0.049,
+    "speed": 1.095,
+    "brightness_db": 2.756,
+    "reverb_mix": 0.024,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đoàn_đăng_khoa_037",
+   "name": "Đoàn Đăng Khoa",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": -0.728,
+    "speed": 0.9,
+    "brightness_db": 0.248,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_mai_thùy_dung_038",
+   "name": "Mai Thùy Dung",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": -2.226,
+    "speed": 0.866,
+    "brightness_db": 0.939,
+    "reverb_mix": 0.075,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_mai_quốc_việt_039",
+   "name": "Mai Quốc Việt",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -2.86,
+    "speed": 1.027,
+    "brightness_db": 0.658,
+    "reverb_mix": 0.119,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_tạ_thành_trung_040",
+   "name": "Tạ Thành Trung",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": 0.993,
+    "speed": 1.138,
+    "brightness_db": 1.856,
+    "reverb_mix": 0.037,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_tạ_hoài_anh_041",
+   "name": "Tạ Hoài Anh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 0.406,
+    "speed": 0.901,
+    "brightness_db": -0.096,
+    "reverb_mix": 0.044,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_cao_anh_dũng_042",
+   "name": "Cao Anh Dũng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": -0.763,
+    "speed": 0.888,
+    "brightness_db": -1.655,
+    "reverb_mix": 0.018,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_cao_bích_ngọc_043",
+   "name": "Cao Bích Ngọc",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": -2.588,
+    "speed": 0.927,
+    "brightness_db": 3.377,
+    "reverb_mix": 0.129,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đinh_diệu_thúy_044",
+   "name": "Đinh Diệu Thúy",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -1.144,
+    "speed": 1.131,
+    "brightness_db": 0.037,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đinh_trọng_nhân_045",
+   "name": "Đinh Trọng Nhân",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": 0.461,
+    "speed": 0.905,
+    "brightness_db": -2.919,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_lâm_minh_châu_046",
+   "name": "Lâm Minh Châu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": -2.226,
+    "speed": 0.866,
+    "brightness_db": 0.939,
+    "reverb_mix": 0.075,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_lâm_gia_bảo_047",
+   "name": "Lâm Gia Bảo",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": -0.977,
+    "speed": 0.922,
+    "brightness_db": 2.904,
+    "reverb_mix": 0.105,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_trịnh_đăng_khoa_048",
+   "name": "Trịnh Đăng Khoa",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": 1.006,
+    "speed": 1.022,
+    "brightness_db": 2.489,
+    "reverb_mix": 0.027,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_trịnh_khánh_linh_049",
+   "name": "Trịnh Khánh Linh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": -0.728,
+    "speed": 0.9,
+    "brightness_db": 0.248,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đoàn_quốc_việt_050",
+   "name": "Đoàn Quốc Việt",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -0.413,
+    "speed": 0.876,
+    "brightness_db": -0.327,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đoàn_thùy_dung_051",
+   "name": "Đoàn Thùy Dung",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -2.588,
+    "speed": 0.927,
+    "brightness_db": 3.377,
+    "reverb_mix": 0.129,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_mai_hoài_anh_052",
+   "name": "Mai Hoài Anh",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": 0.358,
+    "speed": 1.116,
+    "brightness_db": 0.247,
+    "reverb_mix": 0.039,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_mai_thành_trung_053",
+   "name": "Mai Thành Trung",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": -0.633,
+    "speed": 0.935,
+    "brightness_db": -2.591,
+    "reverb_mix": 0.074,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_tạ_bích_ngọc_054",
+   "name": "Tạ Bích Ngọc",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -2.226,
+    "speed": 0.866,
+    "brightness_db": 0.939,
+    "reverb_mix": 0.075,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_tạ_anh_dũng_055",
+   "name": "Tạ Anh Dũng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": -1.929,
+    "speed": 0.925,
+    "brightness_db": 0.363,
+    "reverb_mix": 0.11,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_cao_trọng_nhân_056",
+   "name": "Cao Trọng Nhân",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "bản tin thời sự",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": -0.558,
+    "speed": 1.049,
+    "brightness_db": 2.902,
+    "reverb_mix": 0.009,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_cao_diệu_thúy_057",
+   "name": "Cao Diệu Thúy",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "podcast thư giãn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": 0.072,
+    "speed": 0.931,
+    "brightness_db": -2.844,
+    "reverb_mix": 0.077,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đinh_gia_bảo_058",
+   "name": "Đinh Gia Bảo",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "40s",
+   "style": "sách nói sâu lắng",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": -0.92,
+    "speed": 0.959,
+    "brightness_db": -2.328,
+    "reverb_mix": 0.065,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_news_đinh_minh_châu_059",
+   "name": "Đinh Minh Châu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "40s",
+   "style": "thuyết minh phim tài liệu",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": -2.905,
+    "speed": 0.931,
+    "brightness_db": 2.123,
+    "reverb_mix": 0.115,
+    "radio": false
+   }
+  }
+ ]
+}

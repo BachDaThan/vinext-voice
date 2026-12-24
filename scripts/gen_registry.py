@@ -328,19 +328,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     # Universe voice packs (gen_packs.py): tiny index only — the seed
     # bodies stay in voices/packs/*.json so this registry stays small.
     packs_dir = Path(args.out).resolve().parent.parent / "voices" / "packs"
-    packs_index = []
-    for pack_file in sorted(packs_dir.glob("pack_*.json")):
-        with open(pack_file, encoding="utf-8") as fh:
-            doc = json.load(fh)
+    docs = []
+    for name, _, _ in PACK_ORDER:  # pack_10 comes after pack_9, not after pack_1
+        pack_file = packs_dir / f"{name}.json"
+        if not pack_file.is_file():
+            continue  # writing the registry somewhere else
+        doc = json.loads(pack_file.read_text(encoding="utf-8"))
         if doc.get("schema") != "vinext-voice.pack/1":
             raise SystemExit(f"bad pack schema in {pack_file}")
-        packs_index.append({
-            "id": doc["id"],
-            "file": f"voices/packs/{pack_file.name}",
-            "title": doc["title"],
-            "count": doc["count"],
-            "license": doc["license"],
-        })
+        docs.append(doc)
+    packs_index = pack_index(docs)
     if packs_index:
         registry["packs"] = packs_index
 

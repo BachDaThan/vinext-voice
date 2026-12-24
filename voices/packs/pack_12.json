@@ -1,0 +1,1168 @@
+{
+ "schema": "vinext-voice.pack/1",
+ "id": "pack_romance",
+ "file": "pack_12.json",
+ "title": "Ngôn Tình & Đô Thị",
+ "genre": "romance",
+ "license": "MIT",
+ "source": "MIT DSP seeds (this repo) applied on top of Apache-2.0 base voices; no weights and no audio bundled",
+ "base_engines": [
+  "vieneu-nano",
+  "vieneu-turbo"
+ ],
+ "count": 64,
+ "voices": [
+  {
+   "id": "pack_romance_phó_đình_thâm_000",
+   "name": "Phó Đình Thâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -3.511,
+    "speed": 0.983,
+    "brightness_db": 0.981,
+    "reverb_mix": 0.005,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_tô_niệm_001",
+   "name": "Tô Niệm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 1.328,
+    "speed": 0.941,
+    "brightness_db": 3.186,
+    "reverb_mix": 0.078,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_lục_cảnh_nghi_002",
+   "name": "Lục Cảnh Nghi",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": 1.538,
+    "speed": 1.024,
+    "brightness_db": -0.512,
+    "reverb_mix": 0.01,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_ôn_noãn_003",
+   "name": "Ôn Noãn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": -0.501,
+    "speed": 1.177,
+    "brightness_db": 2.517,
+    "reverb_mix": 0.035,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_cố_dật_trần_004",
+   "name": "Cố Dật Trần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": -3.455,
+    "speed": 0.896,
+    "brightness_db": 0.3,
+    "reverb_mix": 0.024,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_kiều_vãn_005",
+   "name": "Kiều Vãn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": 1.685,
+    "speed": 0.948,
+    "brightness_db": 3.095,
+    "reverb_mix": 0.025,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_hoắc_tư_hàn_006",
+   "name": "Hoắc Tư Hàn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": 1.606,
+    "speed": 0.922,
+    "brightness_db": 0.904,
+    "reverb_mix": 0.044,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_thẩm_tình_007",
+   "name": "Thẩm Tình",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": 0.578,
+    "speed": 1.174,
+    "brightness_db": 4.995,
+    "reverb_mix": 0.016,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_thẩm_bắc_thần_008",
+   "name": "Thẩm Bắc Thần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": -3.334,
+    "speed": 0.893,
+    "brightness_db": 0.989,
+    "reverb_mix": 0.049,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_giang_nhiên_009",
+   "name": "Giang Nhiên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 1.328,
+    "speed": 0.941,
+    "brightness_db": 3.186,
+    "reverb_mix": 0.078,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_giang_mặc_010",
+   "name": "Giang Mặc",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": 1.787,
+    "speed": 1.014,
+    "brightness_db": 0.128,
+    "reverb_mix": 0.066,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_an_hạ_vũ_011",
+   "name": "An Hạ Vũ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": -1.103,
+    "speed": 1.172,
+    "brightness_db": 5.481,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_phó_cảnh_nghi_012",
+   "name": "Phó Cảnh Nghi",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -1.433,
+    "speed": 0.91,
+    "brightness_db": 0.338,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_tô_noãn_013",
+   "name": "Tô Noãn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 1.841,
+    "speed": 0.949,
+    "brightness_db": 0.961,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_lục_dật_trần_014",
+   "name": "Lục Dật Trần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": 1.614,
+    "speed": 1.017,
+    "brightness_db": -0.499,
+    "reverb_mix": 0.062,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_ôn_vãn_015",
+   "name": "Ôn Vãn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 0.539,
+    "speed": 1.137,
+    "brightness_db": 5.012,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_cố_tư_hàn_016",
+   "name": "Cố Tư Hàn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": -2.459,
+    "speed": 0.988,
+    "brightness_db": -2.125,
+    "reverb_mix": 0.023,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_kiều_tình_017",
+   "name": "Kiều Tình",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 1.841,
+    "speed": 0.949,
+    "brightness_db": 0.961,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_hoắc_bắc_thần_018",
+   "name": "Hoắc Bắc Thần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": 1.764,
+    "speed": 0.95,
+    "brightness_db": 0.838,
+    "reverb_mix": 0.011,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_thẩm_nhiên_019",
+   "name": "Thẩm Nhiên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": 0.578,
+    "speed": 1.174,
+    "brightness_db": 4.995,
+    "reverb_mix": 0.016,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_thẩm_mặc_020",
+   "name": "Thẩm Mặc",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": -3.549,
+    "speed": 0.982,
+    "brightness_db": -2.457,
+    "reverb_mix": 0.025,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_giang_hạ_vũ_021",
+   "name": "Giang Hạ Vũ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 1.294,
+    "speed": 0.94,
+    "brightness_db": 3.248,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_giang_đình_thâm_022",
+   "name": "Giang Đình Thâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": 1.787,
+    "speed": 1.014,
+    "brightness_db": 0.128,
+    "reverb_mix": 0.066,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_an_niệm_023",
+   "name": "An Niệm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 0.578,
+    "speed": 1.174,
+    "brightness_db": 4.995,
+    "reverb_mix": 0.016,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_phó_dật_trần_024",
+   "name": "Phó Dật Trần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Phạm Tuyên",
+   "dsp": {
+    "pitch_st": -3.475,
+    "speed": 0.908,
+    "brightness_db": 0.965,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_tô_vãn_025",
+   "name": "Tô Vãn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": 1.841,
+    "speed": 0.949,
+    "brightness_db": 0.961,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_lục_tư_hàn_026",
+   "name": "Lục Tư Hàn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": 1.6,
+    "speed": 1.013,
+    "brightness_db": -1.238,
+    "reverb_mix": 0.077,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_ôn_tình_027",
+   "name": "Ôn Tình",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": -0.128,
+    "speed": 1.06,
+    "brightness_db": 5.248,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_cố_bắc_thần_028",
+   "name": "Cố Bắc Thần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quốc Tuấn",
+   "dsp": {
+    "pitch_st": -3.404,
+    "speed": 0.9,
+    "brightness_db": 0.977,
+    "reverb_mix": 0.084,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_kiều_nhiên_029",
+   "name": "Kiều Nhiên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": 1.841,
+    "speed": 0.949,
+    "brightness_db": 0.961,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_hoắc_mặc_030",
+   "name": "Hoắc Mặc",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thanh Bình",
+   "dsp": {
+    "pitch_st": 1.764,
+    "speed": 0.95,
+    "brightness_db": 0.838,
+    "reverb_mix": 0.011,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_thẩm_hạ_vũ_031",
+   "name": "Thẩm Hạ Vũ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": -1.026,
+    "speed": 1.164,
+    "brightness_db": 5.493,
+    "reverb_mix": 0.056,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_thẩm_đình_thâm_032",
+   "name": "Thẩm Đình Thâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiền Tâm Đức",
+   "dsp": {
+    "pitch_st": -3.475,
+    "speed": 0.908,
+    "brightness_db": 0.965,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_giang_niệm_033",
+   "name": "Giang Niệm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": 2.285,
+    "speed": 0.946,
+    "brightness_db": 0.081,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_giang_cảnh_nghi_034",
+   "name": "Giang Cảnh Nghi",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thiện Minh",
+   "dsp": {
+    "pitch_st": 1.764,
+    "speed": 0.95,
+    "brightness_db": 0.838,
+    "reverb_mix": 0.011,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_an_noãn_035",
+   "name": "An Noãn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 0.578,
+    "speed": 1.174,
+    "brightness_db": 4.995,
+    "reverb_mix": 0.016,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_phó_tư_hàn_036",
+   "name": "Phó Tư Hàn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": -3.549,
+    "speed": 0.982,
+    "brightness_db": -2.457,
+    "reverb_mix": 0.025,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_tô_tình_037",
+   "name": "Tô Tình",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": 1.841,
+    "speed": 0.949,
+    "brightness_db": 0.961,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_lục_bắc_thần_038",
+   "name": "Lục Bắc Thần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-turbo",
+   "base_voice": "Xuân Vĩnh",
+   "dsp": {
+    "pitch_st": 1.793,
+    "speed": 0.923,
+    "brightness_db": -1.23,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_ôn_nhiên_039",
+   "name": "Ôn Nhiên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": -0.065,
+    "speed": 1.168,
+    "brightness_db": 4.522,
+    "reverb_mix": 0.001,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_cố_mặc_040",
+   "name": "Cố Mặc",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -3.448,
+    "speed": 0.881,
+    "brightness_db": -1.103,
+    "reverb_mix": 0.047,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_kiều_hạ_vũ_041",
+   "name": "Kiều Hạ Vũ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 1.783,
+    "speed": 0.941,
+    "brightness_db": 3.045,
+    "reverb_mix": 0.061,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_hoắc_đình_thâm_042",
+   "name": "Hoắc Đình Thâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 1.6,
+    "speed": 1.013,
+    "brightness_db": -1.238,
+    "reverb_mix": 0.077,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_thẩm_niệm_043",
+   "name": "Thẩm Niệm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 0.108,
+    "speed": 1.166,
+    "brightness_db": 5.149,
+    "reverb_mix": 0.005,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_thẩm_cảnh_nghi_044",
+   "name": "Thẩm Cảnh Nghi",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-nano",
+   "base_voice": "Hữu Quân",
+   "dsp": {
+    "pitch_st": -3.404,
+    "speed": 0.9,
+    "brightness_db": 0.977,
+    "reverb_mix": 0.084,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_giang_noãn_045",
+   "name": "Giang Noãn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": 1.841,
+    "speed": 0.949,
+    "brightness_db": 0.961,
+    "reverb_mix": 0.014,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_giang_dật_trần_046",
+   "name": "Giang Dật Trần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-nano",
+   "base_voice": "Anh Khôi",
+   "dsp": {
+    "pitch_st": 1.764,
+    "speed": 0.95,
+    "brightness_db": 0.838,
+    "reverb_mix": 0.011,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_an_vãn_047",
+   "name": "An Vãn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": -1.144,
+    "speed": 1.171,
+    "brightness_db": 2.043,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_phó_bắc_thần_048",
+   "name": "Phó Bắc Thần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-nano",
+   "base_voice": "Mạnh Dũng",
+   "dsp": {
+    "pitch_st": -2.064,
+    "speed": 0.961,
+    "brightness_db": -2.261,
+    "reverb_mix": 0.022,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_tô_nhiên_049",
+   "name": "Tô Nhiên",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": 2.285,
+    "speed": 0.946,
+    "brightness_db": 0.081,
+    "reverb_mix": 0.012,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_lục_mặc_050",
+   "name": "Lục Mặc",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-nano",
+   "base_voice": "Minh Quân",
+   "dsp": {
+    "pitch_st": 1.764,
+    "speed": 0.95,
+    "brightness_db": 0.838,
+    "reverb_mix": 0.011,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_ôn_hạ_vũ_051",
+   "name": "Ôn Hạ Vũ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 0.303,
+    "speed": 1.151,
+    "brightness_db": 5.111,
+    "reverb_mix": 0.013,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_cố_đình_thâm_052",
+   "name": "Cố Đình Thâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -3.549,
+    "speed": 0.982,
+    "brightness_db": -2.457,
+    "reverb_mix": 0.025,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_kiều_niệm_053",
+   "name": "Kiều Niệm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": 2.083,
+    "speed": 0.94,
+    "brightness_db": 1.538,
+    "reverb_mix": 0.054,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_hoắc_cảnh_nghi_054",
+   "name": "Hoắc Cảnh Nghi",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-nano",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 1.764,
+    "speed": 0.95,
+    "brightness_db": 0.838,
+    "reverb_mix": 0.011,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_thẩm_noãn_055",
+   "name": "Thẩm Noãn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": -1.166,
+    "speed": 1.064,
+    "brightness_db": 2.708,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_thẩm_dật_trần_056",
+   "name": "Thẩm Dật Trần",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Hải Đăng",
+   "dsp": {
+    "pitch_st": -3.561,
+    "speed": 0.979,
+    "brightness_db": 0.304,
+    "reverb_mix": 0.044,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_giang_vãn_057",
+   "name": "Giang Vãn",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": 1.674,
+    "speed": 0.944,
+    "brightness_db": 2.356,
+    "reverb_mix": 0.04,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_giang_tư_hàn_058",
+   "name": "Giang Tư Hàn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam bựa",
+   "dsp": {
+    "pitch_st": 1.606,
+    "speed": 0.922,
+    "brightness_db": 0.904,
+    "reverb_mix": 0.044,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_an_tình_059",
+   "name": "An Tình",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": -1.166,
+    "speed": 1.064,
+    "brightness_db": 2.708,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_phó_mặc_060",
+   "name": "Phó Mặc",
+   "lang": "vi",
+   "gender": "male",
+   "region": "bac",
+   "age": "30s",
+   "style": "tổng tài bá đạo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Đức",
+   "dsp": {
+    "pitch_st": -3.491,
+    "speed": 0.971,
+    "brightness_db": 0.317,
+    "reverb_mix": 0.009,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_tô_hạ_vũ_061",
+   "name": "Tô Hạ Vũ",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "nữ chính trong trẻo",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": 0.642,
+    "speed": 0.953,
+    "brightness_db": 3.489,
+    "reverb_mix": 0.039,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_lục_đình_thâm_062",
+   "name": "Lục Đình Thâm",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "bạn trai ngọt ngào",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": 1.793,
+    "speed": 0.923,
+    "brightness_db": -1.23,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_romance_ôn_niệm_063",
+   "name": "Ôn Niệm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "20s",
+   "style": "nữ phụ sắc sảo",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": -1.144,
+    "speed": 1.171,
+    "brightness_db": 2.043,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  }
+ ]
+}

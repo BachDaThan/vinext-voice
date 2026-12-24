@@ -2,896 +2,1309 @@
  "schema": "vinext-voice.pack/1",
  "id": "pack_anime",
  "file": "pack_2.json",
- "title": "Thế Giới Anime & Light Novel",
+ "title": "Loli & Thiếu Nữ Anime",
+ "genre": "anime",
  "license": "MIT",
  "source": "MIT DSP seeds (this repo) applied on top of Apache-2.0 base voices; no weights and no audio bundled",
  "base_engines": [
   "vieneu-nano",
   "vieneu-turbo"
  ],
- "count": 52,
+ "count": 72,
  "voices": [
   {
-   "id": "pack_anime_hikari_000",
-   "name": "Hikari",
-   "lang": "vi",
-   "gender": "male",
-   "age": "teens",
-   "style": "Loli dễ thương",
-   "engine": "vieneu-nano",
-   "base_voice": "Adam",
-   "dsp": {
-    "pitch_st": 1.836,
-    "speed": 1.062,
-    "brightness_db": 1.736,
-    "reverb_mix": 0.074,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_yuki_001",
-   "name": "Yuki",
-   "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "Tsundere",
-   "engine": "vieneu-nano",
-   "base_voice": "Anh Khôi",
-   "dsp": {
-    "pitch_st": 1.072,
-    "speed": 1.024,
-    "brightness_db": 0.972,
-    "reverb_mix": 0.028,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_sakura_002",
-   "name": "Sakura",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "Onee-san dịu dàng",
-   "engine": "vieneu-nano",
-   "base_voice": "Hữu Quân",
-   "dsp": {
-    "pitch_st": 2.308,
-    "speed": 1.085,
-    "brightness_db": 2.208,
-    "reverb_mix": 0.102,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_akira_003",
-   "name": "Akira",
+   "id": "pack_anime_aoki_hikari_000",
+   "name": "Aoki Hikari",
    "lang": "vi",
    "gender": "female",
-   "age": "40s",
-   "style": "Băng sơn mỹ nhân",
-   "engine": "vieneu-nano",
-   "base_voice": "Mai Anh",
-   "dsp": {
-    "pitch_st": 1.544,
-    "speed": 1.047,
-    "brightness_db": 1.444,
-    "reverb_mix": 0.057,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_ren_004",
-   "name": "Ren",
-   "lang": "vi",
-   "gender": "male",
-   "age": "senior",
-   "style": "Nam chính lạnh lùng",
-   "engine": "vieneu-nano",
-   "base_voice": "Minh Quân",
-   "dsp": {
-    "pitch_st": 0.78,
-    "speed": 1.009,
-    "brightness_db": 0.68,
-    "reverb_mix": 0.011,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_kaito_005",
-   "name": "Kaito",
-   "lang": "vi",
-   "gender": "male",
+   "region": "nam",
    "age": "teens",
-   "style": "Tiểu thư kiêu kỳ",
+   "style": "loli dễ thương",
    "engine": "vieneu-nano",
-   "base_voice": "Mạnh Dũng",
+   "base_voice": "Ái Hân",
    "dsp": {
-    "pitch_st": 2.016,
-    "speed": 1.071,
-    "brightness_db": 1.916,
-    "reverb_mix": 0.085,
+    "pitch_st": 5.524,
+    "speed": 1.134,
+    "brightness_db": 3.354,
+    "reverb_mix": 0.079,
     "radio": false
    }
   },
   {
-   "id": "pack_anime_mei_006",
-   "name": "Mei",
+   "id": "pack_anime_kurosawa_yuki_001",
+   "name": "Kurosawa Yuki",
    "lang": "vi",
    "gender": "female",
-   "age": "20s",
-   "style": "Nữ phụ ấm áp",
-   "engine": "vieneu-nano",
+   "region": "nam",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": 3.337,
+    "speed": 1.095,
+    "brightness_db": 2.854,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_hoshino_sakura_002",
+   "name": "Hoshino Sakura",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-turbo",
    "base_voice": "Mỹ Duyên",
    "dsp": {
-    "pitch_st": 1.252,
-    "speed": 1.033,
-    "brightness_db": 1.152,
+    "pitch_st": 3.731,
+    "speed": 1.195,
+    "brightness_db": 4.354,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_mizuki_mei_003",
+   "name": "Mizuki Mei",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": 5.979,
+    "speed": 1.219,
+    "brightness_db": -1.46,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_shirakawa_rin_004",
+   "name": "Shirakawa Rin",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": 5.524,
+    "speed": 1.134,
+    "brightness_db": 3.354,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_fujimoto_nana_005",
+   "name": "Fujimoto Nana",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": 3.337,
+    "speed": 1.095,
+    "brightness_db": 2.854,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_tachibana_hina_006",
+   "name": "Tachibana Hina",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": 2.082,
+    "speed": 1.2,
+    "brightness_db": 4.89,
+    "reverb_mix": 0.031,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_aoki_yuki_007",
+   "name": "Aoki Yuki",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": 5.979,
+    "speed": 1.219,
+    "brightness_db": -1.46,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_kurosawa_sakura_008",
+   "name": "Kurosawa Sakura",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 5.593,
+    "speed": 1.004,
+    "brightness_db": 1.27,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_hoshino_mei_009",
+   "name": "Hoshino Mei",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": 3.368,
+    "speed": 1.049,
+    "brightness_db": 2.883,
     "reverb_mix": 0.039,
     "radio": false
    }
   },
   {
-   "id": "pack_anime_rei_007",
-   "name": "Rei",
+   "id": "pack_anime_mizuki_rin_010",
+   "name": "Mizuki Rin",
    "lang": "vi",
    "gender": "female",
-   "age": "30s",
-   "style": "Thiếu niên nhiệt huyết",
-   "engine": "vieneu-nano",
-   "base_voice": "Trúc Ly",
-   "dsp": {
-    "pitch_st": 2.489,
-    "speed": 1.094,
-    "brightness_db": 2.389,
-    "reverb_mix": 0.113,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_rin_008",
-   "name": "Rin",
-   "lang": "vi",
-   "gender": "female",
-   "age": "40s",
-   "style": "Loli dễ thương",
-   "engine": "vieneu-nano",
-   "base_voice": "Xuân Tiên",
-   "dsp": {
-    "pitch_st": 1.725,
-    "speed": 1.056,
-    "brightness_db": 1.625,
-    "reverb_mix": 0.067,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_haru_009",
-   "name": "Haru",
-   "lang": "vi",
-   "gender": "female",
-   "age": "senior",
-   "style": "Tsundere",
-   "engine": "vieneu-nano",
-   "base_voice": "Ái Hân",
-   "dsp": {
-    "pitch_st": 0.961,
-    "speed": 1.018,
-    "brightness_db": 0.861,
-    "reverb_mix": 0.022,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_sora_010",
-   "name": "Sora",
-   "lang": "vi",
-   "gender": "male",
+   "region": "nam",
    "age": "teens",
-   "style": "Onee-san dịu dàng",
-   "engine": "vieneu-nano",
-   "base_voice": "Đức Trí",
-   "dsp": {
-    "pitch_st": 2.197,
-    "speed": 1.08,
-    "brightness_db": 2.097,
-    "reverb_mix": 0.096,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_nana_011",
-   "name": "Nana",
-   "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "Băng sơn mỹ nhân",
+   "style": "tsundere",
    "engine": "vieneu-turbo",
-   "base_voice": "Adam",
+   "base_voice": "Thùy Dung",
    "dsp": {
-    "pitch_st": 1.433,
-    "speed": 1.042,
-    "brightness_db": 1.333,
-    "reverb_mix": 0.05,
+    "pitch_st": 2.082,
+    "speed": 1.2,
+    "brightness_db": 4.89,
+    "reverb_mix": 0.031,
     "radio": false
    }
   },
   {
-   "id": "pack_anime_yuma_012",
-   "name": "Yuma",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "Nam chính lạnh lùng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Adam bựa",
-   "dsp": {
-    "pitch_st": 0.669,
-    "speed": 1.003,
-    "brightness_db": 0.569,
-    "reverb_mix": 0.004,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_aoi_013",
-   "name": "Aoi",
-   "lang": "vi",
-   "gender": "male",
-   "age": "40s",
-   "style": "Tiểu thư kiêu kỳ",
-   "engine": "vieneu-turbo",
-   "base_voice": "Hải Đăng",
-   "dsp": {
-    "pitch_st": 1.905,
-    "speed": 1.065,
-    "brightness_db": 1.805,
-    "reverb_mix": 0.078,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_hina_014",
-   "name": "Hina",
+   "id": "pack_anime_shirakawa_nana_011",
+   "name": "Shirakawa Nana",
    "lang": "vi",
    "gender": "female",
-   "age": "senior",
-   "style": "Nữ phụ ấm áp",
+   "region": "nam",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": 5.979,
+    "speed": 1.219,
+    "brightness_db": -1.46,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_fujimoto_hina_012",
+   "name": "Fujimoto Hina",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "loli dễ thương",
    "engine": "vieneu-turbo",
    "base_voice": "Kim Thanh",
    "dsp": {
-    "pitch_st": 1.141,
-    "speed": 1.027,
-    "brightness_db": 1.041,
-    "reverb_mix": 0.032,
+    "pitch_st": 5.593,
+    "speed": 1.004,
+    "brightness_db": 1.27,
+    "reverb_mix": 0.033,
     "radio": false
    }
   },
   {
-   "id": "pack_anime_koharu_015",
-   "name": "Koharu",
+   "id": "pack_anime_tachibana_koharu_013",
+   "name": "Tachibana Koharu",
    "lang": "vi",
    "gender": "female",
+   "region": "nam",
    "age": "teens",
-   "style": "Thiếu niên nhiệt huyết",
-   "engine": "vieneu-turbo",
-   "base_voice": "Mai Anh",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
    "dsp": {
-    "pitch_st": 2.377,
-    "speed": 1.089,
-    "brightness_db": 2.277,
-    "reverb_mix": 0.107,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_shinji_016",
-   "name": "Shinji",
-   "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "Loli dễ thương",
-   "engine": "vieneu-turbo",
-   "base_voice": "Minh Triết",
-   "dsp": {
-    "pitch_st": 1.613,
-    "speed": 1.051,
-    "brightness_db": 1.513,
-    "reverb_mix": 0.061,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_takumi_017",
-   "name": "Takumi",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "Tsundere",
-   "engine": "vieneu-turbo",
-   "base_voice": "Minh Đức",
-   "dsp": {
-    "pitch_st": 0.849,
-    "speed": 1.012,
-    "brightness_db": 0.749,
-    "reverb_mix": 0.015,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_misaki_018",
-   "name": "Misaki",
-   "lang": "vi",
-   "gender": "female",
-   "age": "40s",
-   "style": "Onee-san dịu dàng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Mỹ Duyên",
-   "dsp": {
-    "pitch_st": 2.085,
-    "speed": 1.074,
-    "brightness_db": 1.985,
-    "reverb_mix": 0.089,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_riko_019",
-   "name": "Riko",
-   "lang": "vi",
-   "gender": "female",
-   "age": "senior",
-   "style": "Băng sơn mỹ nhân",
-   "engine": "vieneu-turbo",
-   "base_voice": "Ngọc Huyền",
-   "dsp": {
-    "pitch_st": 1.321,
-    "speed": 1.036,
-    "brightness_db": 1.221,
-    "reverb_mix": 0.043,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_daiki_020",
-   "name": "Daiki",
-   "lang": "vi",
-   "gender": "female",
-   "age": "teens",
-   "style": "Nam chính lạnh lùng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Ngọc Linh",
-   "dsp": {
-    "pitch_st": 2.557,
-    "speed": 1.098,
-    "brightness_db": 2.457,
-    "reverb_mix": 0.117,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_emi_021",
-   "name": "Emi",
-   "lang": "vi",
-   "gender": "female",
-   "age": "20s",
-   "style": "Tiểu thư kiêu kỳ",
-   "engine": "vieneu-turbo",
-   "base_voice": "Ngọc Trân",
-   "dsp": {
-    "pitch_st": 1.793,
-    "speed": 1.06,
-    "brightness_db": 1.693,
-    "reverb_mix": 0.072,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_jun_022",
-   "name": "Jun",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "Nữ phụ ấm áp",
-   "engine": "vieneu-turbo",
-   "base_voice": "Phạm Tuyên",
-   "dsp": {
-    "pitch_st": 1.03,
-    "speed": 1.021,
-    "brightness_db": 0.93,
-    "reverb_mix": 0.026,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_saya_023",
-   "name": "Saya",
-   "lang": "vi",
-   "gender": "male",
-   "age": "40s",
-   "style": "Thiếu niên nhiệt huyết",
-   "engine": "vieneu-turbo",
-   "base_voice": "Quang Sơn",
-   "dsp": {
-    "pitch_st": 2.266,
-    "speed": 1.083,
-    "brightness_db": 2.166,
-    "reverb_mix": 0.1,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_hikari_024",
-   "name": "Hikari",
-   "lang": "vi",
-   "gender": "male",
-   "age": "senior",
-   "style": "Tsundere",
-   "engine": "vieneu-turbo",
-   "base_voice": "Quốc Tuấn",
-   "dsp": {
-    "pitch_st": 1.502,
-    "speed": 1.045,
-    "brightness_db": 1.402,
+    "pitch_st": 3.083,
+    "speed": 0.98,
+    "brightness_db": 1.538,
     "reverb_mix": 0.054,
     "radio": false
    }
   },
   {
-   "id": "pack_anime_yuki_025",
-   "name": "Yuki",
+   "id": "pack_anime_aoki_sakura_014",
+   "name": "Aoki Sakura",
    "lang": "vi",
    "gender": "female",
+   "region": "trung",
    "age": "teens",
-   "style": "Onee-san dịu dàng",
+   "style": "tsundere",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": 1.689,
+    "speed": 1.192,
+    "brightness_db": 4.981,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_kurosawa_mei_015",
+   "name": "Kurosawa Mei",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 5.979,
+    "speed": 1.219,
+    "brightness_db": -1.46,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_hoshino_rin_016",
+   "name": "Hoshino Rin",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": 5.593,
+    "speed": 1.004,
+    "brightness_db": 1.27,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_mizuki_nana_017",
+   "name": "Mizuki Nana",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": 3.083,
+    "speed": 0.98,
+    "brightness_db": 1.538,
+    "reverb_mix": 0.054,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_shirakawa_hina_018",
+   "name": "Shirakawa Hina",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": 1.689,
+    "speed": 1.192,
+    "brightness_db": 4.981,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_fujimoto_koharu_019",
+   "name": "Fujimoto Koharu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": 3.656,
+    "speed": 1.208,
+    "brightness_db": -1.444,
+    "reverb_mix": 0.07,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_tachibana_misaki_020",
+   "name": "Tachibana Misaki",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": 5.593,
+    "speed": 1.004,
+    "brightness_db": 1.27,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_aoki_mei_021",
+   "name": "Aoki Mei",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 2.783,
+    "speed": 0.981,
+    "brightness_db": 3.045,
+    "reverb_mix": 0.061,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_kurosawa_rin_022",
+   "name": "Kurosawa Rin",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": 1.689,
+    "speed": 1.192,
+    "brightness_db": 4.981,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_hoshino_nana_023",
+   "name": "Hoshino Nana",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": 3.656,
+    "speed": 1.208,
+    "brightness_db": -1.444,
+    "reverb_mix": 0.07,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_mizuki_hina_024",
+   "name": "Mizuki Hina",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 5.593,
+    "speed": 1.004,
+    "brightness_db": 1.27,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_shirakawa_koharu_025",
+   "name": "Shirakawa Koharu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 3.394,
+    "speed": 0.983,
+    "brightness_db": 0.77,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_fujimoto_misaki_026",
+   "name": "Fujimoto Misaki",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 1.632,
+    "speed": 1.084,
+    "brightness_db": 2.208,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_tachibana_riko_027",
+   "name": "Tachibana Riko",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": 5.979,
+    "speed": 1.219,
+    "brightness_db": -1.46,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_aoki_rin_028",
+   "name": "Aoki Rin",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 5.593,
+    "speed": 1.004,
+    "brightness_db": 1.27,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_kurosawa_nana_029",
+   "name": "Kurosawa Nana",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": 3.394,
+    "speed": 0.983,
+    "brightness_db": 0.77,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_hoshino_hina_030",
+   "name": "Hoshino Hina",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": 1.632,
+    "speed": 1.084,
+    "brightness_db": 2.208,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_mizuki_koharu_031",
+   "name": "Mizuki Koharu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
    "engine": "vieneu-turbo",
    "base_voice": "Quỳnh Anh",
    "dsp": {
-    "pitch_st": 0.738,
+    "pitch_st": 5.979,
+    "speed": 1.219,
+    "brightness_db": -1.46,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_shirakawa_misaki_032",
+   "name": "Shirakawa Misaki",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 5.593,
+    "speed": 1.004,
+    "brightness_db": 1.27,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_fujimoto_riko_033",
+   "name": "Fujimoto Riko",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": 3.394,
+    "speed": 0.983,
+    "brightness_db": 0.77,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_tachibana_emi_034",
+   "name": "Tachibana Emi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 1.632,
+    "speed": 1.084,
+    "brightness_db": 2.208,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_aoki_nana_035",
+   "name": "Aoki Nana",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 5.979,
+    "speed": 1.219,
+    "brightness_db": -1.46,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_kurosawa_hina_036",
+   "name": "Kurosawa Hina",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 5.593,
+    "speed": 1.004,
+    "brightness_db": 1.27,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_hoshino_koharu_037",
+   "name": "Hoshino Koharu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": 3.394,
+    "speed": 0.983,
+    "brightness_db": 0.77,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_mizuki_misaki_038",
+   "name": "Mizuki Misaki",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 1.632,
+    "speed": 1.084,
+    "brightness_db": 2.208,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_shirakawa_riko_039",
+   "name": "Shirakawa Riko",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": 5.979,
+    "speed": 1.219,
+    "brightness_db": -1.46,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_fujimoto_emi_040",
+   "name": "Fujimoto Emi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": 5.593,
+    "speed": 1.004,
+    "brightness_db": 1.27,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_tachibana_saya_041",
+   "name": "Tachibana Saya",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": 3.394,
+    "speed": 0.983,
+    "brightness_db": 0.77,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_aoki_hina_042",
+   "name": "Aoki Hina",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 1.632,
+    "speed": 1.084,
+    "brightness_db": 2.208,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_kurosawa_koharu_043",
+   "name": "Kurosawa Koharu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": 5.979,
+    "speed": 1.219,
+    "brightness_db": -1.46,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_hoshino_misaki_044",
+   "name": "Hoshino Misaki",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 5.562,
+    "speed": 1.08,
+    "brightness_db": 3.383,
+    "reverb_mix": 0.039,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_mizuki_riko_045",
+   "name": "Mizuki Riko",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 3.394,
+    "speed": 0.983,
+    "brightness_db": 0.77,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_shirakawa_emi_046",
+   "name": "Shirakawa Emi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": 1.632,
+    "speed": 1.084,
+    "brightness_db": 2.208,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_fujimoto_saya_047",
+   "name": "Fujimoto Saya",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 5.979,
+    "speed": 1.219,
+    "brightness_db": -1.46,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_tachibana_momo_048",
+   "name": "Tachibana Momo",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": 5.562,
+    "speed": 1.08,
+    "brightness_db": 3.383,
+    "reverb_mix": 0.039,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_aoki_koharu_049",
+   "name": "Aoki Koharu",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 3.394,
+    "speed": 0.983,
+    "brightness_db": 0.77,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_kurosawa_misaki_050",
+   "name": "Kurosawa Misaki",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": 1.632,
+    "speed": 1.084,
+    "brightness_db": 2.208,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_hoshino_riko_051",
+   "name": "Hoshino Riko",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": 5.979,
+    "speed": 1.219,
+    "brightness_db": -1.46,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_mizuki_emi_052",
+   "name": "Mizuki Emi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": 5.562,
+    "speed": 1.08,
+    "brightness_db": 3.383,
+    "reverb_mix": 0.039,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_shirakawa_saya_053",
+   "name": "Shirakawa Saya",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 3.394,
+    "speed": 0.983,
+    "brightness_db": 0.77,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_fujimoto_momo_054",
+   "name": "Fujimoto Momo",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-nano",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 1.632,
+    "speed": 1.084,
+    "brightness_db": 2.208,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_tachibana_hikari_055",
+   "name": "Tachibana Hikari",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-nano",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 5.979,
+    "speed": 1.219,
+    "brightness_db": -1.46,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_aoki_misaki_056",
+   "name": "Aoki Misaki",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-nano",
+   "base_voice": "Xuân Tiên",
+   "dsp": {
+    "pitch_st": 5.562,
+    "speed": 1.08,
+    "brightness_db": 3.383,
+    "reverb_mix": 0.039,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_kurosawa_riko_057",
+   "name": "Kurosawa Riko",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-nano",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 3.394,
+    "speed": 0.983,
+    "brightness_db": 0.77,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_hoshino_emi_058",
+   "name": "Hoshino Emi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Huyền",
+   "dsp": {
+    "pitch_st": 1.632,
+    "speed": 1.084,
+    "brightness_db": 2.208,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_mizuki_saya_059",
+   "name": "Mizuki Saya",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mai Anh",
+   "dsp": {
+    "pitch_st": 5.979,
+    "speed": 1.219,
+    "brightness_db": -1.46,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_shirakawa_momo_060",
+   "name": "Shirakawa Momo",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quỳnh Anh",
+   "dsp": {
+    "pitch_st": 5.562,
+    "speed": 1.08,
+    "brightness_db": 3.383,
+    "reverb_mix": 0.039,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_fujimoto_hikari_061",
+   "name": "Fujimoto Hikari",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Linh",
+   "dsp": {
+    "pitch_st": 3.394,
+    "speed": 0.983,
+    "brightness_db": 0.77,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_tachibana_yuki_062",
+   "name": "Tachibana Yuki",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đoan Trang",
+   "dsp": {
+    "pitch_st": 1.632,
+    "speed": 1.084,
+    "brightness_db": 2.208,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_aoki_riko_063",
+   "name": "Aoki Riko",
+   "lang": "vi",
+   "gender": "female",
+   "region": "bac",
+   "age": "teens",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Trúc Ly",
+   "dsp": {
+    "pitch_st": 5.979,
+    "speed": 1.219,
+    "brightness_db": -1.46,
+    "reverb_mix": 0.112,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_kurosawa_emi_064",
+   "name": "Kurosawa Emi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "loli dễ thương",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": 4.915,
     "speed": 1.007,
-    "brightness_db": 0.638,
+    "brightness_db": 0.722,
+    "reverb_mix": 0.029,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_hoshino_saya_065",
+   "name": "Hoshino Saya",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": 1.74,
+    "speed": 0.987,
+    "brightness_db": 3.439,
+    "reverb_mix": 0.075,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_mizuki_momo_066",
+   "name": "Mizuki Momo",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "tsundere",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 1.615,
+    "speed": 1.154,
+    "brightness_db": 1.56,
     "reverb_mix": 0.008,
     "radio": false
    }
   },
   {
-   "id": "pack_anime_sakura_026",
-   "name": "Sakura",
-   "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "Băng sơn mỹ nhân",
-   "engine": "vieneu-turbo",
-   "base_voice": "Thanh Bình",
-   "dsp": {
-    "pitch_st": 1.974,
-    "speed": 1.069,
-    "brightness_db": 1.874,
-    "reverb_mix": 0.082,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_akira_027",
-   "name": "Akira",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "Nam chính lạnh lùng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Thiền Tâm Đức",
-   "dsp": {
-    "pitch_st": 1.21,
-    "speed": 1.03,
-    "brightness_db": 1.11,
-    "reverb_mix": 0.037,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_ren_028",
-   "name": "Ren",
-   "lang": "vi",
-   "gender": "male",
-   "age": "40s",
-   "style": "Tiểu thư kiêu kỳ",
-   "engine": "vieneu-turbo",
-   "base_voice": "Thiện Minh",
-   "dsp": {
-    "pitch_st": 2.446,
-    "speed": 1.092,
-    "brightness_db": 2.346,
-    "reverb_mix": 0.111,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_kaito_029",
-   "name": "Kaito",
-   "lang": "vi",
-   "gender": "male",
-   "age": "senior",
-   "style": "Nữ phụ ấm áp",
-   "engine": "vieneu-turbo",
-   "base_voice": "Thái Sơn",
-   "dsp": {
-    "pitch_st": 1.682,
-    "speed": 1.054,
-    "brightness_db": 1.582,
-    "reverb_mix": 0.065,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_mei_030",
-   "name": "Mei",
+   "id": "pack_anime_shirakawa_hikari_067",
+   "name": "Shirakawa Hikari",
    "lang": "vi",
    "gender": "female",
+   "region": "trung",
    "age": "teens",
-   "style": "Thiếu niên nhiệt huyết",
+   "style": "mèo máy tinh nghịch",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": 3.656,
+    "speed": 1.208,
+    "brightness_db": -1.444,
+    "reverb_mix": 0.07,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_anime_fujimoto_yuki_068",
+   "name": "Fujimoto Yuki",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "teens",
+   "style": "loli dễ thương",
    "engine": "vieneu-turbo",
    "base_voice": "Thùy Dung",
    "dsp": {
-    "pitch_st": 0.918,
-    "speed": 1.016,
-    "brightness_db": 0.818,
-    "reverb_mix": 0.019,
+    "pitch_st": 4.915,
+    "speed": 1.007,
+    "brightness_db": 0.722,
+    "reverb_mix": 0.029,
     "radio": false
    }
   },
   {
-   "id": "pack_anime_rei_031",
-   "name": "Rei",
+   "id": "pack_anime_tachibana_sakura_069",
+   "name": "Tachibana Sakura",
    "lang": "vi",
    "gender": "female",
-   "age": "20s",
-   "style": "Loli dễ thương",
+   "region": "nam",
+   "age": "teens",
+   "style": "thiếu nữ học đường",
    "engine": "vieneu-turbo",
    "base_voice": "Thục Đoan",
    "dsp": {
-    "pitch_st": 2.154,
-    "speed": 1.078,
-    "brightness_db": 2.054,
-    "reverb_mix": 0.093,
+    "pitch_st": 1.74,
+    "speed": 0.987,
+    "brightness_db": 3.439,
+    "reverb_mix": 0.075,
     "radio": false
    }
   },
   {
-   "id": "pack_anime_rin_032",
-   "name": "Rin",
+   "id": "pack_anime_aoki_emi_070",
+   "name": "Aoki Emi",
    "lang": "vi",
    "gender": "female",
-   "age": "30s",
-   "style": "Tsundere",
-   "engine": "vieneu-turbo",
-   "base_voice": "Trúc Ly",
-   "dsp": {
-    "pitch_st": 1.39,
-    "speed": 1.04,
-    "brightness_db": 1.29,
-    "reverb_mix": 0.047,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_haru_033",
-   "name": "Haru",
-   "lang": "vi",
-   "gender": "male",
-   "age": "40s",
-   "style": "Onee-san dịu dàng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Xuân Vĩnh",
-   "dsp": {
-    "pitch_st": 0.626,
-    "speed": 1.001,
-    "brightness_db": 0.526,
-    "reverb_mix": 0.002,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_sora_034",
-   "name": "Sora",
-   "lang": "vi",
-   "gender": "female",
-   "age": "senior",
-   "style": "Băng sơn mỹ nhân",
-   "engine": "vieneu-turbo",
-   "base_voice": "Đoan Trang",
-   "dsp": {
-    "pitch_st": 1.862,
-    "speed": 1.063,
-    "brightness_db": 1.762,
-    "reverb_mix": 0.076,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_nana_035",
-   "name": "Nana",
-   "lang": "vi",
-   "gender": "male",
+   "region": "nam",
    "age": "teens",
-   "style": "Nam chính lạnh lùng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Đức Trí",
-   "dsp": {
-    "pitch_st": 1.098,
-    "speed": 1.025,
-    "brightness_db": 0.998,
-    "reverb_mix": 0.03,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_yuma_036",
-   "name": "Yuma",
-   "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "Tiểu thư kiêu kỳ",
-   "engine": "vieneu-nano",
-   "base_voice": "Adam",
-   "dsp": {
-    "pitch_st": 2.335,
-    "speed": 1.087,
-    "brightness_db": 2.235,
-    "reverb_mix": 0.104,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_aoi_037",
-   "name": "Aoi",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "Nữ phụ ấm áp",
-   "engine": "vieneu-nano",
-   "base_voice": "Anh Khôi",
-   "dsp": {
-    "pitch_st": 1.571,
-    "speed": 1.049,
-    "brightness_db": 1.471,
-    "reverb_mix": 0.058,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_hina_038",
-   "name": "Hina",
-   "lang": "vi",
-   "gender": "male",
-   "age": "40s",
-   "style": "Thiếu niên nhiệt huyết",
-   "engine": "vieneu-nano",
-   "base_voice": "Hữu Quân",
-   "dsp": {
-    "pitch_st": 0.807,
-    "speed": 1.01,
-    "brightness_db": 0.707,
-    "reverb_mix": 0.012,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_koharu_039",
-   "name": "Koharu",
-   "lang": "vi",
-   "gender": "female",
-   "age": "senior",
-   "style": "Loli dễ thương",
-   "engine": "vieneu-nano",
-   "base_voice": "Mai Anh",
-   "dsp": {
-    "pitch_st": 2.043,
-    "speed": 1.072,
-    "brightness_db": 1.943,
-    "reverb_mix": 0.087,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_shinji_040",
-   "name": "Shinji",
-   "lang": "vi",
-   "gender": "male",
-   "age": "teens",
-   "style": "Tsundere",
-   "engine": "vieneu-nano",
-   "base_voice": "Minh Quân",
-   "dsp": {
-    "pitch_st": 1.279,
-    "speed": 1.034,
-    "brightness_db": 1.179,
-    "reverb_mix": 0.041,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_takumi_041",
-   "name": "Takumi",
-   "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "Onee-san dịu dàng",
-   "engine": "vieneu-nano",
-   "base_voice": "Mạnh Dũng",
-   "dsp": {
-    "pitch_st": 2.515,
-    "speed": 1.096,
-    "brightness_db": 2.415,
-    "reverb_mix": 0.115,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_misaki_042",
-   "name": "Misaki",
-   "lang": "vi",
-   "gender": "female",
-   "age": "30s",
-   "style": "Băng sơn mỹ nhân",
-   "engine": "vieneu-nano",
-   "base_voice": "Mỹ Duyên",
-   "dsp": {
-    "pitch_st": 1.751,
-    "speed": 1.058,
-    "brightness_db": 1.651,
-    "reverb_mix": 0.069,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_riko_043",
-   "name": "Riko",
-   "lang": "vi",
-   "gender": "female",
-   "age": "40s",
-   "style": "Nam chính lạnh lùng",
-   "engine": "vieneu-nano",
-   "base_voice": "Trúc Ly",
-   "dsp": {
-    "pitch_st": 0.987,
-    "speed": 1.019,
-    "brightness_db": 0.887,
-    "reverb_mix": 0.023,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_daiki_044",
-   "name": "Daiki",
-   "lang": "vi",
-   "gender": "female",
-   "age": "senior",
-   "style": "Tiểu thư kiêu kỳ",
-   "engine": "vieneu-nano",
-   "base_voice": "Xuân Tiên",
-   "dsp": {
-    "pitch_st": 2.223,
-    "speed": 1.081,
-    "brightness_db": 2.123,
-    "reverb_mix": 0.097,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_emi_045",
-   "name": "Emi",
-   "lang": "vi",
-   "gender": "female",
-   "age": "teens",
-   "style": "Nữ phụ ấm áp",
+   "style": "tsundere",
    "engine": "vieneu-nano",
    "base_voice": "Ái Hân",
    "dsp": {
-    "pitch_st": 1.459,
-    "speed": 1.043,
-    "brightness_db": 1.359,
-    "reverb_mix": 0.052,
+    "pitch_st": 3.608,
+    "speed": 1.115,
+    "brightness_db": 3.711,
+    "reverb_mix": 0.007,
     "radio": false
    }
   },
   {
-   "id": "pack_anime_jun_046",
-   "name": "Jun",
-   "lang": "vi",
-   "gender": "male",
-   "age": "20s",
-   "style": "Thiếu niên nhiệt huyết",
-   "engine": "vieneu-nano",
-   "base_voice": "Đức Trí",
-   "dsp": {
-    "pitch_st": 0.695,
-    "speed": 1.005,
-    "brightness_db": 0.595,
-    "reverb_mix": 0.006,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_saya_047",
-   "name": "Saya",
-   "lang": "vi",
-   "gender": "male",
-   "age": "30s",
-   "style": "Loli dễ thương",
-   "engine": "vieneu-turbo",
-   "base_voice": "Adam",
-   "dsp": {
-    "pitch_st": 1.931,
-    "speed": 1.067,
-    "brightness_db": 1.831,
-    "reverb_mix": 0.08,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_hikari_048",
-   "name": "Hikari",
-   "lang": "vi",
-   "gender": "male",
-   "age": "40s",
-   "style": "Onee-san dịu dàng",
-   "engine": "vieneu-turbo",
-   "base_voice": "Adam bựa",
-   "dsp": {
-    "pitch_st": 1.167,
-    "speed": 1.028,
-    "brightness_db": 1.067,
-    "reverb_mix": 0.034,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_yuki_049",
-   "name": "Yuki",
-   "lang": "vi",
-   "gender": "male",
-   "age": "senior",
-   "style": "Băng sơn mỹ nhân",
-   "engine": "vieneu-turbo",
-   "base_voice": "Hải Đăng",
-   "dsp": {
-    "pitch_st": 2.403,
-    "speed": 1.09,
-    "brightness_db": 2.303,
-    "reverb_mix": 0.108,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_sakura_050",
-   "name": "Sakura",
+   "id": "pack_anime_kurosawa_saya_071",
+   "name": "Kurosawa Saya",
    "lang": "vi",
    "gender": "female",
+   "region": "nam",
    "age": "teens",
-   "style": "Nam chính lạnh lùng",
+   "style": "mèo máy tinh nghịch",
    "engine": "vieneu-turbo",
    "base_voice": "Kim Thanh",
    "dsp": {
-    "pitch_st": 1.639,
-    "speed": 1.052,
-    "brightness_db": 1.539,
-    "reverb_mix": 0.062,
-    "radio": false
-   }
-  },
-  {
-   "id": "pack_anime_akira_051",
-   "name": "Akira",
-   "lang": "vi",
-   "gender": "female",
-   "age": "20s",
-   "style": "Tiểu thư kiêu kỳ",
-   "engine": "vieneu-turbo",
-   "base_voice": "Mai Anh",
-   "dsp": {
-    "pitch_st": 0.876,
-    "speed": 1.014,
-    "brightness_db": 0.776,
-    "reverb_mix": 0.017,
+    "pitch_st": 3.656,
+    "speed": 1.208,
+    "brightness_db": -1.444,
+    "reverb_mix": 0.07,
     "radio": false
    }
   }

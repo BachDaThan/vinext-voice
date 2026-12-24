@@ -64,6 +64,16 @@ data class RegistryVoice(
     }
 }
 
+/** A voice pack the app can download: a small JSON of DSP seeds. */
+data class RegistryPack(
+    val id: String,
+    val file: String, // path in the repository
+    val title: String,
+    val genre: String, // see VoiceFilter
+    val count: Int,
+    val license: String,
+)
+
 /**
  * Android-side view of voices/registry.json — the same 90-voice registry the
  * Python router uses (assets/voices/registry.json is synced from
@@ -74,6 +84,15 @@ class VoiceRegistry private constructor(private val root: JSONObject) {
 
     val voices: List<RegistryVoice> = (0 until root.getJSONArray("voices").length())
         .map { RegistryVoice.fromJson(root.getJSONArray("voices").getJSONObject(it)) }
+
+    val packs: List<RegistryPack> = root.optJSONArray("packs").let { packs ->
+        (0 until (packs?.length() ?: 0)).map { packs!!.getJSONObject(it) }.map {
+            RegistryPack(
+                id = it.getString("id"), file = it.getString("file"), title = it.getString("title"),
+                genre = it.optString("genre"), count = it.getInt("count"), license = it.getString("license"),
+            )
+        }
+    }
 
     private val byId: Map<String, RegistryVoice> = voices.associateBy { it.id }
 

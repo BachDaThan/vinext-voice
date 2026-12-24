@@ -1,0 +1,1312 @@
+{
+ "schema": "vinext-voice.pack/1",
+ "id": "pack_south",
+ "file": "pack_7.json",
+ "title": "Đời Thường Trung & Nam",
+ "genre": "daily",
+ "license": "MIT",
+ "source": "MIT DSP seeds (this repo) applied on top of Apache-2.0 base voices; no weights and no audio bundled",
+ "base_engines": [
+  "vieneu-nano",
+  "vieneu-turbo"
+ ],
+ "count": 72,
+ "voices": [
+  {
+   "id": "pack_south_hai_lúa_000",
+   "name": "Hai Lúa",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": -1.769,
+    "speed": 0.939,
+    "brightness_db": 0.292,
+    "reverb_mix": 0.078,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_hai_sen_001",
+   "name": "Hai Sen",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": 0.851,
+    "speed": 1.161,
+    "brightness_db": 0.543,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_ba_đờn_002",
+   "name": "Ba Đờn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -0.835,
+    "speed": 0.821,
+    "brightness_db": -3.677,
+    "reverb_mix": 0.115,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_ba_thắm_003",
+   "name": "Ba Thắm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": 0.79,
+    "speed": 1.109,
+    "brightness_db": 2.326,
+    "reverb_mix": 0.141,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_tư_diễm_004",
+   "name": "Tư Diễm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -1.76,
+    "speed": 0.924,
+    "brightness_db": -1.232,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_tư_ghe_005",
+   "name": "Tư Ghe",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": 2.803,
+    "speed": 1.056,
+    "brightness_db": 0.568,
+    "reverb_mix": 0.04,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_năm_mận_006",
+   "name": "Năm Mận",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": -1.228,
+    "speed": 0.815,
+    "brightness_db": -3.591,
+    "reverb_mix": 0.074,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_năm_rạng_007",
+   "name": "Năm Rạng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": 1.774,
+    "speed": 0.982,
+    "brightness_db": 4.904,
+    "reverb_mix": 0.125,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_sáu_phước_008",
+   "name": "Sáu Phước",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": -1.76,
+    "speed": 0.924,
+    "brightness_db": -1.232,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_sáu_bưởi_009",
+   "name": "Sáu Bưởi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": 1.174,
+    "speed": 1.047,
+    "brightness_db": 3.939,
+    "reverb_mix": 0.075,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_bảy_lộc_010",
+   "name": "Bảy Lộc",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": -0.633,
+    "speed": 0.837,
+    "brightness_db": -1.125,
+    "reverb_mix": 0.047,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_bảy_hường_011",
+   "name": "Bảy Hường",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": 0.79,
+    "speed": 1.109,
+    "brightness_db": 2.326,
+    "reverb_mix": 0.141,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_út_xuyến_012",
+   "name": "Út Xuyến",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": -1.76,
+    "speed": 0.924,
+    "brightness_db": -1.232,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_út_thạnh_013",
+   "name": "Út Thạnh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": 2.803,
+    "speed": 1.056,
+    "brightness_db": 0.568,
+    "reverb_mix": 0.04,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_hai_thắm_014",
+   "name": "Hai Thắm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": -0.727,
+    "speed": 0.815,
+    "brightness_db": -3.724,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_hai_đờn_015",
+   "name": "Hai Đờn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 1.774,
+    "speed": 0.982,
+    "brightness_db": 4.904,
+    "reverb_mix": 0.125,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_ba_ghe_016",
+   "name": "Ba Ghe",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -1.705,
+    "speed": 0.943,
+    "brightness_db": 1.027,
+    "reverb_mix": 0.047,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_ba_diễm_017",
+   "name": "Ba Diễm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 2.909,
+    "speed": 1.088,
+    "brightness_db": 0.564,
+    "reverb_mix": 0.024,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_tư_rạng_018",
+   "name": "Tư Rạng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -2.711,
+    "speed": 0.904,
+    "brightness_db": -0.518,
+    "reverb_mix": 0.036,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_tư_mận_019",
+   "name": "Tư Mận",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": 1.182,
+    "speed": 1.026,
+    "brightness_db": 5.029,
+    "reverb_mix": 0.169,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_năm_bưởi_020",
+   "name": "Năm Bưởi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": -1.76,
+    "speed": 0.924,
+    "brightness_db": -1.232,
+    "reverb_mix": 0.017,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_năm_phước_021",
+   "name": "Năm Phước",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": 2.803,
+    "speed": 1.056,
+    "brightness_db": 0.568,
+    "reverb_mix": 0.04,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_sáu_hường_022",
+   "name": "Sáu Hường",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": -0.727,
+    "speed": 0.815,
+    "brightness_db": -3.724,
+    "reverb_mix": 0.048,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_sáu_lộc_023",
+   "name": "Sáu Lộc",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": 1.774,
+    "speed": 0.982,
+    "brightness_db": 4.904,
+    "reverb_mix": 0.125,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_bảy_thạnh_024",
+   "name": "Bảy Thạnh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -1.778,
+    "speed": 0.954,
+    "brightness_db": -1.984,
+    "reverb_mix": 0.06,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_bảy_xuyến_025",
+   "name": "Bảy Xuyến",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": 2.158,
+    "speed": 1.152,
+    "brightness_db": 0.776,
+    "reverb_mix": 0.01,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_út_hậu_026",
+   "name": "Út Hậu",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": -0.613,
+    "speed": 0.826,
+    "brightness_db": -1.751,
+    "reverb_mix": 0.052,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_út_trầm_027",
+   "name": "Út Trầm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": -0.769,
+    "speed": 1.004,
+    "brightness_db": 4.111,
+    "reverb_mix": 0.177,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_hai_diễm_028",
+   "name": "Hai Diễm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": -1.762,
+    "speed": 0.957,
+    "brightness_db": -1.182,
+    "reverb_mix": 0.045,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_hai_ghe_029",
+   "name": "Hai Ghe",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": 2.909,
+    "speed": 1.088,
+    "brightness_db": 0.564,
+    "reverb_mix": 0.024,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_ba_mận_030",
+   "name": "Ba Mận",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -0.606,
+    "speed": 0.813,
+    "brightness_db": -3.074,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_ba_rạng_031",
+   "name": "Ba Rạng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": 1.182,
+    "speed": 1.026,
+    "brightness_db": 5.029,
+    "reverb_mix": 0.169,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_tư_phước_032",
+   "name": "Tư Phước",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": -1.78,
+    "speed": 0.988,
+    "brightness_db": -1.935,
+    "reverb_mix": 0.008,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_tư_bưởi_033",
+   "name": "Tư Bưởi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": 2.158,
+    "speed": 1.152,
+    "brightness_db": 0.776,
+    "reverb_mix": 0.01,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_năm_lộc_034",
+   "name": "Năm Lộc",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": -0.606,
+    "speed": 0.813,
+    "brightness_db": -3.074,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_năm_hường_035",
+   "name": "Năm Hường",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": -0.753,
+    "speed": 1.008,
+    "brightness_db": 4.85,
+    "reverb_mix": 0.155,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_sáu_xuyến_036",
+   "name": "Sáu Xuyến",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": -1.778,
+    "speed": 0.954,
+    "brightness_db": -1.984,
+    "reverb_mix": 0.06,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_sáu_thạnh_037",
+   "name": "Sáu Thạnh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": 2.909,
+    "speed": 1.088,
+    "brightness_db": 0.564,
+    "reverb_mix": 0.024,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_bảy_trầm_038",
+   "name": "Bảy Trầm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": -0.606,
+    "speed": 0.813,
+    "brightness_db": -3.074,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_bảy_hậu_039",
+   "name": "Bảy Hậu",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": 0.178,
+    "speed": 1.094,
+    "brightness_db": 5.302,
+    "reverb_mix": 0.171,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_út_lúa_040",
+   "name": "Út Lúa",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -1.735,
+    "speed": 1.022,
+    "brightness_db": -1.953,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_út_sen_041",
+   "name": "Út Sen",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": 0.851,
+    "speed": 1.161,
+    "brightness_db": 0.543,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_hai_rạng_042",
+   "name": "Hai Rạng",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -0.633,
+    "speed": 0.837,
+    "brightness_db": -1.125,
+    "reverb_mix": 0.047,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_hai_mận_043",
+   "name": "Hai Mận",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -0.735,
+    "speed": 1.11,
+    "brightness_db": 2.043,
+    "reverb_mix": 0.09,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_ba_bưởi_044",
+   "name": "Ba Bưởi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": -1.778,
+    "speed": 0.954,
+    "brightness_db": -1.984,
+    "reverb_mix": 0.06,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_ba_phước_045",
+   "name": "Ba Phước",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": 2.839,
+    "speed": 1.097,
+    "brightness_db": 0.552,
+    "reverb_mix": 0.052,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_tư_hường_046",
+   "name": "Tư Hường",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": -0.606,
+    "speed": 0.813,
+    "brightness_db": -3.074,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_tư_lộc_047",
+   "name": "Tư Lộc",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": -0.049,
+    "speed": 1.112,
+    "brightness_db": 5.34,
+    "reverb_mix": 0.16,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_năm_thạnh_048",
+   "name": "Năm Thạnh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": 0.992,
+    "speed": 0.923,
+    "brightness_db": -1.164,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_năm_xuyến_049",
+   "name": "Năm Xuyến",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": 1.491,
+    "speed": 1.042,
+    "brightness_db": 1.694,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_sáu_hậu_050",
+   "name": "Sáu Hậu",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -2.439,
+    "speed": 0.813,
+    "brightness_db": -1.254,
+    "reverb_mix": 0.046,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_sáu_trầm_051",
+   "name": "Sáu Trầm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": -0.276,
+    "speed": 0.989,
+    "brightness_db": 5.377,
+    "reverb_mix": 0.149,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_bảy_sen_052",
+   "name": "Bảy Sen",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": -1.686,
+    "speed": 1.023,
+    "brightness_db": 1.78,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_bảy_lúa_053",
+   "name": "Bảy Lúa",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": 0.851,
+    "speed": 1.161,
+    "brightness_db": 0.543,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_út_thắm_054",
+   "name": "Út Thắm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": -2.675,
+    "speed": 0.835,
+    "brightness_db": -0.533,
+    "reverb_mix": 0.054,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_út_đờn_055",
+   "name": "Út Đờn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -0.37,
+    "speed": 1.084,
+    "brightness_db": 5.456,
+    "reverb_mix": 0.155,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_hai_phước_056",
+   "name": "Hai Phước",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": -1.686,
+    "speed": 1.023,
+    "brightness_db": 1.78,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_hai_bưởi_057",
+   "name": "Hai Bưởi",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": 2.514,
+    "speed": 1.119,
+    "brightness_db": 0.701,
+    "reverb_mix": 0.025,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_ba_lộc_058",
+   "name": "Ba Lộc",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": -2.691,
+    "speed": 0.893,
+    "brightness_db": -1.144,
+    "reverb_mix": 0.04,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_ba_hường_059",
+   "name": "Ba Hường",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": -0.276,
+    "speed": 0.989,
+    "brightness_db": 5.377,
+    "reverb_mix": 0.149,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_tư_xuyến_060",
+   "name": "Tư Xuyến",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-nano",
+   "base_voice": "Ái Hân",
+   "dsp": {
+    "pitch_st": -1.686,
+    "speed": 1.023,
+    "brightness_db": 1.78,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_tư_thạnh_061",
+   "name": "Tư Thạnh",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thái Sơn",
+   "dsp": {
+    "pitch_st": 0.851,
+    "speed": 1.161,
+    "brightness_db": 0.543,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_năm_trầm_062",
+   "name": "Năm Trầm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Kim Thanh",
+   "dsp": {
+    "pitch_st": -2.768,
+    "speed": 0.813,
+    "brightness_db": -3.133,
+    "reverb_mix": 0.055,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_năm_hậu_063",
+   "name": "Năm Hậu",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Đức Trí",
+   "dsp": {
+    "pitch_st": -0.686,
+    "speed": 1.111,
+    "brightness_db": 5.481,
+    "reverb_mix": 0.066,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_sáu_lúa_064",
+   "name": "Sáu Lúa",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-nano",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": 0.992,
+    "speed": 0.923,
+    "brightness_db": -1.164,
+    "reverb_mix": 0.033,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_sáu_sen_065",
+   "name": "Sáu Sen",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-turbo",
+   "base_voice": "Mỹ Duyên",
+   "dsp": {
+    "pitch_st": 1.332,
+    "speed": 1.045,
+    "brightness_db": 1.066,
+    "reverb_mix": 0.08,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_bảy_đờn_066",
+   "name": "Bảy Đờn",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Adam",
+   "dsp": {
+    "pitch_st": -0.763,
+    "speed": 0.884,
+    "brightness_db": -3.708,
+    "reverb_mix": 0.03,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_bảy_thắm_067",
+   "name": "Bảy Thắm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "trung",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Ngọc Trân",
+   "dsp": {
+    "pitch_st": -0.68,
+    "speed": 0.995,
+    "brightness_db": 4.123,
+    "reverb_mix": 0.135,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_út_diễm_068",
+   "name": "Út Diễm",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "40s",
+   "style": "kể chuyện miệt vườn",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thùy Dung",
+   "dsp": {
+    "pitch_st": -1.686,
+    "speed": 1.023,
+    "brightness_db": 1.78,
+    "reverb_mix": 0.004,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_út_ghe_069",
+   "name": "Út Ghe",
+   "lang": "vi",
+   "gender": "male",
+   "region": "nam",
+   "age": "20s",
+   "style": "tám chuyện rôm rả",
+   "engine": "vieneu-turbo",
+   "base_voice": "Minh Triết",
+   "dsp": {
+    "pitch_st": 0.851,
+    "speed": 1.161,
+    "brightness_db": 0.543,
+    "reverb_mix": 0.02,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_hai_hường_070",
+   "name": "Hai Hường",
+   "lang": "vi",
+   "gender": "female",
+   "region": "nam",
+   "age": "senior",
+   "style": "ru con à ơi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Thục Đoan",
+   "dsp": {
+    "pitch_st": -2.768,
+    "speed": 0.813,
+    "brightness_db": -3.133,
+    "reverb_mix": 0.055,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_south_hai_lộc_071",
+   "name": "Hai Lộc",
+   "lang": "vi",
+   "gender": "male",
+   "region": "trung",
+   "age": "30s",
+   "style": "rao hàng chợ nổi",
+   "engine": "vieneu-turbo",
+   "base_voice": "Quang Sơn",
+   "dsp": {
+    "pitch_st": -0.505,
+    "speed": 1.05,
+    "brightness_db": 5.46,
+    "reverb_mix": 0.179,
+    "radio": false
+   }
+  }
+ ]
+}

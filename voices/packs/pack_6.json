@@ -2,7 +2,8 @@
  "schema": "vinext-voice.pack/1",
  "id": "pack_intl",
  "file": "pack_6.json",
- "title": "Đa Vũ Trụ Quốc Tế",
+ "title": "Đa Ngôn Ngữ Anh · Nhật · Trung",
+ "genre": "intl",
  "license": "MIT",
  "source": "MIT DSP seeds (this repo) applied on top of Apache-2.0 base voices; no weights and no audio bundled",
  "base_engines": [
@@ -11,1804 +12,1704 @@
  "count": 100,
  "voices": [
   {
-   "id": "pack_intl_af_alloy_000",
-   "name": "Alloy",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "teens",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "af_alloy",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_af_aoede_001",
-   "name": "Aoede",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "20s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "af_aoede",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_af_bella_002",
-   "name": "Bella",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "30s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "af_bella",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_af_heart_003",
-   "name": "Heart",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "40s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "af_heart",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_af_jessica_004",
-   "name": "Jessica",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "senior",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "af_jessica",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_af_kore_005",
-   "name": "Kore",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "teens",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "af_kore",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_af_nicole_006",
-   "name": "Nicole",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "20s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "af_nicole",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_af_nova_007",
-   "name": "Nova",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "30s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "af_nova",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_af_river_008",
-   "name": "River",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "40s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "af_river",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_af_sarah_009",
-   "name": "Sarah",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "senior",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "af_sarah",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_af_sky_010",
-   "name": "Sky",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "teens",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "af_sky",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_am_adam_011",
-   "name": "Adam",
+   "id": "pack_intl_am_adam_000",
+   "name": "Adam (Mỹ) · kể chuyện trầm ấm",
    "lang": "en-US",
    "gender": "male",
-   "age": "20s",
-   "style": "Kokoro gốc (identity)",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
    "engine": "kokoro",
    "base_voice": "am_adam",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
+    "pitch_st": -2.983,
+    "speed": 0.911,
+    "brightness_db": -3.488,
+    "reverb_mix": 0.11,
     "radio": false
-   },
-   "hybrid": false
+   }
   },
   {
-   "id": "pack_intl_am_echo_012",
-   "name": "Echo",
+   "id": "pack_intl_af_alloy_001",
+   "name": "Alloy (Mỹ) · trẻ trung tươi sáng",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "af_alloy",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_echo_002",
+   "name": "Echo (Mỹ) · sử thi vang vọng",
    "lang": "en-US",
    "gender": "male",
-   "age": "30s",
-   "style": "Kokoro gốc (identity)",
+   "age": "50s",
+   "style": "sử thi vang vọng",
    "engine": "kokoro",
    "base_voice": "am_echo",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
+    "pitch_st": -4.17,
+    "speed": 0.859,
+    "brightness_db": -0.889,
+    "reverb_mix": 0.376,
     "radio": false
-   },
-   "hybrid": false
+   }
   },
   {
-   "id": "pack_intl_am_eric_013",
-   "name": "Eric",
+   "id": "pack_intl_af_aoede_003",
+   "name": "Aoede (Mỹ) · dẫn chương trình",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "af_aoede",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_eric_004",
+   "name": "Eric (Mỹ) · đài phát thanh cũ",
    "lang": "en-US",
    "gender": "male",
    "age": "40s",
-   "style": "Kokoro gốc (identity)",
+   "style": "đài phát thanh cũ",
    "engine": "kokoro",
    "base_voice": "am_eric",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
+    "pitch_st": -2.498,
+    "speed": 1.062,
+    "brightness_db": 1.276,
+    "reverb_mix": 0.077,
+    "radio": true
+   }
   },
   {
-   "id": "pack_intl_am_fenrir_014",
-   "name": "Fenrir",
+   "id": "pack_intl_am_fenrir_005",
+   "name": "Fenrir (Mỹ) · kể chuyện trầm ấm",
    "lang": "en-US",
    "gender": "male",
-   "age": "senior",
-   "style": "Kokoro gốc (identity)",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
    "engine": "kokoro",
    "base_voice": "am_fenrir",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
+    "pitch_st": -2.983,
+    "speed": 0.911,
+    "brightness_db": -3.488,
+    "reverb_mix": 0.11,
     "radio": false
-   },
-   "hybrid": false
+   }
   },
   {
-   "id": "pack_intl_am_liam_015",
-   "name": "Liam",
+   "id": "pack_intl_af_bella_006",
+   "name": "Bella (Mỹ) · trẻ trung tươi sáng",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "af_bella",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_liam_007",
+   "name": "Liam (Mỹ) · sử thi vang vọng",
    "lang": "en-US",
    "gender": "male",
-   "age": "teens",
-   "style": "Kokoro gốc (identity)",
+   "age": "50s",
+   "style": "sử thi vang vọng",
    "engine": "kokoro",
    "base_voice": "am_liam",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
+    "pitch_st": -4.17,
+    "speed": 0.859,
+    "brightness_db": -0.889,
+    "reverb_mix": 0.376,
     "radio": false
-   },
-   "hybrid": false
+   }
   },
   {
-   "id": "pack_intl_am_michael_016",
-   "name": "Michael",
+   "id": "pack_intl_af_heart_008",
+   "name": "Heart (Mỹ) · dẫn chương trình",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "af_heart",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_michael_009",
+   "name": "Michael (Mỹ) · đài phát thanh cũ",
    "lang": "en-US",
    "gender": "male",
-   "age": "20s",
-   "style": "Kokoro gốc (identity)",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
    "engine": "kokoro",
    "base_voice": "am_michael",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
+    "pitch_st": -2.498,
+    "speed": 1.062,
+    "brightness_db": 1.276,
+    "reverb_mix": 0.077,
+    "radio": true
+   }
   },
   {
-   "id": "pack_intl_am_onyx_017",
-   "name": "Onyx",
+   "id": "pack_intl_am_onyx_010",
+   "name": "Onyx (Mỹ) · kể chuyện trầm ấm",
    "lang": "en-US",
    "gender": "male",
-   "age": "30s",
-   "style": "Kokoro gốc (identity)",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
    "engine": "kokoro",
    "base_voice": "am_onyx",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
+    "pitch_st": -2.983,
+    "speed": 0.911,
+    "brightness_db": -3.488,
+    "reverb_mix": 0.11,
     "radio": false
-   },
-   "hybrid": false
+   }
   },
   {
-   "id": "pack_intl_am_puck_018",
-   "name": "Puck",
+   "id": "pack_intl_af_jessica_011",
+   "name": "Jessica (Mỹ) · trẻ trung tươi sáng",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "af_jessica",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_puck_012",
+   "name": "Puck (Mỹ) · sử thi vang vọng",
    "lang": "en-US",
    "gender": "male",
-   "age": "40s",
-   "style": "Kokoro gốc (identity)",
+   "age": "50s",
+   "style": "sử thi vang vọng",
    "engine": "kokoro",
    "base_voice": "am_puck",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
+    "pitch_st": -4.17,
+    "speed": 0.859,
+    "brightness_db": -0.889,
+    "reverb_mix": 0.376,
     "radio": false
-   },
-   "hybrid": false
+   }
   },
   {
-   "id": "pack_intl_am_santa_019",
-   "name": "Santa",
+   "id": "pack_intl_af_kore_013",
+   "name": "Kore (Mỹ) · dẫn chương trình",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "af_kore",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_santa_014",
+   "name": "Santa (Mỹ) · đài phát thanh cũ",
    "lang": "en-US",
    "gender": "male",
-   "age": "senior",
-   "style": "Kokoro gốc (identity)",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
    "engine": "kokoro",
    "base_voice": "am_santa",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
+    "pitch_st": -2.498,
+    "speed": 1.062,
+    "brightness_db": 1.276,
+    "reverb_mix": 0.077,
+    "radio": true
+   }
   },
   {
-   "id": "pack_intl_bf_alice_020",
-   "name": "Alice",
-   "lang": "en-GB",
-   "gender": "female",
-   "age": "teens",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "bf_alice",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_bf_emma_021",
-   "name": "Emma",
-   "lang": "en-GB",
-   "gender": "female",
-   "age": "20s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "bf_emma",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_bf_isabella_022",
-   "name": "Isabella",
-   "lang": "en-GB",
-   "gender": "female",
-   "age": "30s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "bf_isabella",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_bf_lily_023",
-   "name": "Lily",
-   "lang": "en-GB",
-   "gender": "female",
-   "age": "40s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "bf_lily",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_bm_daniel_024",
-   "name": "Daniel",
+   "id": "pack_intl_bm_daniel_015",
+   "name": "Daniel (Anh) · kể chuyện trầm ấm",
    "lang": "en-GB",
    "gender": "male",
-   "age": "senior",
-   "style": "Kokoro gốc (identity)",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
    "engine": "kokoro",
    "base_voice": "bm_daniel",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
+    "pitch_st": -2.983,
+    "speed": 0.911,
+    "brightness_db": -3.488,
+    "reverb_mix": 0.11,
     "radio": false
-   },
-   "hybrid": false
+   }
   },
   {
-   "id": "pack_intl_bm_fable_025",
-   "name": "Fable",
+   "id": "pack_intl_af_nicole_016",
+   "name": "Nicole (Mỹ) · trẻ trung tươi sáng",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "af_nicole",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_bm_fable_017",
+   "name": "Fable (Anh) · sử thi vang vọng",
    "lang": "en-GB",
    "gender": "male",
-   "age": "teens",
-   "style": "Kokoro gốc (identity)",
+   "age": "50s",
+   "style": "sử thi vang vọng",
    "engine": "kokoro",
    "base_voice": "bm_fable",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
+    "pitch_st": -4.17,
+    "speed": 0.859,
+    "brightness_db": -0.889,
+    "reverb_mix": 0.376,
     "radio": false
-   },
-   "hybrid": false
+   }
   },
   {
-   "id": "pack_intl_bm_george_026",
-   "name": "George",
+   "id": "pack_intl_af_nova_018",
+   "name": "Nova (Mỹ) · dẫn chương trình",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "af_nova",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_bm_george_019",
+   "name": "George (Anh) · đài phát thanh cũ",
    "lang": "en-GB",
    "gender": "male",
-   "age": "20s",
-   "style": "Kokoro gốc (identity)",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
    "engine": "kokoro",
    "base_voice": "bm_george",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
+    "pitch_st": -2.498,
+    "speed": 1.062,
+    "brightness_db": 1.276,
+    "reverb_mix": 0.077,
+    "radio": true
+   }
   },
   {
-   "id": "pack_intl_bm_lewis_027",
-   "name": "Lewis",
+   "id": "pack_intl_bm_lewis_020",
+   "name": "Lewis (Anh) · kể chuyện trầm ấm",
    "lang": "en-GB",
    "gender": "male",
-   "age": "30s",
-   "style": "Kokoro gốc (identity)",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
    "engine": "kokoro",
    "base_voice": "bm_lewis",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
+    "pitch_st": -2.983,
+    "speed": 0.911,
+    "brightness_db": -3.488,
+    "reverb_mix": 0.11,
     "radio": false
-   },
-   "hybrid": false
+   }
   },
   {
-   "id": "pack_intl_ef_dora_028",
-   "name": "Dora",
-   "lang": "es",
-   "gender": "female",
-   "age": "40s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "ef_dora",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_em_alex_029",
-   "name": "Alex",
-   "lang": "es",
-   "gender": "male",
-   "age": "senior",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "em_alex",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_em_santa_030",
-   "name": "Santa",
-   "lang": "es",
-   "gender": "male",
-   "age": "teens",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "em_santa",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_ff_siwis_031",
-   "name": "Siwis",
-   "lang": "fr",
+   "id": "pack_intl_af_river_021",
+   "name": "River (Mỹ) · trẻ trung tươi sáng",
+   "lang": "en-US",
    "gender": "female",
    "age": "20s",
-   "style": "Kokoro gốc (identity)",
+   "style": "trẻ trung tươi sáng",
    "engine": "kokoro",
-   "base_voice": "ff_siwis",
+   "base_voice": "af_river",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
     "radio": false
-   },
-   "hybrid": false
+   }
   },
   {
-   "id": "pack_intl_hf_alpha_032",
-   "name": "Alpha",
-   "lang": "hi",
-   "gender": "female",
-   "age": "30s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "hf_alpha",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_hf_beta_033",
-   "name": "Beta",
-   "lang": "hi",
-   "gender": "female",
-   "age": "40s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "hf_beta",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_hm_omega_034",
-   "name": "Omega",
-   "lang": "hi",
-   "gender": "male",
-   "age": "senior",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "hm_omega",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_hm_psi_035",
-   "name": "Psi",
-   "lang": "hi",
-   "gender": "male",
-   "age": "teens",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "hm_psi",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_if_sara_036",
-   "name": "Sara",
-   "lang": "it",
-   "gender": "female",
-   "age": "20s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "if_sara",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_im_nicola_037",
-   "name": "Nicola",
-   "lang": "it",
-   "gender": "male",
-   "age": "30s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "im_nicola",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_jf_alpha_038",
-   "name": "Alpha",
-   "lang": "ja",
-   "gender": "female",
-   "age": "40s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "jf_alpha",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_jf_gongitsune_039",
-   "name": "Gongitsune",
-   "lang": "ja",
-   "gender": "female",
-   "age": "senior",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "jf_gongitsune",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_jf_nezumi_040",
-   "name": "Nezumi",
-   "lang": "ja",
-   "gender": "female",
-   "age": "teens",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "jf_nezumi",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_jf_tebukuro_041",
-   "name": "Tebukuro",
-   "lang": "ja",
-   "gender": "female",
-   "age": "20s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "jf_tebukuro",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_jm_kumo_042",
-   "name": "Kumo",
+   "id": "pack_intl_jm_kumo_022",
+   "name": "Kumo (Nhật) · sử thi vang vọng",
    "lang": "ja",
    "gender": "male",
-   "age": "30s",
-   "style": "Kokoro gốc (identity)",
+   "age": "50s",
+   "style": "sử thi vang vọng",
    "engine": "kokoro",
    "base_voice": "jm_kumo",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
+    "pitch_st": -4.17,
+    "speed": 0.859,
+    "brightness_db": -0.889,
+    "reverb_mix": 0.376,
     "radio": false
-   },
-   "hybrid": false
+   }
   },
   {
-   "id": "pack_intl_pf_dora_043",
-   "name": "Dora",
-   "lang": "pt-BR",
-   "gender": "female",
-   "age": "40s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "pf_dora",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_pm_alex_044",
-   "name": "Alex",
-   "lang": "pt-BR",
-   "gender": "male",
-   "age": "senior",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "pm_alex",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_pm_santa_045",
-   "name": "Santa",
-   "lang": "pt-BR",
-   "gender": "male",
-   "age": "teens",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "pm_santa",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_zf_xiaobei_046",
-   "name": "Xiaobei",
-   "lang": "zh",
-   "gender": "female",
-   "age": "20s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "zf_xiaobei",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_zf_xiaoni_047",
-   "name": "Xiaoni",
-   "lang": "zh",
+   "id": "pack_intl_af_sarah_023",
+   "name": "Sarah (Mỹ) · dẫn chương trình",
+   "lang": "en-US",
    "gender": "female",
    "age": "30s",
-   "style": "Kokoro gốc (identity)",
+   "style": "dẫn chương trình",
    "engine": "kokoro",
-   "base_voice": "zf_xiaoni",
+   "base_voice": "af_sarah",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
     "radio": false
-   },
-   "hybrid": false
+   }
   },
   {
-   "id": "pack_intl_zf_xiaoxiao_048",
-   "name": "Xiaoxiao",
-   "lang": "zh",
-   "gender": "female",
-   "age": "40s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "zf_xiaoxiao",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_zf_xiaoyi_049",
-   "name": "Xiaoyi",
-   "lang": "zh",
-   "gender": "female",
-   "age": "senior",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "zf_xiaoyi",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_zm_yunjian_050",
-   "name": "Yunjian",
+   "id": "pack_intl_zm_yunjian_024",
+   "name": "Yunjian (Trung) · đài phát thanh cũ",
    "lang": "zh",
    "gender": "male",
-   "age": "teens",
-   "style": "Kokoro gốc (identity)",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
    "engine": "kokoro",
    "base_voice": "zm_yunjian",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
+    "pitch_st": -2.498,
+    "speed": 1.062,
+    "brightness_db": 1.276,
+    "reverb_mix": 0.077,
+    "radio": true
+   }
   },
   {
-   "id": "pack_intl_zm_yunxi_051",
-   "name": "Yunxi",
+   "id": "pack_intl_zm_yunxi_025",
+   "name": "Yunxi (Trung) · kể chuyện trầm ấm",
    "lang": "zh",
    "gender": "male",
-   "age": "20s",
-   "style": "Kokoro gốc (identity)",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
    "engine": "kokoro",
    "base_voice": "zm_yunxi",
    "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
+    "pitch_st": -2.983,
+    "speed": 0.911,
+    "brightness_db": -3.488,
+    "reverb_mix": 0.11,
     "radio": false
-   },
-   "hybrid": false
+   }
   },
   {
-   "id": "pack_intl_zm_yunxia_052",
-   "name": "Yunxia",
-   "lang": "zh",
-   "gender": "male",
-   "age": "30s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "zm_yunxia",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_zm_yunyang_053",
-   "name": "Yunyang",
-   "lang": "zh",
-   "gender": "male",
-   "age": "40s",
-   "style": "Kokoro gốc (identity)",
-   "engine": "kokoro",
-   "base_voice": "zm_yunyang",
-   "dsp": {
-    "pitch_st": 0.0,
-    "speed": 1.0,
-    "brightness_db": 0.0,
-    "reverb_mix": 0.0,
-    "radio": false
-   },
-   "hybrid": false
-  },
-  {
-   "id": "pack_intl_af_alloy_054",
-   "name": "Alloy (Trầm)",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "senior",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "af_alloy",
-   "dsp": {
-    "pitch_st": 1.772,
-    "speed": 1.079,
-    "brightness_db": 1.974,
-    "reverb_mix": 0.149,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_af_aoede_055",
-   "name": "Aoede (Trầm)",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "teens",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "af_aoede",
-   "dsp": {
-    "pitch_st": 0.474,
-    "speed": 1.029,
-    "brightness_db": 0.752,
-    "reverb_mix": 0.091,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_af_bella_056",
-   "name": "Bella (Trầm)",
+   "id": "pack_intl_af_sky_026",
+   "name": "Sky (Mỹ) · trẻ trung tươi sáng",
    "lang": "en-US",
    "gender": "female",
    "age": "20s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "af_bella",
-   "dsp": {
-    "pitch_st": -0.825,
-    "speed": 0.98,
-    "brightness_db": -0.471,
-    "reverb_mix": 0.034,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_af_heart_057",
-   "name": "Heart (Trầm)",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "30s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "af_heart",
-   "dsp": {
-    "pitch_st": 1.276,
-    "speed": 1.06,
-    "brightness_db": 1.507,
-    "reverb_mix": 0.127,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_af_jessica_058",
-   "name": "Jessica (Trầm)",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "40s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "af_jessica",
-   "dsp": {
-    "pitch_st": -0.022,
-    "speed": 1.01,
-    "brightness_db": 0.285,
-    "reverb_mix": 0.07,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_af_kore_059",
-   "name": "Kore (Trầm)",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "senior",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "af_kore",
-   "dsp": {
-    "pitch_st": -1.321,
-    "speed": 0.961,
-    "brightness_db": -0.937,
-    "reverb_mix": 0.012,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_af_nicole_060",
-   "name": "Nicole (Trầm)",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "teens",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "af_nicole",
-   "dsp": {
-    "pitch_st": 0.78,
-    "speed": 1.041,
-    "brightness_db": 1.04,
-    "reverb_mix": 0.105,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_af_nova_061",
-   "name": "Nova (Trầm)",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "20s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "af_nova",
-   "dsp": {
-    "pitch_st": -0.518,
-    "speed": 0.991,
-    "brightness_db": -0.182,
-    "reverb_mix": 0.048,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_af_river_062",
-   "name": "River (Trầm)",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "30s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "af_river",
-   "dsp": {
-    "pitch_st": 1.583,
-    "speed": 1.072,
-    "brightness_db": 1.796,
-    "reverb_mix": 0.14,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_af_sarah_063",
-   "name": "Sarah (Trầm)",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "40s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "af_sarah",
-   "dsp": {
-    "pitch_st": 0.284,
-    "speed": 1.022,
-    "brightness_db": 0.573,
-    "reverb_mix": 0.083,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_af_sky_064",
-   "name": "Sky (Trầm)",
-   "lang": "en-US",
-   "gender": "female",
-   "age": "senior",
-   "style": "Kokoro lai vector DSP",
+   "style": "trẻ trung tươi sáng",
    "engine": "kokoro",
    "base_voice": "af_sky",
    "dsp": {
-    "pitch_st": -1.014,
-    "speed": 0.972,
-    "brightness_db": -0.649,
-    "reverb_mix": 0.026,
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
     "radio": false
-   },
-   "hybrid": true
+   }
   },
   {
-   "id": "pack_intl_am_adam_065",
-   "name": "Adam (Trầm)",
-   "lang": "en-US",
+   "id": "pack_intl_zm_yunxia_027",
+   "name": "Yunxia (Trung) · sử thi vang vọng",
+   "lang": "zh",
    "gender": "male",
-   "age": "teens",
-   "style": "Kokoro lai vector DSP",
+   "age": "50s",
+   "style": "sử thi vang vọng",
    "engine": "kokoro",
-   "base_voice": "am_adam",
+   "base_voice": "zm_yunxia",
    "dsp": {
-    "pitch_st": 1.087,
-    "speed": 1.053,
-    "brightness_db": 1.329,
-    "reverb_mix": 0.119,
+    "pitch_st": -4.17,
+    "speed": 0.859,
+    "brightness_db": -0.889,
+    "reverb_mix": 0.376,
     "radio": false
-   },
-   "hybrid": true
+   }
   },
   {
-   "id": "pack_intl_am_echo_066",
-   "name": "Echo (Trầm)",
-   "lang": "en-US",
-   "gender": "male",
-   "age": "20s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "am_echo",
-   "dsp": {
-    "pitch_st": -0.212,
-    "speed": 1.003,
-    "brightness_db": 0.106,
-    "reverb_mix": 0.061,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_am_eric_067",
-   "name": "Eric (Trầm)",
-   "lang": "en-US",
-   "gender": "male",
-   "age": "30s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "am_eric",
-   "dsp": {
-    "pitch_st": -1.511,
-    "speed": 0.953,
-    "brightness_db": -1.116,
-    "reverb_mix": 0.004,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_am_fenrir_068",
-   "name": "Fenrir (Trầm)",
-   "lang": "en-US",
-   "gender": "male",
-   "age": "40s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "am_fenrir",
-   "dsp": {
-    "pitch_st": 0.591,
-    "speed": 1.034,
-    "brightness_db": 0.862,
-    "reverb_mix": 0.097,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_am_liam_069",
-   "name": "Liam (Trầm)",
-   "lang": "en-US",
-   "gender": "male",
-   "age": "senior",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "am_liam",
-   "dsp": {
-    "pitch_st": -0.708,
-    "speed": 0.984,
-    "brightness_db": -0.36,
-    "reverb_mix": 0.039,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_am_michael_070",
-   "name": "Michael (Trầm)",
-   "lang": "en-US",
-   "gender": "male",
-   "age": "teens",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "am_michael",
-   "dsp": {
-    "pitch_st": 1.393,
-    "speed": 1.064,
-    "brightness_db": 1.617,
-    "reverb_mix": 0.132,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_am_onyx_071",
-   "name": "Onyx (Trầm)",
-   "lang": "en-US",
-   "gender": "male",
-   "age": "20s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "am_onyx",
-   "dsp": {
-    "pitch_st": 0.095,
-    "speed": 1.015,
-    "brightness_db": 0.395,
-    "reverb_mix": 0.075,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_am_puck_072",
-   "name": "Puck (Trầm)",
-   "lang": "en-US",
-   "gender": "male",
-   "age": "30s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "am_puck",
-   "dsp": {
-    "pitch_st": -1.204,
-    "speed": 0.965,
-    "brightness_db": -0.827,
-    "reverb_mix": 0.017,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_am_santa_073",
-   "name": "Santa (Trầm)",
-   "lang": "en-US",
-   "gender": "male",
-   "age": "40s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "am_santa",
-   "dsp": {
-    "pitch_st": 0.897,
-    "speed": 1.045,
-    "brightness_db": 1.15,
-    "reverb_mix": 0.11,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_bf_alice_074",
-   "name": "Alice (Trầm)",
+   "id": "pack_intl_bf_alice_028",
+   "name": "Alice (Anh) · dẫn chương trình",
    "lang": "en-GB",
    "gender": "female",
-   "age": "senior",
-   "style": "Kokoro lai vector DSP",
+   "age": "30s",
+   "style": "dẫn chương trình",
    "engine": "kokoro",
    "base_voice": "bf_alice",
    "dsp": {
-    "pitch_st": -0.401,
-    "speed": 0.996,
-    "brightness_db": -0.072,
-    "reverb_mix": 0.053,
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
     "radio": false
-   },
-   "hybrid": true
+   }
   },
   {
-   "id": "pack_intl_bf_emma_075",
-   "name": "Emma (Trầm)",
+   "id": "pack_intl_zm_yunyang_029",
+   "name": "Yunyang (Trung) · đài phát thanh cũ",
+   "lang": "zh",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "zm_yunyang",
+   "dsp": {
+    "pitch_st": -2.498,
+    "speed": 1.062,
+    "brightness_db": 1.276,
+    "reverb_mix": 0.077,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_intl_am_echo_030",
+   "name": "Echo (Mỹ) · kể chuyện trầm ấm",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "am_echo",
+   "dsp": {
+    "pitch_st": -2.61,
+    "speed": 0.928,
+    "brightness_db": -2.997,
+    "reverb_mix": 0.026,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_bf_emma_031",
+   "name": "Emma (Anh) · trẻ trung tươi sáng",
    "lang": "en-GB",
    "gender": "female",
-   "age": "teens",
-   "style": "Kokoro lai vector DSP",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
    "engine": "kokoro",
    "base_voice": "bf_emma",
    "dsp": {
-    "pitch_st": 1.7,
-    "speed": 1.076,
-    "brightness_db": 1.906,
-    "reverb_mix": 0.146,
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
     "radio": false
-   },
-   "hybrid": true
+   }
   },
   {
-   "id": "pack_intl_bf_isabella_076",
-   "name": "Isabella (Trầm)",
+   "id": "pack_intl_am_adam_032",
+   "name": "Adam (Mỹ) · sử thi vang vọng",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "am_adam",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_bf_isabella_033",
+   "name": "Isabella (Anh) · dẫn chương trình",
    "lang": "en-GB",
    "gender": "female",
-   "age": "20s",
-   "style": "Kokoro lai vector DSP",
+   "age": "30s",
+   "style": "dẫn chương trình",
    "engine": "kokoro",
    "base_voice": "bf_isabella",
    "dsp": {
-    "pitch_st": 0.401,
-    "speed": 1.027,
-    "brightness_db": 0.684,
-    "reverb_mix": 0.088,
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
     "radio": false
-   },
-   "hybrid": true
+   }
   },
   {
-   "id": "pack_intl_bf_lily_077",
-   "name": "Lily (Trầm)",
+   "id": "pack_intl_am_fenrir_034",
+   "name": "Fenrir (Mỹ) · đài phát thanh cũ",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "am_fenrir",
+   "dsp": {
+    "pitch_st": -2.338,
+    "speed": 1.07,
+    "brightness_db": 1.979,
+    "reverb_mix": 0.006,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_intl_am_eric_035",
+   "name": "Eric (Mỹ) · kể chuyện trầm ấm",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "am_eric",
+   "dsp": {
+    "pitch_st": -2.968,
+    "speed": 0.883,
+    "brightness_db": -2.893,
+    "reverb_mix": 0.045,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_bf_lily_036",
+   "name": "Lily (Anh) · trẻ trung tươi sáng",
    "lang": "en-GB",
    "gender": "female",
-   "age": "30s",
-   "style": "Kokoro lai vector DSP",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
    "engine": "kokoro",
    "base_voice": "bf_lily",
    "dsp": {
-    "pitch_st": -0.897,
-    "speed": 0.977,
-    "brightness_db": -0.539,
-    "reverb_mix": 0.031,
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
     "radio": false
-   },
-   "hybrid": true
+   }
   },
   {
-   "id": "pack_intl_bm_daniel_078",
-   "name": "Daniel (Trầm)",
-   "lang": "en-GB",
+   "id": "pack_intl_am_michael_037",
+   "name": "Michael (Mỹ) · sử thi vang vọng",
+   "lang": "en-US",
    "gender": "male",
-   "age": "40s",
-   "style": "Kokoro lai vector DSP",
+   "age": "50s",
+   "style": "sử thi vang vọng",
    "engine": "kokoro",
-   "base_voice": "bm_daniel",
+   "base_voice": "am_michael",
    "dsp": {
-    "pitch_st": 1.204,
-    "speed": 1.057,
-    "brightness_db": 1.439,
-    "reverb_mix": 0.124,
+    "pitch_st": -3.547,
+    "speed": 0.844,
+    "brightness_db": -2.434,
+    "reverb_mix": 0.379,
     "radio": false
-   },
-   "hybrid": true
+   }
   },
   {
-   "id": "pack_intl_bm_fable_079",
-   "name": "Fable (Trầm)",
-   "lang": "en-GB",
-   "gender": "male",
-   "age": "senior",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "bm_fable",
-   "dsp": {
-    "pitch_st": -0.095,
-    "speed": 1.008,
-    "brightness_db": 0.217,
-    "reverb_mix": 0.066,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_bm_george_080",
-   "name": "George (Trầm)",
-   "lang": "en-GB",
-   "gender": "male",
-   "age": "teens",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "bm_george",
-   "dsp": {
-    "pitch_st": -1.393,
-    "speed": 0.958,
-    "brightness_db": -1.006,
-    "reverb_mix": 0.009,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_bm_lewis_081",
-   "name": "Lewis (Trầm)",
-   "lang": "en-GB",
-   "gender": "male",
-   "age": "20s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "bm_lewis",
-   "dsp": {
-    "pitch_st": 0.708,
-    "speed": 1.038,
-    "brightness_db": 0.972,
-    "reverb_mix": 0.102,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_ef_dora_082",
-   "name": "Dora (Trầm)",
-   "lang": "es",
-   "gender": "female",
-   "age": "30s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "ef_dora",
-   "dsp": {
-    "pitch_st": -0.591,
-    "speed": 0.989,
-    "brightness_db": -0.25,
-    "reverb_mix": 0.045,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_em_alex_083",
-   "name": "Alex (Trầm)",
-   "lang": "es",
-   "gender": "male",
-   "age": "40s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "em_alex",
-   "dsp": {
-    "pitch_st": 1.511,
-    "speed": 1.069,
-    "brightness_db": 1.728,
-    "reverb_mix": 0.137,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_em_santa_084",
-   "name": "Santa (Trầm)",
-   "lang": "es",
-   "gender": "male",
-   "age": "senior",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "em_santa",
-   "dsp": {
-    "pitch_st": 0.212,
-    "speed": 1.019,
-    "brightness_db": 0.505,
-    "reverb_mix": 0.08,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_ff_siwis_085",
-   "name": "Siwis (Trầm)",
-   "lang": "fr",
-   "gender": "female",
-   "age": "teens",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "ff_siwis",
-   "dsp": {
-    "pitch_st": -1.087,
-    "speed": 0.97,
-    "brightness_db": -0.717,
-    "reverb_mix": 0.023,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_hf_alpha_086",
-   "name": "Alpha (Trầm)",
-   "lang": "hi",
-   "gender": "female",
-   "age": "20s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "hf_alpha",
-   "dsp": {
-    "pitch_st": 1.014,
-    "speed": 1.05,
-    "brightness_db": 1.261,
-    "reverb_mix": 0.115,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_hf_beta_087",
-   "name": "Beta (Trầm)",
-   "lang": "hi",
-   "gender": "female",
-   "age": "30s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "hf_beta",
-   "dsp": {
-    "pitch_st": -0.284,
-    "speed": 1.0,
-    "brightness_db": 0.038,
-    "reverb_mix": 0.058,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_hm_omega_088",
-   "name": "Omega (Trầm)",
-   "lang": "hi",
-   "gender": "male",
-   "age": "40s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "hm_omega",
-   "dsp": {
-    "pitch_st": -1.583,
-    "speed": 0.951,
-    "brightness_db": -1.184,
-    "reverb_mix": 0.001,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_hm_psi_089",
-   "name": "Psi (Trầm)",
-   "lang": "hi",
-   "gender": "male",
-   "age": "senior",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "hm_psi",
-   "dsp": {
-    "pitch_st": 0.518,
-    "speed": 1.031,
-    "brightness_db": 0.794,
-    "reverb_mix": 0.093,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_if_sara_090",
-   "name": "Sara (Trầm)",
-   "lang": "it",
-   "gender": "female",
-   "age": "teens",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "if_sara",
-   "dsp": {
-    "pitch_st": -0.78,
-    "speed": 0.981,
-    "brightness_db": -0.429,
-    "reverb_mix": 0.036,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_im_nicola_091",
-   "name": "Nicola (Trầm)",
-   "lang": "it",
-   "gender": "male",
-   "age": "20s",
-   "style": "Kokoro lai vector DSP",
-   "engine": "kokoro",
-   "base_voice": "im_nicola",
-   "dsp": {
-    "pitch_st": 1.321,
-    "speed": 1.062,
-    "brightness_db": 1.549,
-    "reverb_mix": 0.129,
-    "radio": false
-   },
-   "hybrid": true
-  },
-  {
-   "id": "pack_intl_jf_alpha_092",
-   "name": "Alpha (Trầm)",
+   "id": "pack_intl_jf_alpha_038",
+   "name": "Alpha (Nhật) · dẫn chương trình",
    "lang": "ja",
    "gender": "female",
    "age": "30s",
-   "style": "Kokoro lai vector DSP",
+   "style": "dẫn chương trình",
    "engine": "kokoro",
    "base_voice": "jf_alpha",
    "dsp": {
-    "pitch_st": 0.022,
-    "speed": 1.012,
-    "brightness_db": 0.327,
-    "reverb_mix": 0.072,
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
     "radio": false
-   },
-   "hybrid": true
+   }
   },
   {
-   "id": "pack_intl_jf_gongitsune_093",
-   "name": "Gongitsune (Trầm)",
+   "id": "pack_intl_am_liam_039",
+   "name": "Liam (Mỹ) · đài phát thanh cũ",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "am_liam",
+   "dsp": {
+    "pitch_st": -2.498,
+    "speed": 1.062,
+    "brightness_db": 1.276,
+    "reverb_mix": 0.077,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_intl_am_puck_040",
+   "name": "Puck (Mỹ) · kể chuyện trầm ấm",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "am_puck",
+   "dsp": {
+    "pitch_st": -2.61,
+    "speed": 0.928,
+    "brightness_db": -2.997,
+    "reverb_mix": 0.026,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_jf_gongitsune_041",
+   "name": "Gongitsune (Nhật) · trẻ trung tươi sáng",
    "lang": "ja",
    "gender": "female",
-   "age": "40s",
-   "style": "Kokoro lai vector DSP",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
    "engine": "kokoro",
    "base_voice": "jf_gongitsune",
    "dsp": {
-    "pitch_st": -1.276,
-    "speed": 0.962,
-    "brightness_db": -0.895,
-    "reverb_mix": 0.014,
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
     "radio": false
-   },
-   "hybrid": true
+   }
   },
   {
-   "id": "pack_intl_jf_nezumi_094",
-   "name": "Nezumi (Trầm)",
+   "id": "pack_intl_am_onyx_042",
+   "name": "Onyx (Mỹ) · sử thi vang vọng",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "am_onyx",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_jf_nezumi_043",
+   "name": "Nezumi (Nhật) · dẫn chương trình",
    "lang": "ja",
    "gender": "female",
-   "age": "senior",
-   "style": "Kokoro lai vector DSP",
+   "age": "30s",
+   "style": "dẫn chương trình",
    "engine": "kokoro",
    "base_voice": "jf_nezumi",
    "dsp": {
-    "pitch_st": 0.825,
-    "speed": 1.043,
-    "brightness_db": 1.082,
-    "reverb_mix": 0.107,
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
     "radio": false
-   },
-   "hybrid": true
+   }
   },
   {
-   "id": "pack_intl_jf_tebukuro_095",
-   "name": "Tebukuro (Trầm)",
+   "id": "pack_intl_bm_daniel_044",
+   "name": "Daniel (Anh) · đài phát thanh cũ",
+   "lang": "en-GB",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "bm_daniel",
+   "dsp": {
+    "pitch_st": -2.338,
+    "speed": 1.07,
+    "brightness_db": 1.979,
+    "reverb_mix": 0.006,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_intl_am_santa_045",
+   "name": "Santa (Mỹ) · kể chuyện trầm ấm",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "am_santa",
+   "dsp": {
+    "pitch_st": -2.968,
+    "speed": 0.883,
+    "brightness_db": -2.893,
+    "reverb_mix": 0.045,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_jf_tebukuro_046",
+   "name": "Tebukuro (Nhật) · trẻ trung tươi sáng",
    "lang": "ja",
    "gender": "female",
-   "age": "teens",
-   "style": "Kokoro lai vector DSP",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
    "engine": "kokoro",
    "base_voice": "jf_tebukuro",
    "dsp": {
-    "pitch_st": -0.474,
-    "speed": 0.993,
-    "brightness_db": -0.14,
-    "reverb_mix": 0.05,
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
     "radio": false
-   },
-   "hybrid": true
+   }
   },
   {
-   "id": "pack_intl_jm_kumo_096",
-   "name": "Kumo (Trầm)",
+   "id": "pack_intl_bm_george_047",
+   "name": "George (Anh) · sử thi vang vọng",
+   "lang": "en-GB",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "bm_george",
+   "dsp": {
+    "pitch_st": -3.547,
+    "speed": 0.844,
+    "brightness_db": -2.434,
+    "reverb_mix": 0.379,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_zf_xiaobei_048",
+   "name": "Xiaobei (Trung) · dẫn chương trình",
+   "lang": "zh",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "zf_xiaobei",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_bm_fable_049",
+   "name": "Fable (Anh) · đài phát thanh cũ",
+   "lang": "en-GB",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "bm_fable",
+   "dsp": {
+    "pitch_st": -2.498,
+    "speed": 1.062,
+    "brightness_db": 1.276,
+    "reverb_mix": 0.077,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_intl_jm_kumo_050",
+   "name": "Kumo (Nhật) · kể chuyện trầm ấm",
    "lang": "ja",
    "gender": "male",
-   "age": "20s",
-   "style": "Kokoro lai vector DSP",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
    "engine": "kokoro",
    "base_voice": "jm_kumo",
    "dsp": {
-    "pitch_st": 1.628,
-    "speed": 1.073,
-    "brightness_db": 1.838,
-    "reverb_mix": 0.142,
+    "pitch_st": -2.61,
+    "speed": 0.928,
+    "brightness_db": -2.997,
+    "reverb_mix": 0.026,
     "radio": false
-   },
-   "hybrid": true
+   }
   },
   {
-   "id": "pack_intl_pf_dora_097",
-   "name": "Dora (Trầm)",
-   "lang": "pt-BR",
+   "id": "pack_intl_zf_xiaoni_051",
+   "name": "Xiaoni (Trung) · trẻ trung tươi sáng",
+   "lang": "zh",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "zf_xiaoni",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_bm_lewis_052",
+   "name": "Lewis (Anh) · sử thi vang vọng",
+   "lang": "en-GB",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "bm_lewis",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_zf_xiaoxiao_053",
+   "name": "Xiaoxiao (Trung) · dẫn chương trình",
+   "lang": "zh",
    "gender": "female",
    "age": "30s",
-   "style": "Kokoro lai vector DSP",
+   "style": "dẫn chương trình",
    "engine": "kokoro",
-   "base_voice": "pf_dora",
+   "base_voice": "zf_xiaoxiao",
    "dsp": {
-    "pitch_st": 0.329,
-    "speed": 1.024,
-    "brightness_db": 0.615,
-    "reverb_mix": 0.085,
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
     "radio": false
-   },
-   "hybrid": true
+   }
   },
   {
-   "id": "pack_intl_pm_alex_098",
-   "name": "Alex (Trầm)",
-   "lang": "pt-BR",
+   "id": "pack_intl_zm_yunxi_054",
+   "name": "Yunxi (Trung) · đài phát thanh cũ",
+   "lang": "zh",
    "gender": "male",
    "age": "40s",
-   "style": "Kokoro lai vector DSP",
+   "style": "đài phát thanh cũ",
    "engine": "kokoro",
-   "base_voice": "pm_alex",
+   "base_voice": "zm_yunxi",
    "dsp": {
-    "pitch_st": -0.97,
-    "speed": 0.974,
-    "brightness_db": -0.607,
-    "reverb_mix": 0.028,
-    "radio": false
-   },
-   "hybrid": true
+    "pitch_st": -2.338,
+    "speed": 1.07,
+    "brightness_db": 1.979,
+    "reverb_mix": 0.006,
+    "radio": true
+   }
   },
   {
-   "id": "pack_intl_pm_santa_099",
-   "name": "Santa (Trầm)",
-   "lang": "pt-BR",
+   "id": "pack_intl_zm_yunjian_055",
+   "name": "Yunjian (Trung) · kể chuyện trầm ấm",
+   "lang": "zh",
    "gender": "male",
-   "age": "senior",
-   "style": "Kokoro lai vector DSP",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
    "engine": "kokoro",
-   "base_voice": "pm_santa",
+   "base_voice": "zm_yunjian",
    "dsp": {
-    "pitch_st": 1.132,
-    "speed": 1.054,
-    "brightness_db": 1.371,
-    "reverb_mix": 0.121,
+    "pitch_st": -2.968,
+    "speed": 0.883,
+    "brightness_db": -2.893,
+    "reverb_mix": 0.045,
     "radio": false
-   },
-   "hybrid": true
+   }
+  },
+  {
+   "id": "pack_intl_zf_xiaoyi_056",
+   "name": "Xiaoyi (Trung) · trẻ trung tươi sáng",
+   "lang": "zh",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "zf_xiaoyi",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_zm_yunyang_057",
+   "name": "Yunyang (Trung) · sử thi vang vọng",
+   "lang": "zh",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "zm_yunyang",
+   "dsp": {
+    "pitch_st": -3.547,
+    "speed": 0.844,
+    "brightness_db": -2.434,
+    "reverb_mix": 0.379,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_af_alloy_058",
+   "name": "Alloy (Mỹ) · dẫn chương trình",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "af_alloy",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_zm_yunxia_059",
+   "name": "Yunxia (Trung) · đài phát thanh cũ",
+   "lang": "zh",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "zm_yunxia",
+   "dsp": {
+    "pitch_st": -2.498,
+    "speed": 1.062,
+    "brightness_db": 1.276,
+    "reverb_mix": 0.077,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_intl_am_liam_060",
+   "name": "Liam (Mỹ) · kể chuyện trầm ấm",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "am_liam",
+   "dsp": {
+    "pitch_st": -2.309,
+    "speed": 0.882,
+    "brightness_db": -2.477,
+    "reverb_mix": 0.026,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_af_aoede_061",
+   "name": "Aoede (Mỹ) · trẻ trung tươi sáng",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "af_aoede",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_eric_062",
+   "name": "Eric (Mỹ) · sử thi vang vọng",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "am_eric",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_af_bella_063",
+   "name": "Bella (Mỹ) · dẫn chương trình",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "af_bella",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_adam_064",
+   "name": "Adam (Mỹ) · đài phát thanh cũ",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "am_adam",
+   "dsp": {
+    "pitch_st": -2.338,
+    "speed": 1.07,
+    "brightness_db": 1.979,
+    "reverb_mix": 0.006,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_intl_am_michael_065",
+   "name": "Michael (Mỹ) · kể chuyện trầm ấm",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "am_michael",
+   "dsp": {
+    "pitch_st": -2.215,
+    "speed": 0.903,
+    "brightness_db": -3.114,
+    "reverb_mix": 0.025,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_af_heart_066",
+   "name": "Heart (Mỹ) · trẻ trung tươi sáng",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "af_heart",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_fenrir_067",
+   "name": "Fenrir (Mỹ) · sử thi vang vọng",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "am_fenrir",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_af_jessica_068",
+   "name": "Jessica (Mỹ) · dẫn chương trình",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "af_jessica",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_echo_069",
+   "name": "Echo (Mỹ) · đài phát thanh cũ",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "am_echo",
+   "dsp": {
+    "pitch_st": -2.338,
+    "speed": 1.07,
+    "brightness_db": 1.979,
+    "reverb_mix": 0.006,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_intl_bm_fable_070",
+   "name": "Fable (Anh) · kể chuyện trầm ấm",
+   "lang": "en-GB",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "bm_fable",
+   "dsp": {
+    "pitch_st": -2.309,
+    "speed": 0.882,
+    "brightness_db": -2.477,
+    "reverb_mix": 0.026,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_af_kore_071",
+   "name": "Kore (Mỹ) · trẻ trung tươi sáng",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "af_kore",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_santa_072",
+   "name": "Santa (Mỹ) · sử thi vang vọng",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "am_santa",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_af_nicole_073",
+   "name": "Nicole (Mỹ) · dẫn chương trình",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "af_nicole",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_onyx_074",
+   "name": "Onyx (Mỹ) · đài phát thanh cũ",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "am_onyx",
+   "dsp": {
+    "pitch_st": -2.338,
+    "speed": 1.07,
+    "brightness_db": 1.979,
+    "reverb_mix": 0.006,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_intl_bm_george_075",
+   "name": "George (Anh) · kể chuyện trầm ấm",
+   "lang": "en-GB",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "bm_george",
+   "dsp": {
+    "pitch_st": -2.215,
+    "speed": 0.903,
+    "brightness_db": -3.114,
+    "reverb_mix": 0.025,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_af_nova_076",
+   "name": "Nova (Mỹ) · trẻ trung tươi sáng",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "af_nova",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_bm_daniel_077",
+   "name": "Daniel (Anh) · sử thi vang vọng",
+   "lang": "en-GB",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "bm_daniel",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_af_river_078",
+   "name": "River (Mỹ) · dẫn chương trình",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "af_river",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_puck_079",
+   "name": "Puck (Mỹ) · đài phát thanh cũ",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "am_puck",
+   "dsp": {
+    "pitch_st": -2.338,
+    "speed": 1.07,
+    "brightness_db": 1.979,
+    "reverb_mix": 0.006,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_intl_zm_yunxia_080",
+   "name": "Yunxia (Trung) · kể chuyện trầm ấm",
+   "lang": "zh",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "zm_yunxia",
+   "dsp": {
+    "pitch_st": -2.309,
+    "speed": 0.882,
+    "brightness_db": -2.477,
+    "reverb_mix": 0.026,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_af_sarah_081",
+   "name": "Sarah (Mỹ) · trẻ trung tươi sáng",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "af_sarah",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_zm_yunjian_082",
+   "name": "Yunjian (Trung) · sử thi vang vọng",
+   "lang": "zh",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "zm_yunjian",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_af_sky_083",
+   "name": "Sky (Mỹ) · dẫn chương trình",
+   "lang": "en-US",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "af_sky",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_bm_lewis_084",
+   "name": "Lewis (Anh) · đài phát thanh cũ",
+   "lang": "en-GB",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "bm_lewis",
+   "dsp": {
+    "pitch_st": -2.338,
+    "speed": 1.07,
+    "brightness_db": 1.979,
+    "reverb_mix": 0.006,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_intl_zm_yunyang_085",
+   "name": "Yunyang (Trung) · kể chuyện trầm ấm",
+   "lang": "zh",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "zm_yunyang",
+   "dsp": {
+    "pitch_st": -2.215,
+    "speed": 0.903,
+    "brightness_db": -3.114,
+    "reverb_mix": 0.025,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_bf_alice_086",
+   "name": "Alice (Anh) · trẻ trung tươi sáng",
+   "lang": "en-GB",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "bf_alice",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_zm_yunxi_087",
+   "name": "Yunxi (Trung) · sử thi vang vọng",
+   "lang": "zh",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "zm_yunxi",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_bf_emma_088",
+   "name": "Emma (Anh) · dẫn chương trình",
+   "lang": "en-GB",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "bf_emma",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_jm_kumo_089",
+   "name": "Kumo (Nhật) · đài phát thanh cũ",
+   "lang": "ja",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "jm_kumo",
+   "dsp": {
+    "pitch_st": -2.338,
+    "speed": 1.07,
+    "brightness_db": 1.979,
+    "reverb_mix": 0.006,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_intl_am_adam_090",
+   "name": "Adam (Mỹ) · kể chuyện trầm ấm 2",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "am_adam",
+   "dsp": {
+    "pitch_st": -0.927,
+    "speed": 0.885,
+    "brightness_db": -3.431,
+    "reverb_mix": 0.038,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_bf_isabella_091",
+   "name": "Isabella (Anh) · trẻ trung tươi sáng",
+   "lang": "en-GB",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "bf_isabella",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_echo_092",
+   "name": "Echo (Mỹ) · sử thi vang vọng 2",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "am_echo",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_bf_lily_093",
+   "name": "Lily (Anh) · dẫn chương trình",
+   "lang": "en-GB",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "bf_lily",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_eric_094",
+   "name": "Eric (Mỹ) · đài phát thanh cũ 2",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "am_eric",
+   "dsp": {
+    "pitch_st": 1.466,
+    "speed": 1.079,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.072,
+    "radio": true
+   }
+  },
+  {
+   "id": "pack_intl_am_fenrir_095",
+   "name": "Fenrir (Mỹ) · kể chuyện trầm ấm 2",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "kể chuyện trầm ấm",
+   "engine": "kokoro",
+   "base_voice": "am_fenrir",
+   "dsp": {
+    "pitch_st": -0.927,
+    "speed": 0.885,
+    "brightness_db": -3.431,
+    "reverb_mix": 0.038,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_jf_alpha_096",
+   "name": "Alpha (Nhật) · trẻ trung tươi sáng",
+   "lang": "ja",
+   "gender": "female",
+   "age": "20s",
+   "style": "trẻ trung tươi sáng",
+   "engine": "kokoro",
+   "base_voice": "jf_alpha",
+   "dsp": {
+    "pitch_st": 2.931,
+    "speed": 1.115,
+    "brightness_db": 3.41,
+    "reverb_mix": 0.079,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_liam_097",
+   "name": "Liam (Mỹ) · sử thi vang vọng 2",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "50s",
+   "style": "sử thi vang vọng",
+   "engine": "kokoro",
+   "base_voice": "am_liam",
+   "dsp": {
+    "pitch_st": -1.585,
+    "speed": 0.945,
+    "brightness_db": -0.146,
+    "reverb_mix": 0.378,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_jf_gongitsune_098",
+   "name": "Gongitsune (Nhật) · dẫn chương trình",
+   "lang": "ja",
+   "gender": "female",
+   "age": "30s",
+   "style": "dẫn chương trình",
+   "engine": "kokoro",
+   "base_voice": "jf_gongitsune",
+   "dsp": {
+    "pitch_st": -1.286,
+    "speed": 1.152,
+    "brightness_db": 3.484,
+    "reverb_mix": 0.003,
+    "radio": false
+   }
+  },
+  {
+   "id": "pack_intl_am_michael_099",
+   "name": "Michael (Mỹ) · đài phát thanh cũ 2",
+   "lang": "en-US",
+   "gender": "male",
+   "age": "40s",
+   "style": "đài phát thanh cũ",
+   "engine": "kokoro",
+   "base_voice": "am_michael",
+   "dsp": {
+    "pitch_st": 1.466,
+    "speed": 1.079,
+    "brightness_db": -1.965,
+    "reverb_mix": 0.072,
+    "radio": true
+   }
   }
  ]
 }

@@ -12,7 +12,14 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from scripts.gen_packs import PACK_ORDER, build_pack  # noqa: E402
+from scripts.gen_packs import (  # noqa: E402
+    APP_REGISTRY_PATH,
+    PACK_ORDER,
+    PACKS,
+    build_packs,
+    nearest_twins,
+    pack_index,
+)
 from scripts.voice_fx import (  # noqa: E402
     SAFE_DSP_LIMITS,
     apply_dsp_seed,
@@ -32,9 +39,13 @@ def _load_all():
 
 
 class VoicePackSchemaTest(unittest.TestCase):
-    def test_six_packs_and_counts(self):
+    def test_packs_and_counts(self):
         docs = _load_all()
-        self.assertEqual(len(docs), 6)
+        self.assertEqual(len(docs), 14)
+        self.assertEqual(
+            {p.name for p in PACKS_DIR.glob("pack_*.json")},
+            {f"{f}.json" for f, _, _ in PACK_ORDER},
+        )
         total = 0
         for pack_id, count, doc in docs:
             self.assertEqual(doc["schema"], "vinext-voice.pack/1")
@@ -42,19 +53,28 @@ class VoicePackSchemaTest(unittest.TestCase):
             self.assertEqual(doc["count"], count)
             self.assertEqual(len(doc["voices"]), count)
             total += count
-        self.assertGreaterEqual(total, 300, "300+ voices requirement")
-        self.assertEqual(total, 320)
+        self.assertEqual(total, 1000)
 
-    def test_counts_per_pack(self):
-        expect = dict((p, c) for _, p, c in PACK_ORDER)
-        for pack_id, count, _ in _load_all():
-            self.assertEqual(count, expect[pack_id])
+    def test_packs_stay_light(self):
+        for file_id, _, _ in PACK_ORDER:
+            size = (PACKS_DIR / f"{file_id}.json").stat().st_size
+            self.assertLess(size, 64 * 1024, file_id)
+
+    def test_the_first_packs_keep_their_files(self):
+        """App 0.3.0 downloads these names from main."""
+        self.assertEqual(
+            [(f, p) for f, p, _ in PACK_ORDER[:6]],
+            [("pack_1", "pack_daily"), ("pack_2", "pack_anime"), ("pack_3", "pack_xianxia"),
+             ("pack_4", "pack_system"), ("pack_5", "pack_monster"), ("pack_6", "pack_intl")],
+        )
 
     def test_ids_unique_across_universe(self):
         ids = []
         for _, _, doc in _load_all():
             ids.extend(v["id"] for v in doc["voices"])
         self.assertEqual(len(ids), len(set(ids)), "duplicate pack voice ids")
+        names = [v["name"] for _, _, doc in _load_all() for v in doc["voices"]]
+        self.assertEqual(len(names), len(set(names)), "duplicate names")
 
     def test_no_overlap_with_registry_voice_ids(self):
         with open(REPO / "voices" / "registry.json", encoding="utf-8") as fh:
@@ -69,8 +89,11 @@ class VoicePackSchemaTest(unittest.TestCase):
             reg = json.load(fh)
         index = reg.get("packs")
         self.assertTrue(index, "registry must index the packs")
-        self.assertEqual(len(index), 6)
-        total = 0
+        self.assertEqual(index, pack_index([doc for _, _, doc in _load_all()]))
+        self.assertEqual(
+            APP_REGISTRY_PATH.read_bytes(), (REPO / "voices" / "registry.json").read_bytes(),
+            "the app has another registry",
+        )
         for entry in index:
             self.assertEqual(entry["license"], "MIT")
             path = REPO / entry["file"]
@@ -79,8 +102,6 @@ class VoicePackSchemaTest(unittest.TestCase):
                 doc = json.load(fh)
             self.assertEqual(doc["id"], entry["id"])
             self.assertEqual(doc["count"], entry["count"])
-            total += entry["count"]
-        self.assertGreaterEqual(total, 300)
 
     def test_licenses_allowed(self):
         for _, _, doc in _load_all():
@@ -112,8 +133,33 @@ class RegistryCrossCheckTest(unittest.TestCase):
                 self.assertIsNotNone(base, f"{v['id']}: unknown base {key}")
                 self.assertEqual(v["gender"], base["gender"], v["id"])
                 self.assertEqual(v["lang"], base["lang"], v["id"])
+                self.assertEqual(v.get("region"), base["region"], v["id"])
                 checked += 1
-        self.assertEqual(checked, 320)
+        self.assertEqual(checked, 1000)
+
+    def test_every_speaker_is_used(self):
+        used = {(v["engine"], v["base_voice"]) for _, _, doc in _load_all() for v in doc["voices"]}
+        self.assertEqual(used, set(self.by_voice))
+
+    def test_seeds_fit_their_archetype(self):
+        """A loli is a high female voice, a Northern pack has Northerners."""
+        for pack, (_, _, doc) in zip(PACKS, _load_all()):
+            styles = {a.style: a for a in pack.archetypes}
+            self.assertEqual({v["style"] for v in doc["voices"]}, set(styles), pack.id)
+            for v in doc["voices"]:
+                a = styles[v["style"]]
+                self.assertIn(v["lang"], pack.langs, v["id"])
+                if pack.regions:
+                    self.assertIn(v["region"], pack.regions, v["id"])
+                if a.gender:
+                    self.assertEqual(v["gender"], a.gender, v["id"])
+                box = {"pitch_st": a.pitch, "speed": a.speed, "brightness_db": a.bright, "reverb_mix": a.reverb}
+                for key, (lo, hi) in box.items():
+                    self.assertTrue(lo <= v["dsp"][key] <= hi, (v["id"], key))
+
+    def test_no_two_seeds_of_a_speaker_sound_alike(self):
+        """In just-noticeable units, the untouched voice included."""
+        self.assertGreater(float(nearest_twins([d for _, _, d in _load_all()]).min()), 2.0)
 
     def test_demographics_present(self):
         for _, _, doc in _load_all():
@@ -143,6 +189,9 @@ class DspSeedSafetyTest(unittest.TestCase):
         self.assertIs(c["radio"], True)
         with self.assertRaises(ValueError):
             clamp_seed({"formant_x": 3})
+        for bad in (float("nan"), float("inf"), "abc", [1]):
+            with self.assertRaises(ValueError):
+                clamp_seed({"speed": bad})
 
     def _extreme_seed(self, doc):
         # seed with the largest combined pitch excursion in the pack
@@ -195,6 +244,40 @@ class DspSeedSafetyTest(unittest.TestCase):
                 self.assertLessEqual(peak, 0.999, v["id"])
         self.assertGreater(seen_radio, 0, "system/monster radio seeds exist")
 
+    def test_every_seed_survives_every_signal(self):
+        """Peak <= 0.999 and no NaN: 1000 seeds, each on one of the nastiest
+        signals a model could produce."""
+        import numpy as np
+
+        rng = np.random.default_rng(7)
+        n = 6000
+        t = np.arange(n) / 24000
+        broken = 0.8 * np.sin(2 * np.pi * 150 * t)
+        broken[1000:1010] = np.nan
+        broken[2000], broken[3000] = np.inf, -np.inf
+        click = np.zeros(n)
+        click[n // 2] = 1.0
+        signals = {
+            "square at full scale": np.sign(np.sin(2 * np.pi * 95 * t)),
+            "far over full scale": 40 * np.sin(2 * np.pi * 3100 * t),
+            "white noise": rng.uniform(-1, 1, n),
+            "NaN and infinity": broken,
+            "silence": np.zeros(n),
+            "one click": click,
+            "constant": np.ones(n),
+            "very short": rng.uniform(-1, 1, 7),
+        }
+        checked = 0
+        for k, v in enumerate(v for _, _, doc in _load_all() for v in doc["voices"]):
+            # Every signal meets every archetype: they cycle with 4 or 5.
+            name = list(signals)[(k + k // 8) % len(signals)]
+            y = apply_dsp_seed(signals[name], (24000, 48000)[k % 2], v["dsp"])
+            self.assertTrue(np.isfinite(y).all(), (v["id"], name))
+            self.assertGreater(y.size, 0, (v["id"], name))
+            self.assertLessEqual(float(np.abs(y).max()), 0.999, (v["id"], name))
+            checked += 1
+        self.assertEqual(checked, 1000)
+
     def test_identity_seed_is_bit_faithful(self):
         import numpy as np
 
@@ -207,11 +290,10 @@ class DeterminismTest(unittest.TestCase):
     def test_rebuild_matches_committed_bytes(self):
         with open(REPO / "voices" / "registry.json", encoding="utf-8") as fh:
             reg = json.load(fh)
-        for file_id, pack_id, count in PACK_ORDER:
-            rebuilt = build_pack(file_id, pack_id, count, reg)
-            with open(PACKS_DIR / f"{file_id}.json", encoding="utf-8") as fh:
-                committed = json.load(fh)
-            self.assertEqual(rebuilt, committed, pack_id)
+        for doc in build_packs(reg):
+            text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+            committed = (PACKS_DIR / doc["file"]).read_text(encoding="utf-8")
+            self.assertEqual(text, committed, doc["id"])
 
 
 if __name__ == "__main__":

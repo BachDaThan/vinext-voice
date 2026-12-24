@@ -1270,43 +1270,113 @@
     {
       "id": "pack_daily",
       "file": "voices/packs/pack_1.json",
-      "title": "Đời Thường & Kể Chuyện",
-      "count": 52,
+      "title": "Đời Thường Miền Bắc",
+      "genre": "daily",
+      "count": 80,
       "license": "MIT"
     },
     {
       "id": "pack_anime",
       "file": "voices/packs/pack_2.json",
-      "title": "Thế Giới Anime & Light Novel",
-      "count": 52,
+      "title": "Loli & Thiếu Nữ Anime",
+      "genre": "anime",
+      "count": 72,
       "license": "MIT"
     },
     {
       "id": "pack_xianxia",
       "file": "voices/packs/pack_3.json",
-      "title": "Tiên Hiệp & Huyền Huyễn",
-      "count": 52,
+      "title": "Lão Tổ & Ma Tôn Tiên Hiệp",
+      "genre": "xianxia",
+      "count": 80,
       "license": "MIT"
     },
     {
       "id": "pack_system",
       "file": "voices/packs/pack_4.json",
-      "title": "Khoa Học Viễn Tưởng & Hệ Thống",
-      "count": 32,
+      "title": "Giọng Hệ Thống & AI",
+      "genre": "system",
+      "count": 64,
       "license": "MIT"
     },
     {
       "id": "pack_monster",
       "file": "voices/packs/pack_5.json",
-      "title": "Quái Vật, Linh Thú & Phi Nhân Loại",
-      "count": 32,
+      "title": "Quái Vật & Linh Thú",
+      "genre": "monster",
+      "count": 64,
       "license": "MIT"
     },
     {
       "id": "pack_intl",
       "file": "voices/packs/pack_6.json",
-      "title": "Đa Vũ Trụ Quốc Tế",
+      "title": "Đa Ngôn Ngữ Anh · Nhật · Trung",
+      "genre": "intl",
       "count": 100,
+      "license": "MIT"
+    },
+    {
+      "id": "pack_south",
+      "file": "voices/packs/pack_7.json",
+      "title": "Đời Thường Trung & Nam",
+      "genre": "daily",
+      "count": 72,
+      "license": "MIT"
+    },
+    {
+      "id": "pack_queen",
+      "file": "voices/packs/pack_8.json",
+      "title": "Ngự Tỷ & Băng Sơn",
+      "genre": "anime",
+      "count": 72,
+      "license": "MIT"
+    },
+    {
+      "id": "pack_hero",
+      "file": "voices/packs/pack_9.json",
+      "title": "Thiếu Niên & Nam Thần",
+      "genre": "anime",
+      "count": 72,
+      "license": "MIT"
+    },
+    {
+      "id": "pack_horror",
+      "file": "voices/packs/pack_10.json",
+      "title": "Kinh Dị & Trinh Thám",
+      "genre": "horror",
+      "count": 72,
+      "license": "MIT"
+    },
+    {
+      "id": "pack_wuxia",
+      "file": "voices/packs/pack_11.json",
+      "title": "Kiếm Hiệp & Cổ Trang",
+      "genre": "wuxia",
+      "count": 72,
+      "license": "MIT"
+    },
+    {
+      "id": "pack_romance",
+      "file": "voices/packs/pack_12.json",
+      "title": "Ngôn Tình & Đô Thị",
+      "genre": "romance",
+      "count": 64,
+      "license": "MIT"
+    },
+    {
+      "id": "pack_news",
+      "file": "voices/packs/pack_13.json",
+      "title": "Tin Tức, Podcast & Sách Nói",
+      "genre": "news",
+      "count": 60,
+      "license": "MIT"
+    },
+    {
+      "id": "pack_world",
+      "file": "voices/packs/pack_14.json",
+      "title": "Đa Ngôn Ngữ Âu · Ấn · Mỹ Latinh",
+      "genre": "intl",
+      "count": 56,
       "license": "MIT"
     }
   ]

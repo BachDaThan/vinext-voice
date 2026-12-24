@@ -1,5 +1,6 @@
 package com.vinext.voice
 
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -335,5 +336,84 @@ class ModelStoreTest {
             assertTrue(e.message!!.contains("100 of 5000"))
         }
         assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("vieneu-nano"))
+    }
+
+    /** Serves [bytes] over HTTP, all but the first 1000 only after [go]. */
+    private fun slowServer(bytes: ByteArray, go: java.util.concurrent.CountDownLatch): java.net.ServerSocket {
+        val server = java.net.ServerSocket(0, 5, java.net.InetAddress.getLoopbackAddress())
+        Thread {
+            while (true) {
+                val socket = try { server.accept() } catch (_: java.io.IOException) { return@Thread }
+                Thread {
+                    try {
+                        socket.use {
+                            val lines = it.getInputStream().bufferedReader()
+                            while (lines.readLine().orEmpty().isNotEmpty()) Unit
+                            val out = it.getOutputStream()
+                            out.write("HTTP/1.1 200 OK\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray())
+                            out.write(bytes, 0, 1000)
+                            out.flush()
+                            go.await()
+                            out.write(bytes, 1000, bytes.size - 1000)
+                        }
+                    } catch (_: java.io.IOException) {
+                        // the client went away
+                    }
+                }.start()
+            }
+        }.start()
+        return server
+    }
+
+    @Test
+    fun deleteStopsARunningDownloadAndLeavesNothing() {
+        val go = java.util.concurrent.CountDownLatch(1)
+        val bytes = ByteArray(300_000) { it.toByte() }
+        slowServer(bytes, go).use { server ->
+            val store = ModelStore(File(tmp.root, "m"), deleteWaitMs = 200)
+            store.register(
+                ModelStore.EngineSpec(
+                    "slow", "MIT", "t",
+                    listOf(ModelStore.FileSpec("a.bin", "http://127.0.0.1:${server.localPort}/a.bin")),
+                ),
+            )
+            var error: Throwable? = null
+            val download = Thread { try { store.download("slow") } catch (t: Throwable) { error = t } }.apply { start() }
+            while (store.progress("slow").first == 0L) Thread.sleep(2)
+
+            assertFalse("the server hangs, so the wipe has to wait", store.delete("slow"))
+            assertEquals(ModelStore.State.DELETING, store.state("slow"))
+            assertFalse("a second tap waits too", store.delete("slow"))
+            go.countDown()
+            download.join(10_000)
+            assertTrue("$error", error is ModelStore.CancelledException)
+            assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("slow"))
+            assertFalse(store.dirFor("slow").exists())
+
+            store.download("slow")
+            assertArrayEquals(bytes, File(store.dirFor("slow"), "a.bin").readBytes())
+        }
+    }
+
+    @Test
+    fun twoRemovalsNeverHitANewDownload() {
+        val store = ModelStore(File(tmp.root, "m2"))
+        val source = payload("p.bin", ByteArray(20_000) { 3 })
+        store.register(ModelStore.EngineSpec("p", "MIT", "t", listOf(ModelStore.FileSpec("p.bin", fileUrl(source)))))
+        repeat(200) {
+            store.download("p")
+            val before = store.version
+            val removers = List(3) { Thread { store.delete("p") }.apply { start() } }
+            // Comes back as soon as the first removal is through.
+            while (store.version == before) Thread.yield()
+            while (store.state("p") != ModelStore.State.READY) {
+                try { store.download("p") } catch (_: ModelStore.StoreException) { Thread.yield() }
+                if (store.state("p") == ModelStore.State.READY) break
+            }
+            removers.forEach { it.join() }
+            val left = File(store.dirFor("p"), "p.bin")
+            if (store.state("p") == ModelStore.State.READY) assertEquals("round $it", 20_000L, left.length())
+            else assertFalse("round $it", left.exists())
+        }
     }
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheckBox xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="40dp"
+    android:layout_marginEnd="8dp"
+    android:background="@drawable/chip"
+    android:button="@null"
+    android:gravity="center"
+    android:minWidth="48dp"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:saveEnabled="false"
+    android:textSize="14sp" />

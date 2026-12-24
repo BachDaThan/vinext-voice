@@ -1,54 +1,76 @@
 package com.vinext.voice
 
+import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.widget.ArrayAdapter
+import android.os.PowerManager
+import android.provider.Settings
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioGroup
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.vinext.voice.DeviceState.Companion.PREFS_NAME
 import com.vinext.voice.DeviceState.Companion.PREF_MODE
+import com.vinext.voice.VoiceFilter.Chip
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Control panel for the engine:
- *  - 1-tap jump to the system TTS settings (with the 2-step hint),
- *  - "Nghe thử": speaks the text with the chosen voice, through the same
- *    [SpeechEngine] the system service uses,
- *  - gear switch (auto / quality / fast) persisted for the service,
- *  - downloads: the three engines and the voice packs.
+ * Control panel for the engine, in two pages:
+ *  - the voices: search, quick filters, a tap speaks the text with a voice
+ *    through the same [SpeechEngine] the system service uses;
+ *  - the setup: system TTS settings, permission to read in the background,
+ *    gear switch (auto / quality / fast), downloads of engines and packs.
  *
- * Framework-only (Activity, no androidx) to keep the default APK free of
- * UI dependencies.
+ * Whatever reads files or asks other processes runs in [background] and comes
+ * back as a [Snapshot], so that typing and scrolling never wait for it. The
+ * filter itself runs on the UI thread: it takes less than a millisecond.
+ *
+ * RecyclerView is the only UI library; a ListView cannot tell one changed row
+ * from a changed list.
  */
 class MainActivity : Activity() {
 
     private lateinit var prefs: SharedPreferences
     private lateinit var engine: SpeechEngine
-    private val executor = Executors.newSingleThreadExecutor()
+    private val player = Executors.newSingleThreadExecutor()
+    private val background = Executors.newSingleThreadExecutor()
     private val handler = Handler(Looper.getMainLooper())
 
     private lateinit var tvModeStatus: TextView
     private lateinit var tvTryResult: TextView
+    private lateinit var tvFound: TextView
+    private lateinit var tvBackground: TextView
     private lateinit var etTryText: EditText
-    private lateinit var btnTry: Button
-    private lateinit var spVoice: Spinner
-    private lateinit var llModels: LinearLayout
+    private lateinit var etSearch: EditText
+    private lateinit var btnBackground: Button
+    private lateinit var btnRegion: Button
+    private lateinit var btnStyle: Button
+    private lateinit var btnPack: Button
+    private lateinit var btnAllPacks: Button
+    private lateinit var rgTab: RadioGroup
+    private lateinit var rvVoices: RecyclerView
 
-    private var shownVoices: List<SpeechVoice> = emptyList()
-
-    @Volatile
-    private var stopped = false
-    private var speaking = false
+    private val adapter = VoiceListAdapter(::onVoiceTap)
+    private var cards: List<VoiceCard> = emptyList()
+    private var filter = VoiceFilter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,16 +81,29 @@ class MainActivity : Activity() {
 
         tvModeStatus = findViewById(R.id.tvModeStatus)
         tvTryResult = findViewById(R.id.tvTryResult)
+        tvFound = findViewById(R.id.tvFound)
+        tvBackground = findViewById(R.id.tvBackground)
         etTryText = findViewById(R.id.etTryText)
-        btnTry = findViewById(R.id.btnTry)
-        spVoice = findViewById(R.id.spVoice)
-        llModels = findViewById(R.id.llModels)
+        etSearch = findViewById(R.id.etSearch)
+        btnBackground = findViewById(R.id.btnBackground)
+        btnRegion = findViewById(R.id.btnRegion)
+        btnStyle = findViewById(R.id.btnStyle)
+        btnPack = findViewById(R.id.btnPack)
+        btnAllPacks = findViewById(R.id.btnAllPacks)
+        rgTab = findViewById(R.id.rgTab)
+        rvVoices = findViewById(R.id.rvVoices)
 
-        findViewById<Button>(R.id.btnOpenTtsSettings).setOnClickListener {
-            openSystemTtsSettings()
+        savedInstanceState?.let(::restoreFilter)
+        // Nothing can speak yet: begin with the downloads.
+        if (savedInstanceState == null && EngineCatalog.ENGINES.none(engine::ready)) {
+            rgTab.check(R.id.tabSetup)
         }
-        btnTry.setOnClickListener { if (speaking) stopped = true else speak() }
+        rgTab.setOnCheckedChangeListener { _, _ -> showPage() }
+        showPage()
 
+        findViewById<Button>(R.id.btnOpenTtsSettings).setOnClickListener { openSystemTtsSettings() }
+        btnBackground.setOnClickListener { allowBackground() }
+        setupVoiceList()
         setupModeSwitch()
         buildModelRows()
     }
@@ -84,12 +119,19 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        stopped = true
-        executor.shutdown()
+        playback?.stopped?.set(true)
+        player.shutdown()
+        background.shutdown()
         super.onDestroy()
     }
 
-    // ------------------------------------------------------ TTS settings
+    private fun showPage() {
+        val setup = rgTab.checkedRadioButtonId == R.id.tabSetup
+        findViewById<View>(R.id.pageSetup).visibility = if (setup) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.pageVoices).visibility = if (setup) View.GONE else View.VISIBLE
+    }
+
+    // ------------------------------------------------------ system screens
 
     private fun openSystemTtsSettings() {
         try {
@@ -103,6 +145,36 @@ class MainActivity : Activity() {
             ).show()
         }
     }
+
+    /** First the notification question (Android 13), then the battery one. */
+    private fun allowBackground() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+        } else {
+            askBatteryExemption()
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, results: IntArray) {
+        // Reading works without the notification too: go on either way.
+        if (requestCode == REQUEST_NOTIFICATIONS) askBatteryExemption()
+    }
+
+    private fun askBatteryExemption() {
+        if (Build.VERSION.SDK_INT < 23) return
+        val ask = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+        try {
+            startActivity(if (ignoresBatteryLimits()) Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS) else ask)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, "Mở Cài đặt → Pin → ViNext Voice → Không hạn chế", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Before Android 6 there is nothing to be exempted from. */
+    private fun ignoresBatteryLimits(): Boolean = Build.VERSION.SDK_INT < 23 ||
+        (getSystemService(POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)
 
     // ----------------------------------------------------- gear switch
 
@@ -121,11 +193,11 @@ class MainActivity : Activity() {
                 else -> EngineMode.AUTO
             }
             prefs.edit().putString(PREF_MODE, mode.prefKey).apply()
-            refreshModeStatus()
+            refresh()
         }
     }
 
-    private fun refreshModeStatus() {
+    private fun modeStatus(): String {
         val device = DeviceState(this)
         val lines = arrayListOf(
             getString(
@@ -145,161 +217,330 @@ class MainActivity : Activity() {
                 if (wanted == EngineCatalog.TURBO) R.string.mode_needs_turbo else R.string.mode_needs_nano,
             )
         }
-        tvModeStatus.text = lines.joinToString("\n")
+        return lines.joinToString("\n")
+    }
+
+    // -------------------------------------------------------- voice list
+
+    private val chips = LinkedHashMap<Chip?, CheckBox>()
+
+    private fun setupVoiceList() {
+        rvVoices.layoutManager = LinearLayoutManager(this)
+        rvVoices.setHasFixedSize(true)
+        rvVoices.itemAnimator = null
+        rvVoices.adapter = adapter
+
+        val row = findViewById<LinearLayout>(R.id.llChips)
+        for ((chip, text) in CHIPS) {
+            val view = layoutInflater.inflate(R.layout.chip, row, false) as CheckBox
+            view.setText(text)
+            view.setOnClickListener {
+                setFilter(if (chip == null) filter.copy(chips = emptySet()) else filter.toggle(chip))
+            }
+            chips[chip] = view
+            row.addView(view)
+        }
+        btnRegion.setOnClickListener {
+            choose(R.string.filter_region, VoiceCard.REGIONS.toList()) { setFilter(filter.copy(region = it)) }
+        }
+        btnStyle.setOnClickListener {
+            // Only styles that exist under the other conditions.
+            val styles = filter.copy(style = null).apply(cards).mapNotNull { it.style }.distinct().sorted()
+            choose(R.string.filter_style, styles.map { it to it }) { setFilter(filter.copy(style = it)) }
+        }
+        btnPack.setOnClickListener {
+            val packs = cards.mapNotNull { it.pack }.distinct()
+            choose(R.string.filter_pack, packs.map { it.id to it.title }) { setFilter(filter.copy(pack = it)) }
+        }
+        etSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) = setFilter(filter.copy(query = s?.toString().orEmpty()))
+        })
+        showFilter()
+    }
+
+    /** One of [options] (value to text), or null for all. */
+    private fun choose(title: Int, options: List<Pair<String, String>>, chosen: (String?) -> Unit) {
+        val texts = listOf(getString(R.string.filter_any)) + options.map { it.second }
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setItems(texts.toTypedArray()) { _, i -> chosen(options.getOrNull(i - 1)?.first) }
+            .show()
+    }
+
+    private fun setFilter(new: VoiceFilter) {
+        if (new == filter) return showChips() // a tap has flipped the box already
+        filter = new
+        showFilter()
+        rvVoices.scrollToPosition(0)
+    }
+
+    private fun showChips() {
+        for ((chip, view) in chips) {
+            view.isChecked = if (chip == null) filter.chips.isEmpty() else chip in filter.chips
+        }
+    }
+
+    private fun showFilter() {
+        showChips()
+        btnRegion.text = VoiceCard.REGIONS[filter.region] ?: getString(R.string.filter_region)
+        btnStyle.text = filter.style ?: getString(R.string.filter_style)
+        btnPack.text = engine.registry.packs.firstOrNull { it.id == filter.pack }?.title
+            ?: getString(R.string.filter_pack)
+        val found = filter.apply(cards)
+        adapter.show(found)
+        tvFound.text =
+            if (found.isEmpty() && cards.isNotEmpty()) getString(R.string.voices_none)
+            else getString(R.string.voices_found_fmt, found.size, cards.size)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArray(STATE_CHIPS, filter.chips.map { it.name }.toTypedArray())
+        outState.putStringArray(STATE_FILTER, arrayOf(filter.region, filter.style, filter.pack))
+    }
+
+    /** The search text comes back with its EditText. */
+    private fun restoreFilter(state: Bundle) {
+        val names = state.getStringArray(STATE_CHIPS).orEmpty()
+        val (region, style, pack) = state.getStringArray(STATE_FILTER) ?: arrayOf<String?>(null, null, null)
+        filter = VoiceFilter("", Chip.values().filterTo(LinkedHashSet()) { it.name in names }, region, style, pack)
     }
 
     // ------------------------------------------------------------ try it
 
-    private fun speak() {
-        val text = etTryText.text.toString()
-        if (text.isBlank()) {
-            tvTryResult.setText(R.string.try_empty)
-            return
-        }
-        val voice = shownVoices.getOrNull(spVoice.selectedItemPosition) ?: engine.defaultVoice
-        val device = DeviceState(this)
-        stopped = false
-        speaking = true
-        btnTry.setText(R.string.try_stop)
+    /** One tap on a voice. Each has its own flag: a new one must not revive the old. */
+    private class Playback(val voice: String) {
+        val stopped = AtomicBoolean(false)
+    }
+
+    private var playback: Playback? = null
+
+    private fun onVoiceTap(card: VoiceCard) {
+        val before = playback
+        before?.stopped?.set(true)
+        if (before?.voice == card.id) return // the second tap stops
+
+        val run = Playback(card.id)
+        playback = run
+        adapter.mark(card.id)
         tvTryResult.setText(R.string.try_running)
-        executor.execute {
-            val sink = AudioTrackSink { stopped }
-            val message = try {
-                val outcome = engine.speak(
-                    text, voice, sink,
-                    tier = device.tier,
-                    adaptive = device.mode == EngineMode.AUTO,
-                    stopped = { stopped },
-                )
-                sink.finish()
-                when (outcome) {
-                    SpeechEngine.Outcome.MODEL_MISSING -> getString(R.string.try_no_model)
-                    else -> ""
-                }
-            } catch (t: Throwable) {
-                stopped = true
-                sink.finish()
-                getString(R.string.try_failed, t.message ?: t.javaClass.simpleName)
-            }
+        val text = etTryText.text.toString().ifBlank { sample(card) }
+        player.execute {
+            val message = if (run.stopped.get()) "" else speak(card.voice, text, run.stopped)
             runOnUiThread {
-                speaking = false
-                btnTry.setText(R.string.try_button)
+                if (playback !== run) return@runOnUiThread
+                playback = null
+                adapter.mark(null)
                 tvTryResult.text = message
             }
         }
     }
 
-    private fun refreshVoices() {
-        // Only what can speak now; everything before the first download.
-        val all = engine.voices()
-        val voices = all.filter(engine::canSpeak).ifEmpty { all }
-        if (voices.map { it.id } == shownVoices.map { it.id }) return
-        val selected = shownVoices.getOrNull(spVoice.selectedItemPosition)?.id
-            ?: engine.defaultVoice.id
-        shownVoices = voices
-        spVoice.adapter = ArrayAdapter(
-            this, android.R.layout.simple_spinner_dropdown_item, voices.map(::label),
-        )
-        spVoice.setSelection(voices.indexOfFirst { it.id == selected }.coerceAtLeast(0))
+    /** Runs on [player]; returns what to tell the user. */
+    private fun speak(voice: SpeechVoice, text: String, stopped: AtomicBoolean): String {
+        val device = DeviceState(this)
+        val sink = AudioTrackSink(stopped::get)
+        return try {
+            val outcome = engine.speak(
+                text, voice, sink,
+                tier = device.tier,
+                adaptive = device.mode == EngineMode.AUTO,
+                stopped = stopped::get,
+            )
+            sink.finish()
+            if (outcome == SpeechEngine.Outcome.MODEL_MISSING) getString(R.string.try_no_model) else ""
+        } catch (t: Throwable) {
+            stopped.set(true)
+            sink.finish()
+            getString(R.string.try_failed, t.message ?: t.javaClass.simpleName)
+        }
     }
 
-    private fun label(voice: SpeechVoice): String {
-        val e = voice.entry
-        val engineName = when (e.engine) {
-            EngineCatalog.TURBO -> "Turbo"
-            EngineCatalog.NANO -> "Nano"
-            else -> e.lang
-        }
-        return "${e.name} ($engineName) · ${e.description.ifEmpty { e.style.orEmpty() }}"
+    private fun sample(card: VoiceCard): String = when (card.voice.entry.lang.substringBefore('-')) {
+        "vi" -> "Xin chào, tôi là ${card.title}. Đêm nay trăng sáng, để tôi kể bạn nghe một câu chuyện."
+        "en" -> "Hello there. It is a quiet night, so let me tell you a story."
+        "ja" -> "こんばんは。静かな夜ですね。一つ、お話をしましょう。"
+        "zh" -> "你好。今晚月色很美，我来给你讲一个故事。"
+        "es" -> "Hola. Es una noche tranquila, así que te contaré una historia."
+        "fr" -> "Bonsoir. La nuit est calme, je vais vous raconter une histoire."
+        "it" -> "Buonasera. È una notte tranquilla, ti racconto una storia."
+        "pt" -> "Olá. A noite está calma, vou contar uma história para você."
+        else -> "नमस्ते। आज की रात शांत है, मैं आपको एक कहानी सुनाता हूँ।"
     }
 
     // --------------------------------------------------------- downloads
 
-    private class Row(val id: String, val state: TextView, val action: Button)
+    private enum class Action(val text: Int) {
+        DOWNLOAD(R.string.action_download),
+        UPDATE(R.string.action_update),
+        CANCEL(R.string.action_cancel),
+        DELETE(R.string.action_delete),
+    }
+
+    private class Row(val id: String, val pack: RegistryPack?, val state: TextView, val button: Button) {
+        var action = Action.DOWNLOAD
+    }
 
     private val rows = ArrayList<Row>()
 
     private fun buildModelRows() {
+        val models = findViewById<LinearLayout>(R.id.llModels)
         for (id in EngineCatalog.ENGINES) {
-            addRow(
-                id,
-                getString(
-                    when (id) {
-                        EngineCatalog.NANO -> R.string.model_nano
-                        EngineCatalog.TURBO -> R.string.model_turbo
-                        else -> R.string.model_kokoro
-                    },
-                ),
-            )
+            val title = when (id) {
+                EngineCatalog.NANO -> R.string.model_nano
+                EngineCatalog.TURBO -> R.string.model_turbo
+                else -> R.string.model_kokoro
+            }
+            addRow(models, id, null, getString(title))
         }
-        for (id in EngineCatalog.PACKS.keys) {
-            val name = id.removePrefix("pack_")
-            addRow(id, getString(if (id == "pack_intl") R.string.model_pack_intl else R.string.model_pack_fmt, name))
+        val packs = engine.registry.packs
+        findViewById<TextView>(R.id.tvPacks).text =
+            getString(R.string.packs_title, packs.size, packs.sumOf { it.count })
+        val list = findViewById<LinearLayout>(R.id.llPacks)
+        for (pack in packs) {
+            val title = if (pack.genre == "intl") R.string.model_pack_intl_fmt else R.string.model_pack_fmt
+            addRow(list, pack.id, pack, getString(title, pack.title, pack.count))
+        }
+        btnAllPacks.setOnClickListener {
+            rows.filter { it.pack != null && (it.action == Action.DOWNLOAD || it.action == Action.UPDATE) }
+                .forEach { engine.download(it.id) }
+            refresh()
         }
     }
 
-    private fun addRow(id: String, title: String) {
-        val state = TextView(this).apply { textSize = 12f }
-        val action = Button(this)
-        val row = Row(id, state, action)
-        action.setOnClickListener { onModelAction(row) }
+    private fun addRow(parent: LinearLayout, id: String, pack: RegistryPack?, title: String) {
+        val row = Row(id, pack, TextView(this).apply { textSize = 12f }, Button(this))
+        row.button.setText(row.action.text)
+        row.button.setOnClickListener {
+            when (row.action) {
+                Action.DOWNLOAD, Action.UPDATE -> engine.download(id)
+                // Waits for a session that is speaking (ModelStore contract).
+                Action.CANCEL, Action.DELETE -> engine.remove(id)
+            }
+            refresh()
+        }
         rows += row
-        llModels.addView(
+        parent.addView(
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(0, 12, 0, 12)
                 addView(TextView(context).apply { text = title; textSize = 14f })
-                addView(state)
-                addView(action)
+                addView(row.state)
+                addView(row.button)
             },
         )
     }
 
+    // ----------------------------------------------------------- refresh
+
+    private class RowState(val text: String, val action: Action, val enabled: Boolean)
+
+    /** What the screen shows, collected outside the UI thread. */
+    private class Snapshot(
+        val version: Long,
+        val cards: List<VoiceCard>?, // null: as before
+        val rows: List<RowState>,
+        val mode: String,
+        val batteryFree: Boolean,
+    )
+
+    private var shownVersion = -1L
+    private var refreshing = false
+
     /** Downloads run in [SpeechEngine] and outlive this screen: poll them. */
     private val refreshTick = object : Runnable {
         override fun run() {
-            rows.forEach(::refreshRow)
-            refreshVoices()
-            refreshModeStatus()
+            refresh()
             handler.postDelayed(this, 500)
         }
     }
 
-    private fun refreshRow(row: Row) {
-        val st = engine.store.state(row.id)
-        val downloading = engine.downloading(row.id)
-        row.state.text = when {
-            downloading -> {
+    private fun refresh() {
+        if (refreshing || background.isShutdown) return
+        refreshing = true
+        val shown = shownVersion
+        background.execute {
+            val snapshot = snapshot(shown)
+            runOnUiThread {
+                refreshing = false
+                if (!isDestroyed) show(snapshot)
+            }
+        }
+    }
+
+    private fun snapshot(shown: Long): Snapshot {
+        val version = engine.store.version // before the voices, so a change is seen next time
+        val cards = if (version == shown) null else engine.voices().map { VoiceCard(it, engine.packOf(it)) }
+        return Snapshot(version, cards, rows.map(::rowState), modeStatus(), ignoresBatteryLimits())
+    }
+
+    private fun rowState(row: Row): RowState {
+        val state = engine.store.state(row.id)
+        val size = { EngineCatalog.formatSize(engine.store.sizeBytes(row.id)) }
+        return when {
+            state == ModelStore.State.DELETING ->
+                RowState(getString(R.string.state_deleting), Action.DELETE, enabled = false)
+            engine.downloading(row.id) -> {
                 val (done, total) = engine.store.progress(row.id)
-                getString(
+                val text = getString(
                     R.string.state_downloading_fmt,
                     EngineCatalog.formatSize(done), EngineCatalog.formatSize(total),
                 )
+                RowState(text, Action.CANCEL, enabled = true)
             }
-            st == ModelStore.State.DELETING -> getString(R.string.state_deleting)
-            st == ModelStore.State.NOT_DOWNLOADED ->
-                engine.downloadError(row.id)?.let { getString(R.string.state_failed_fmt, it) }
-                    ?: getString(R.string.state_not_downloaded)
-            else -> getString(
-                if (st == ModelStore.State.IN_USE) R.string.state_in_use_fmt
-                else R.string.state_ready_fmt,
-                EngineCatalog.formatSize(engine.store.sizeBytes(row.id)),
-            )
+            state == ModelStore.State.IN_USE ->
+                RowState(getString(R.string.state_in_use_fmt, size()), Action.DELETE, enabled = true)
+            state != ModelStore.State.READY -> {
+                val error = engine.downloadError(row.id)
+                val text = if (error == null) getString(R.string.state_not_downloaded) else getString(R.string.state_failed_fmt, error)
+                RowState(text, Action.DOWNLOAD, enabled = true)
+            }
+            row.pack != null && engine.outdated(row.pack) ->
+                RowState(getString(R.string.state_outdated), Action.UPDATE, enabled = true)
+            else -> RowState(getString(R.string.state_ready_fmt, size()), Action.DELETE, enabled = true)
         }
-        row.action.setText(
-            if (st == ModelStore.State.NOT_DOWNLOADED || downloading) R.string.action_download
-            else R.string.action_delete,
-        )
-        row.action.isEnabled = !downloading && st != ModelStore.State.DELETING
     }
 
-    private fun onModelAction(row: Row) {
-        if (engine.store.state(row.id) == ModelStore.State.NOT_DOWNLOADED) {
-            engine.download(row.id)
-        } else {
-            // Waits for a session that is speaking (ModelStore contract).
-            Thread { engine.store.delete(row.id) }.start()
+    /** Only touches what changed: a setText lays the whole page out again. */
+    private fun show(s: Snapshot) {
+        for ((row, state) in rows.zip(s.rows)) {
+            setText(row.state, state.text)
+            setText(row.button, getString(state.action.text))
+            row.action = state.action
+            row.button.isEnabled = state.enabled
         }
-        refreshRow(row)
+        btnAllPacks.isEnabled =
+            rows.any { it.pack != null && (it.action == Action.DOWNLOAD || it.action == Action.UPDATE) }
+        setText(tvModeStatus, s.mode)
+        btnBackground.isEnabled = !s.batteryFree
+        setText(tvBackground, getString(if (s.batteryFree) R.string.background_allowed else R.string.background_hint))
+        if (s.cards != null) {
+            shownVersion = s.version
+            cards = s.cards
+            showFilter()
+        }
+    }
+
+    private fun setText(view: TextView, text: String) {
+        if (view.text.toString() != text) view.text = text
+    }
+
+    private companion object {
+        const val REQUEST_NOTIFICATIONS = 1
+        const val STATE_CHIPS = "chips"
+        const val STATE_FILTER = "filter"
+
+        val CHIPS: List<Pair<Chip?, Int>> = listOf(
+            null to R.string.chip_all,
+            Chip.MALE to R.string.chip_male,
+            Chip.FEMALE to R.string.chip_female,
+            Chip.ANIME to R.string.chip_anime,
+            Chip.XIANXIA to R.string.chip_xianxia,
+            Chip.SYSTEM to R.string.chip_system,
+            Chip.MONSTER to R.string.chip_monster,
+            Chip.FOREIGN to R.string.chip_foreign,
+        )
     }
 }

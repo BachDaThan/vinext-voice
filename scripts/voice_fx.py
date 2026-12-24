@@ -266,6 +266,8 @@ def clamp_seed(seed: Dict[str, object]) -> Dict[str, object]:
                 val = float(seed[key])  # type: ignore[arg-type]
             except (TypeError, ValueError) as exc:
                 raise ValueError(f"dsp seed {key!r} not numeric: {seed[key]!r}") from exc
+            if not np.isfinite(val):  # min/max would let NaN through
+                raise ValueError(f"dsp seed {key!r} not finite: {seed[key]!r}")
             out[key] = min(max(val, lo), hi)
     if "radio" in seed and seed["radio"] is not None:
         out["radio"] = bool(seed["radio"])
@@ -282,9 +284,10 @@ def apply_dsp_seed(x: np.ndarray, sr: int, seed: Dict[str, object]) -> np.ndarra
     never part of the identity path.
     """
     s = clamp_seed(seed)
-    y = np.asarray(x, dtype=np.float64)
+    # One NaN sample would spread through the filters over all that follows.
+    y = np.nan_to_num(np.asarray(x, dtype=np.float64), nan=0.0, posinf=0.0, neginf=0.0)
     if s == _IDENTITY_SEED:
-        return y.copy()
+        return y
     if s["pitch_st"]:
         y = change_pitch(y, sr, float(s["pitch_st"]))
     if s["speed"] != 1.0:
