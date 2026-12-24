@@ -17,8 +17,9 @@ import kotlin.math.tanh
  * same filters as scripts/voice_fx.py (VoiceDspVectorsTest).
  *
  * Pitch and speed are not here. Python has to shift finished audio with WSOLA;
- * on the device [SpeechEngine][com.vinext.voice.SpeechEngine] asks the model
- * for the right duration instead, which costs nothing and has no artifacts.
+ * on the device [SpeechEngine][com.vinext.voice.SpeechEngine] plays the samples
+ * faster or slower and asks the model for the right duration instead, which
+ * costs nothing; only Turbo needs [TimeStretch] for that.
  */
 data class VoiceDsp(
     val pitchSemitones: Double = 0.0,
@@ -27,9 +28,12 @@ data class VoiceDsp(
     val reverbMix: Double = 0.0,
     val radio: Boolean = false,
 ) {
+    /** Whether [colour] does anything. */
+    val colours: Boolean get() = brightnessDb != 0.0 || reverbMix != 0.0 || radio
+
     /** Colour [wav] in place of a new voice; an identity seed returns it as is. */
     fun colour(wav: FloatArray, sampleRate: Int): FloatArray {
-        if (brightnessDb == 0.0 && reverbMix == 0.0 && !radio) return wav
+        if (!colours) return wav
         var y = DoubleArray(wav.size) { wav[it].toDouble() }
         if (abs(brightnessDb) >= 0.05) y = highShelf(sampleRate, 3000.0, brightnessDb).run(y)
         if (reverbMix > 0) y = reverb(y, sampleRate, reverbMix)

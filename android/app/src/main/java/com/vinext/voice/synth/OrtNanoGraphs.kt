@@ -4,12 +4,8 @@ import ai.onnxruntime.OnnxJavaType
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
-import com.vinext.voice.OrtBackend
 import java.io.File
 import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
-import java.nio.LongBuffer
 
 /** [NanoGraphs] on ONNX Runtime. CPU only, like the SDK: every shape is dynamic. */
 class OrtNanoGraphs(dir: File, threads: Int) : NanoGraphs {
@@ -24,9 +20,7 @@ class OrtNanoGraphs(dir: File, threads: Int) : NanoGraphs {
 
     init {
         try {
-            OrtBackend.sessionOptions(OrtBackend.Provider.CPU, threads).use { options ->
-                // Spinning worker threads burn battery between the short runs.
-                options.addConfigEntry("session.intra_op.allow_spinning", "0")
+            OrtSupport.options(threads).use { options ->
                 fun open(name: String) =
                     env.createSession(File(dir, name).path, options).also { opened += it }
                 textEncoder = open("text_encoder.onnx")
@@ -59,13 +53,11 @@ class OrtNanoGraphs(dir: File, threads: Int) : NanoGraphs {
         speaker: FloatArray,
         style: FloatArray,
     ): NanoGraphs.Conditioning {
-        val styleTensor = floats(style, 1, STYLE_ROWS, style.size.toLong() / STYLE_ROWS)
-        val context = OnnxTensor.createTensor(
-            env, LongBuffer.wrap(ids), longArrayOf(1, ids.size.toLong()),
-        ).use { idTensor ->
+        val styleTensor = OrtSupport.floats(style, 1, STYLE_ROWS, style.size.toLong() / STYLE_ROWS)
+        val context = OrtSupport.longs(ids, 1, ids.size.toLong()).use { idTensor ->
             textEncoder.run(mapOf("ids" to idTensor, "style" to styleTensor)).use { r ->
                 val out = r[0] as OnnxTensor
-                floats(toArray(out), *out.info.shape)
+                OrtSupport.floats(out.toFloats(), *out.info.shape)
             }
         }
         // No padding here, so every position is valid.
@@ -77,7 +69,7 @@ class OrtNanoGraphs(dir: File, threads: Int) : NanoGraphs {
             mask = OnnxTensor.createTensor(
                 env, valid, longArrayOf(1, ids.size.toLong()), OnnxJavaType.BOOL,
             ),
-            speaker = floats(speaker, 1, speaker.size.toLong()),
+            speaker = OrtSupport.floats(speaker, 1, speaker.size.toLong()),
             style = styleTensor,
         )
     }
@@ -97,20 +89,20 @@ class OrtNanoGraphs(dir: File, threads: Int) : NanoGraphs {
     ): FloatArray {
         val c = cond as Cond
         return latent(x, frames).use { xTensor ->
-            floats(floatArrayOf(t), 1).use { tTensor ->
+            OrtSupport.floats(floatArrayOf(t), 1).use { tTensor ->
                 vectorEstimator.run(
                     mapOf(
                         "x" to xTensor, "t" to tTensor, "ctx" to c.context,
                         "ctx_mask" to c.mask, "spk" to c.speaker, "style" to c.style,
                     ),
-                ).use { toArray(it[0] as OnnxTensor) }
+                ).use { (it[0] as OnnxTensor).toFloats() }
             }
         }
     }
 
     override fun decode(x: FloatArray, frames: Int): FloatArray =
         latent(x, frames).use { xTensor ->
-            codecDecoder.run(mapOf("x" to xTensor)).use { toArray(it[0] as OnnxTensor) }
+            codecDecoder.run(mapOf("x" to xTensor)).use { (it[0] as OnnxTensor).toFloats() }
         }
 
     override fun close() {
@@ -119,21 +111,7 @@ class OrtNanoGraphs(dir: File, threads: Int) : NanoGraphs {
     }
 
     private fun latent(x: FloatArray, frames: Int) =
-        floats(x, 1, NanoSynthesizer.LATENT_DIM.toLong(), frames.toLong())
-
-    /** Direct buffer: ONNX Runtime then reads it without another copy. */
-    private fun floats(data: FloatArray, vararg shape: Long): OnnxTensor {
-        val buf: FloatBuffer = ByteBuffer.allocateDirect(data.size * 4)
-            .order(ByteOrder.nativeOrder()).asFloatBuffer()
-        buf.put(data)
-        buf.rewind()
-        return OnnxTensor.createTensor(env, buf, shape)
-    }
-
-    private fun toArray(t: OnnxTensor): FloatArray {
-        val buf = t.floatBuffer
-        return FloatArray(buf.remaining()).also { buf.get(it) }
-    }
+        OrtSupport.floats(x, 1, NanoSynthesizer.LATENT_DIM.toLong(), frames.toLong())
 
     private companion object {
         const val STYLE_ROWS = 50L

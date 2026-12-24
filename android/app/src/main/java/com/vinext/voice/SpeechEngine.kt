@@ -1,32 +1,36 @@
 package com.vinext.voice
 
 import android.content.Context
+import com.vinext.voice.BatteryPolicy.Tier
+import com.vinext.voice.EngineCatalog.KOKORO
 import com.vinext.voice.EngineCatalog.NANO
-import com.vinext.voice.g2p.G2p
+import com.vinext.voice.EngineCatalog.TURBO
+import com.vinext.voice.g2p.IntlG2p
 import com.vinext.voice.g2p.SyllableTableG2p
+import com.vinext.voice.synth.KokoroSynthesizer
 import com.vinext.voice.synth.NanoSynthesizer
-import com.vinext.voice.synth.NanoSynthesizer.Quality
-import com.vinext.voice.synth.NanoVoice
 import com.vinext.voice.synth.NanoVoices
 import com.vinext.voice.synth.Pcm
+import com.vinext.voice.synth.TurboSynthesizer
+import com.vinext.voice.synth.TurboVoices
 import com.vinext.voice.synth.VoiceDsp
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.util.ArrayDeque
 import java.util.Collections
-import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
-import java.util.concurrent.Future
+import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-/** A voice this build can really speak with. */
-class SpeechVoice(val entry: RegistryVoice, val preset: NanoVoice, val dsp: VoiceDsp) {
+/** A preset voice, or one of a voice pack: a preset with its own colour. */
+class SpeechVoice(val entry: RegistryVoice, val dsp: VoiceDsp) {
     val id: String get() = entry.id
+    val engine: String get() = entry.engine
 }
 
 /** Where rendered audio goes. Both calls return false to stop the speech. */
@@ -38,7 +42,10 @@ interface SpeechSink {
 }
 
 /**
- * Text to audio: SpeechPlan -> G2P -> VieNeu Nano -> VoiceDsp -> PCM.
+ * Text to audio: SpeechPlan / IntlPlan -> [SpeechModel] -> VoiceDsp -> PCM.
+ *
+ * Vietnamese is read by VieNeu Turbo or VieNeu Nano, whichever the caller's
+ * [Tier] asks for and the user has downloaded; other languages by Kokoro.
  *
  * One instance per process ([get]), shared by the TTS service and the control
  * panel, so that a model downloaded in the panel is at once usable by the
@@ -47,11 +54,9 @@ interface SpeechSink {
 class SpeechEngine(
     val registry: VoiceRegistry,
     private val pronunciation: Pronunciation,
-    private val g2p: G2p,
-    private val presets: NanoVoices,
     val store: ModelStore,
     private val cache: LruArtifactCache,
-    private val loadModel: (File) -> NanoSynthesizer,
+    private val load: (engineId: String, dir: File) -> SpeechModel,
 ) {
     enum class Outcome { DONE, STOPPED, MODEL_MISSING }
 
@@ -68,28 +73,46 @@ class SpeechEngine(
     private val packVoices = ConcurrentHashMap<String, List<SpeechVoice>>()
     private val modelLock = Any()
 
-    /** Consecutive chunks that took longer to render than to play. */
-    @Volatile
-    private var slowChunks = 0
+    /** Per engine: consecutive chunks that took longer to render than to play. */
+    private val slowChunks = ConcurrentHashMap<String, Int>()
+
+    private fun tooSlow(engineId: String) = (slowChunks[engineId] ?: 0) >= 2
 
     // --------------------------------------------------------------- voices
 
     private val presetVoices: List<SpeechVoice> = registry.voices
-        .filter { it.engine == NANO }
-        .mapNotNull { v -> presets[v.voice]?.let { SpeechVoice(v, it, VoiceDsp()) } }
+        .filter { it.engine in EngineCatalog.ENGINES }
+        .map { SpeechVoice(it, VoiceDsp()) }
 
-    val defaultVoice: SpeechVoice =
-        presetVoices.firstOrNull { it.preset.name == DEFAULT_PRESET } ?: presetVoices.first()
+    /** The registry's Vietnamese voice. */
+    val defaultVoice: SpeechVoice = checkNotNull(presetFor("vi"))
 
-    fun modelReady(): Boolean = store.state(NANO).let {
+    private fun presetFor(lang: String, like: RegistryVoice? = null, engine: String? = null): SpeechVoice? {
+        val default = registry.defaults()[Router.fold(lang).substringBefore('-')]
+        val picked = try {
+            Router.pickVoice(
+                registry.jsonForRouting(), lang, like?.gender, like?.region, like?.style, like?.age,
+                engine, prefer = if (like == null) listOfNotNull(default) else emptyList(),
+            ).getString("id")
+        } catch (_: LookupError) {
+            return null
+        }
+        return presetVoices.firstOrNull { it.id == picked }
+    }
+
+    fun ready(engineId: String): Boolean = store.state(engineId).let {
         it == ModelStore.State.READY || it == ModelStore.State.IN_USE
     }
 
-    /** The preset voices, then the Nano voices of every downloaded pack. */
+    /** Whether [voice] can speak now, if need be through the other VieNeu. */
+    fun canSpeak(voice: SpeechVoice): Boolean =
+        if (voice.engine == KOKORO) ready(KOKORO) else ready(TURBO) || ready(NANO)
+
+    /** The preset voices, then those of every downloaded pack. */
     fun voices(): List<SpeechVoice> =
         presetVoices + EngineCatalog.PACKS.keys.flatMap(::voicesOfPack)
 
-    fun voicesOfPack(packId: String): List<SpeechVoice> {
+    private fun voicesOfPack(packId: String): List<SpeechVoice> {
         if (store.state(packId) != ModelStore.State.READY) return emptyList()
         return packVoices.getOrPut(packId) {
             try {
@@ -102,81 +125,99 @@ class SpeechEngine(
 
     private fun parsePack(json: String): List<SpeechVoice> {
         val seeds = JSONObject(json).getJSONArray("voices")
-        return (0 until seeds.length()).map { seeds.getJSONObject(it) }
-            .filter { it.optString("engine") == NANO }
-            .mapNotNull { seed ->
-                val base = seed.getString("base_voice")
-                presets[base]?.let {
-                    SpeechVoice(
-                        RegistryVoice.fromJson(seed).copy(voice = base),
-                        it,
-                        VoiceDsp.fromSeed(seed.getJSONObject("dsp")),
-                    )
-                }
-            }
+        return (0 until seeds.length()).map { seeds.getJSONObject(it) }.mapNotNull { seed ->
+            val base = registry.byId("${seed.optString("engine")}:${seed.getString("base_voice")}")
+                ?: return@mapNotNull null
+            SpeechVoice(
+                RegistryVoice.fromJson(seed).copy(voice = base.voice, region = base.region),
+                VoiceDsp.fromSeed(seed.getJSONObject("dsp")),
+            )
+        }
     }
 
-    /**
-     * The voice for a request. A registry voice of an engine that cannot run
-     * here (Turbo) maps to the most similar Nano one. Null: not our language.
-     */
-    fun resolve(name: String?, lang: String): SpeechVoice? {
-        voices().firstOrNull { it.id == name }?.let { return it }
-        val wanted = name?.let(registry::byId)
-        if (!Router.langMatches("vi", wanted?.lang ?: lang.ifEmpty { "vi" })) return null
-        if (wanted == null) return defaultVoice
-        val id = Router.pickVoice(
-            registry.jsonForRouting(), "vi", gender = wanted.gender,
-            region = wanted.region, style = wanted.style, age = wanted.age, engine = NANO,
-        ).getString("id")
-        return presetVoices.firstOrNull { it.id == id } ?: defaultVoice
+    /** The named voice, else the best one for [lang]. Null: not our language. */
+    fun resolve(name: String?, lang: String): SpeechVoice? =
+        voices().firstOrNull { it.id == name }
+            ?: if (lang.isEmpty() || Router.langMatches("vi", lang)) defaultVoice else presetFor(lang)
+
+    /** What will really speak: [voice] itself or a similar one, or null. */
+    fun voiceFor(voice: SpeechVoice, tier: Tier, adaptive: Boolean): SpeechVoice? {
+        if (voice.engine == KOKORO) return voice.takeIf { ready(KOKORO) }
+        val saving = tier == Tier.NANO || (adaptive && tooSlow(TURBO))
+        val wanted = if (voice.engine == TURBO && saving) NANO else voice.engine
+        val engine = listOf(wanted, NANO, TURBO).firstOrNull(::ready) ?: return null
+        if (engine == voice.engine) return voice
+        // The same speaker when both engines have him, else someone alike.
+        val stand = presetVoices.firstOrNull { it.engine == engine && it.entry.voice == voice.entry.voice }
+            ?: presetFor("vi", like = voice.entry, engine = engine)
+            ?: return null
+        return SpeechVoice(stand.entry, voice.dsp)
     }
 
     // --------------------------------------------------------------- speech
+
+    private class Chunk(val text: String, val gapAfter: Double)
+
+    private fun plan(text: String, voice: SpeechVoice): List<Chunk> =
+        if (voice.engine == KOKORO) {
+            IntlPlan.of(text).map { Chunk(it.text, it.gapAfter.seconds) }
+        } else {
+            SpeechPlan.of(text, pronunciation).map { Chunk(it.text, it.gapAfter.seconds) }
+        }
 
     /**
      * Speak [text]; blocks until everything was handed to [sink]. The next
      * chunks render while [sink] is still playing the current one.
      *
-     * [rate] and [pitch] are factors, 1.0 = normal. In [adaptive] mode a phone
-     * that cannot keep up at [quality] switches to [Quality.FAST].
+     * [rate] and [pitch] are factors, 1.0 = normal. [tier] selects Turbo or
+     * Nano for the VieNeu voices. In [adaptive] mode a phone that cannot keep
+     * up uses a lighter way next time.
      */
     fun speak(
         text: String,
-        voice: SpeechVoice,
+        requested: SpeechVoice,
         sink: SpeechSink,
         rate: Double = 1.0,
         pitch: Double = 1.0,
-        quality: Quality = Quality.HIGH,
+        tier: Tier = Tier.TURBO,
         adaptive: Boolean = true,
         stopped: () -> Boolean = { false },
     ): Outcome {
-        val plan = SpeechPlan.of(text, pronunciation)
+        val plan = plan(text, requested)
         if (plan.isEmpty()) return Outcome.DONE
-        if (!store.acquire(NANO)) return Outcome.MODEL_MISSING
+        val voice = voiceFor(requested, tier, adaptive) ?: return Outcome.MODEL_MISSING
+        if (!store.acquire(voice.engine)) return Outcome.MODEL_MISSING
 
         // Pitch = play the samples faster. The model is asked for speech that
         // is slower by the same factor, so the tempo stays right.
         val shift = (pitch * 2.0.pow(voice.dsp.pitchSemitones / 12)).coerceIn(0.5, 2.0)
-        val sampleRate = (NanoSynthesizer.SAMPLE_RATE * shift).roundToInt()
-        val speed = (rate * voice.dsp.speed).coerceIn(0.25, 4.0) / shift
+        val sampleRate = (SAMPLE_RATES.getValue(voice.engine) * shift).roundToInt()
+        val tempo = (rate * voice.dsp.speed).coerceIn(0.25, 4.0) / shift
         val abort = AtomicBoolean(false)
-        val job = Job(voice, speed, sampleRate, quality, adaptive) { abort.get() || stopped() }
-        val queue = ArrayDeque<Future<ByteArray?>>()
+        val job = Job(voice, tempo, sampleRate, tier, adaptive) { abort.get() || stopped() }
+        val queue = ArrayDeque<Clip>()
         try {
             if (!sink.start(sampleRate)) return Outcome.STOPPED
             var next = 0
             for (i in plan.indices) {
                 while (next < plan.size && next <= i + LOOKAHEAD) {
+                    val clip = Clip()
                     val chunk = plan[next++].text
-                    queue.addLast(
-                        renderer.submit(Callable { synchronized(job) { render(chunk, job) } }),
-                    )
+                    renderer.execute { synchronized(job) { clip.fill { render(chunk, job, clip) } } }
+                    queue.addLast(clip)
                 }
-                val pcm = await(queue.removeFirst()) ?: return Outcome.STOPPED
-                if (!sink.write(pcm)) return Outcome.STOPPED
-                val gap = if (i == plan.lastIndex) TAIL_S else plan[i].gapAfter.seconds
-                if (!sink.write(silence(gap, sampleRate))) return Outcome.STOPPED
+                val clip = queue.removeFirst()
+                var silence = 0.0
+                while (true) {
+                    val pcm = clip.take() ?: break
+                    silence = Pcm.trailingSilence(pcm, sampleRate)
+                    if (!sink.write(pcm)) return Outcome.STOPPED
+                }
+                if (!clip.complete) return Outcome.STOPPED
+                // Clips start with a little silence too.
+                val gap = if (i == plan.lastIndex) TAIL_S else plan[i].gapAfter
+                val pause = (gap - silence - Pcm.EDGE_KEEP_S).coerceAtLeast(0.0)
+                if (!sink.write(ByteArray((pause * sampleRate).toInt() * 2))) return Outcome.STOPPED
             }
             return Outcome.DONE
         } finally {
@@ -184,67 +225,113 @@ class SpeechEngine(
             // it is released, so wait for the one that is still running.
             abort.set(true)
             synchronized(job) {}
-            store.release(NANO)
+            store.release(voice.engine)
         }
     }
 
     private class Job(
         val voice: SpeechVoice,
-        val speed: Double,
+        val tempo: Double,
         val sampleRate: Int,
-        val quality: Quality,
+        val tier: Tier,
         val adaptive: Boolean,
         val cancelled: () -> Boolean,
     )
 
-    private fun await(future: Future<ByteArray?>): ByteArray? = try {
-        future.get()
-    } catch (e: ExecutionException) {
-        throw e.cause ?: e
+    /** The audio of one chunk on its way from the renderer to the speaker. */
+    private class Clip {
+        private val pieces = LinkedBlockingQueue<Any>()
+
+        /** False after the last piece when the chunk was cancelled. */
+        var complete = false
+            private set
+
+        fun put(pcm: ByteArray) = pieces.put(pcm)
+
+        /** Run [render], which returns false when cancelled. */
+        fun fill(render: () -> Boolean) = pieces.put(
+            try {
+                render()
+            } catch (t: Throwable) {
+                t
+            },
+        )
+
+        /** Next piece, or null at the end. Throws what the renderer threw. */
+        fun take(): ByteArray? = when (val piece = pieces.take()) {
+            is ByteArray -> piece
+            is Throwable -> throw piece
+            else -> {
+                complete = piece == true
+                null
+            }
+        }
     }
 
-    private fun render(text: String, job: Job): ByteArray? {
-        if (job.cancelled()) return null
-        val quality = if (job.adaptive && slowChunks >= 2) Quality.FAST else job.quality
+    private fun render(text: String, job: Job, clip: Clip): Boolean {
+        if (job.cancelled()) return false
         val voice = job.voice
-        val key = listOf(voice.id, voice.dsp, job.speed, job.sampleRate, quality, text)
+        val light = voice.engine == NANO &&
+            (job.tier == Tier.NANO || (job.adaptive && tooSlow(NANO)))
+        val key = listOf(voice.id, voice.entry.voice, voice.dsp, job.tempo, job.sampleRate, light, text)
             .joinToString("|")
-        cache.get(key)?.let { return it }
-
-        val model = model()
-        val startedAt = System.nanoTime()
-        val wav = model.synthesize(
-            g2p.convert(text), voice.preset, job.speed, quality, job.cancelled,
-        ) ?: return null
-        val tookSeconds = (System.nanoTime() - startedAt) / 1e9
-        if (quality == Quality.HIGH) {
-            val slow = tookSeconds * job.sampleRate > wav.size * 0.9
-            slowChunks = if (slow) slowChunks + 1 else 0
+        cache.get(key)?.let {
+            clip.put(it)
+            return true
         }
-        val pcm = Pcm.toPcm16(voice.dsp.colour(wav, job.sampleRate))
+
+        val model = model(voice.engine)
+        val request = SpeechModel.Request(text, voice.entry, job.tempo, light, job.cancelled)
+        val all = ByteArrayOutputStream()
+        fun put(wav: FloatArray) {
+            val pcm = Pcm.toPcm16(wav)
+            all.write(pcm)
+            clip.put(pcm)
+        }
+        val startedAt = System.nanoTime()
+        if (voice.dsp.colours) {
+            // Reverb and levels need the whole chunk.
+            val pieces = ArrayList<FloatArray>()
+            if (!model.render(request) { pieces += it }) return false
+            val wav = FloatArray(pieces.sumOf { it.size })
+            var at = 0
+            for (piece in pieces) {
+                piece.copyInto(wav, at)
+                at += piece.size
+            }
+            put(voice.dsp.colour(wav, job.sampleRate))
+        } else {
+            if (!model.render(request, ::put)) return false
+        }
+        val took = (System.nanoTime() - startedAt) / 1e9
+        if (!light) {
+            val slow = took * job.sampleRate > all.size() / 2 * 0.9
+            slowChunks[voice.engine] = if (slow) (slowChunks[voice.engine] ?: 0) + 1 else 0
+        }
         try {
-            cache.put(key, pcm)
+            cache.put(key, all.toByteArray())
         } catch (e: IOException) {
             // Storage full: speaking matters more than caching.
         }
-        return pcm
+        return true
     }
 
-    private fun silence(seconds: Double, sampleRate: Int): ByteArray {
-        // Every clip already keeps a little silence at both of its edges.
-        val s = (seconds - 2 * Pcm.EDGE_KEEP_S).coerceAtLeast(0.0)
-        return ByteArray((s * sampleRate).toInt() * 2)
+    private fun ByteArrayOutputStream.write(bytes: ByteArray) = write(bytes, 0, bytes.size)
+
+    private fun model(engineId: String): SpeechModel = synchronized(modelLock) {
+        (store.lruGet(engineId) as? SpeechModel) ?: run {
+            // One engine in memory at a time, unless two are speaking.
+            EngineCatalog.ENGINES.filter { it != engineId }.forEach(::unload)
+            load(engineId, store.dirFor(engineId)).also { store.touch(engineId, it) { it.close() } }
+        }
     }
 
-    private fun model(): NanoSynthesizer = synchronized(modelLock) {
-        (store.lruGet(NANO) as? NanoSynthesizer)
-            ?: loadModel(store.dirFor(NANO)).also { store.touch(NANO, it) { it.close() } }
+    private fun unload(engineId: String) {
+        if (store.state(engineId) != ModelStore.State.IN_USE) store.evict(engineId)
     }
 
-    /** Free the model's memory unless it is speaking; it reloads on demand. */
-    fun unloadIfIdle() = synchronized(modelLock) {
-        if (store.state(NANO) != ModelStore.State.IN_USE) store.evict(NANO)
-    }
+    /** Free the models' memory unless they are speaking; they reload on demand. */
+    fun unloadIfIdle() = synchronized(modelLock) { EngineCatalog.ENGINES.forEach(::unload) }
 
     // ------------------------------------------------------------ downloads
 
@@ -257,12 +344,10 @@ class SpeechEngine(
         pendingDownloads.add(id)
         downloader.execute {
             try {
-                val spec = if (id in EngineCatalog.PACKS) {
-                    EngineCatalog.packSpec(id)
-                } else {
-                    EngineCatalog.engineSpec(id, registry.enginesLicense(id).orEmpty())
-                }
-                store.register(spec)
+                store.register(
+                    if (id in EngineCatalog.PACKS) EngineCatalog.packSpec(id)
+                    else EngineCatalog.engineSpec(id, registry),
+                )
                 store.download(id)
             } catch (e: Exception) {
                 downloadErrors[id] = e.message ?: e.javaClass.simpleName
@@ -277,8 +362,11 @@ class SpeechEngine(
     fun downloadError(id: String): String? = downloadErrors[id]
 
     companion object {
-        /** The SDK's default Nano voice. */
-        private const val DEFAULT_PRESET = "Minh Quân"
+        private val SAMPLE_RATES = mapOf(
+            NANO to NanoSynthesizer.SAMPLE_RATE,
+            TURBO to TurboSynthesizer.SAMPLE_RATE,
+            KOKORO to KokoroSynthesizer.SAMPLE_RATE,
+        )
 
         /** Chunks rendered ahead of the one that is playing. */
         private const val LOOKAHEAD = 2
@@ -286,7 +374,7 @@ class SpeechEngine(
         /** Readers send one sentence per request; keep them apart. */
         private const val TAIL_S = 0.35
 
-        private const val CACHE_BYTES = 64L * 1024 * 1024 // ~22 minutes
+        private const val CACHE_BYTES = 64L * 1024 * 1024 // 11 to 22 minutes
 
         @Volatile
         private var instance: SpeechEngine? = null
@@ -295,20 +383,34 @@ class SpeechEngine(
             instance ?: create(context.applicationContext).also { instance = it }
         }
 
-        private fun create(context: Context) = SpeechEngine(
-            registry = VoiceRegistry.fromAssets(context),
-            pronunciation = Pronunciation.fromAssets(context),
-            g2p = SyllableTableG2p.fromAssets(context),
-            presets = context.assets.open("voices/nano_voices.bin").use {
-                NanoVoices.parse(it.readBytes())
-            },
-            store = ModelStore(File(context.filesDir, "models")),
-            cache = LruArtifactCache(File(context.cacheDir, "speech"), CACHE_BYTES),
-            loadModel = { dir ->
-                // Half the cores: on phones that is about the fast half.
-                val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
-                NanoSynthesizer.load(dir, threads)
-            },
-        )
+        private fun create(context: Context): SpeechEngine {
+            fun asset(path: String) = context.assets.open(path).use { it.readBytes() }
+            val vietnamese by lazy { SyllableTableG2p.fromAssets(context) }
+            val international = IntlG2p(::asset)
+            // Half the cores: on phones that is about the fast half.
+            val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+            return SpeechEngine(
+                registry = VoiceRegistry.fromAssets(context),
+                pronunciation = Pronunciation.fromAssets(context),
+                store = ModelStore(File(context.filesDir, "models")),
+                cache = LruArtifactCache(File(context.cacheDir, "speech"), CACHE_BYTES),
+                load = { engineId, dir ->
+                    when (engineId) {
+                        NANO -> NanoModel(
+                            NanoSynthesizer.load(dir, threads), vietnamese,
+                            NanoVoices.parse(asset("voices/nano_voices.bin")),
+                        )
+                        TURBO -> TurboModel(
+                            TurboSynthesizer.load(dir, threads), vietnamese,
+                            TurboVoices.parse(asset("voices/turbo_voices.bin")),
+                        )
+                        KOKORO -> KokoroModel(
+                            KokoroSynthesizer.load(dir, threads), international::forLanguage,
+                        )
+                        else -> error("unknown engine $engineId")
+                    }
+                },
+            )
+        }
     }
 }

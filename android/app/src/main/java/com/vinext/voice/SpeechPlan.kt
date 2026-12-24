@@ -26,7 +26,7 @@ object SpeechPlan {
     private val BREAK = Regex("[.,!?] ")
 
     fun of(raw: String, pronunciation: Pronunciation? = null): List<Chunk> {
-        val (cleaned, speakable) = Chunker.prepareText(raw)
+        val (cleaned, speakable) = Chunker.prepareText(asciiDigits(raw))
         if (!speakable) return emptyList()
         val paragraphs = PARAGRAPHS.split(cleaned).map { para ->
             val expanded = ViNormalizer.expandAbbreviations(pronunciation?.expand(para) ?: para)

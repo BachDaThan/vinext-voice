@@ -68,6 +68,15 @@ class OmegaStreamingTest {
             BatteryPolicy.Tier.TURBO,
             BatteryPolicy.choose(EngineMode.AUTO, batteryPct = 80, powerSave = false),
         )
+        assertEquals(
+            "a weak phone",
+            BatteryPolicy.Tier.NANO,
+            BatteryPolicy.choose(EngineMode.AUTO, batteryPct = 80, powerSave = false, strong = false),
+        )
+        assertEquals(
+            BatteryPolicy.Tier.TURBO,
+            BatteryPolicy.choose(EngineMode.FORCE_TURBO, batteryPct = 80, powerSave = false, strong = false),
+        )
     }
 
     @Test
@@ -98,25 +107,34 @@ class OmegaStreamingTest {
         """{"type":"file","path":"$it","size":1234,"oid":"x","lfs":{"oid":"$sha","size":1234}}"""
     }
 
+    private val registry = VoiceRegistry.fromJson(TestIo.asset("voices/registry.json").readText())
+
     @Test
     fun engineSpecTakesExactlyTheRuntimeFiles() {
-        val needed = EngineCatalog.FILES.getValue(EngineCatalog.NANO)
-        val listing = tree(*(needed + "codec_encoder.onnx" + "README.md").toTypedArray())
-        val spec = EngineCatalog.engineSpec(
-            EngineCatalog.NANO, "Apache-2.0", EngineCatalog.parseTree(listing),
-        )
-        assertEquals(needed, spec.files.map { it.name })
-        assertTrue(spec.files.all { it.sha256 == sha && it.size == 1234L })
-        assertTrue("constants.npz" in needed)
-        assertTrue(spec.files[0].url.endsWith("VieNeu-TTS-v3-Nano/resolve/main/text_encoder.onnx"))
+        for (id in EngineCatalog.ENGINES) {
+            val needed = EngineCatalog.files(id, registry.voices)
+            val spec = EngineCatalog.engineSpec(id, registry) { repo ->
+                val paths = needed.filter { it.repo == repo }.map { it.path } + "README.md"
+                EngineCatalog.parseTree(tree(*paths.toTypedArray()))
+            }
+            assertEquals(needed.map { it.name }, spec.files.map { it.name })
+            assertEquals("names are flat and unique", needed.size, needed.map { it.name }.toSet().size)
+            assertTrue(spec.files.all { it.sha256 == sha && it.size == 1234L })
+            assertEquals("Apache-2.0", spec.license)
+        }
+        fun urls(id: String) = EngineCatalog.files(id, registry.voices).map { it.url }
+        assertTrue(urls("vieneu-nano")[0].endsWith("VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/text_encoder.onnx"))
+        assertTrue(urls("vieneu-turbo").any { it.endsWith("/onnx_int8/vieneu_backbone_shared.data") })
+        assertTrue(urls("vieneu-turbo").any { "MOSS-Audio-Tokenizer-Nano-ONNX/resolve/" in it })
+        assertEquals(54, urls("kokoro").count { it.endsWith(".bin") })
     }
 
     @Test
     fun engineSpecRefusesAnIncompleteRepo() {
         try {
-            EngineCatalog.engineSpec(
-                EngineCatalog.NANO, "Apache-2.0", EngineCatalog.parseTree(tree("config.json")),
-            )
+            EngineCatalog.engineSpec(EngineCatalog.NANO, registry) {
+                EngineCatalog.parseTree(tree("config.json"))
+            }
             org.junit.Assert.fail("a missing graph must raise")
         } catch (e: java.io.IOException) {
             assertTrue(e.message!!.contains("text_encoder.onnx"))

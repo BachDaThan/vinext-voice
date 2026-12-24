@@ -39,5 +39,10 @@ object TestIo {
         error("asset not found: $rel (run tests from the android/ tree)")
     }
 
+    /** A file outside the Android project, by its path from the repo root. */
+    fun repoFile(rel: String): File =
+        generateSequence(File(".").absoluteFile) { it.parentFile }
+            .map { File(it, rel) }.firstOrNull { it.isFile } ?: error("not in the repo: $rel")
+
     fun assetJson(rel: String): JSONObject = JSONObject(asset(rel).readText(Charsets.UTF_8))
 }

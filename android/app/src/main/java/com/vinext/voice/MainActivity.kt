@@ -25,7 +25,7 @@ import java.util.concurrent.Executors
  *  - "Nghe thử": speaks the text with the chosen voice, through the same
  *    [SpeechEngine] the system service uses,
  *  - gear switch (auto / quality / fast) persisted for the service,
- *  - downloads: the Nano engine and the voice packs.
+ *  - downloads: the three engines and the voice packs.
  *
  * Framework-only (Activity, no androidx) to keep the default APK free of
  * UI dependencies.
@@ -75,7 +75,6 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        refreshModeStatus()
         handler.post(refreshTick)
     }
 
@@ -128,14 +127,25 @@ class MainActivity : Activity() {
 
     private fun refreshModeStatus() {
         val device = DeviceState(this)
-        tvModeStatus.text = getString(
-            when {
-                device.mode == EngineMode.FORCE_TURBO -> R.string.mode_status_quality
-                device.mode == EngineMode.FORCE_NANO -> R.string.mode_status_fast
-                device.tier == BatteryPolicy.Tier.NANO -> R.string.mode_status_auto_saving
-                else -> R.string.mode_status_auto
-            },
+        val lines = arrayListOf(
+            getString(
+                when {
+                    device.mode == EngineMode.FORCE_TURBO -> R.string.mode_status_quality
+                    device.mode == EngineMode.FORCE_NANO -> R.string.mode_status_fast
+                    !device.strong -> R.string.mode_status_auto_weak
+                    device.tier == BatteryPolicy.Tier.NANO -> R.string.mode_status_auto_saving
+                    else -> R.string.mode_status_auto
+                },
+            ),
         )
+        val wanted =
+            if (device.tier == BatteryPolicy.Tier.TURBO) EngineCatalog.TURBO else EngineCatalog.NANO
+        if (engine.canSpeak(engine.defaultVoice) && !engine.ready(wanted)) {
+            lines += getString(
+                if (wanted == EngineCatalog.TURBO) R.string.mode_needs_turbo else R.string.mode_needs_nano,
+            )
+        }
+        tvModeStatus.text = lines.joinToString("\n")
     }
 
     // ------------------------------------------------------------ try it
@@ -157,7 +167,7 @@ class MainActivity : Activity() {
             val message = try {
                 val outcome = engine.speak(
                     text, voice, sink,
-                    quality = device.tier.quality,
+                    tier = device.tier,
                     adaptive = device.mode == EngineMode.AUTO,
                     stopped = { stopped },
                 )
@@ -180,7 +190,9 @@ class MainActivity : Activity() {
     }
 
     private fun refreshVoices() {
-        val voices = engine.voices()
+        // Only what can speak now; everything before the first download.
+        val all = engine.voices()
+        val voices = all.filter(engine::canSpeak).ifEmpty { all }
         if (voices.map { it.id } == shownVoices.map { it.id }) return
         val selected = shownVoices.getOrNull(spVoice.selectedItemPosition)?.id
             ?: engine.defaultVoice.id
@@ -193,7 +205,12 @@ class MainActivity : Activity() {
 
     private fun label(voice: SpeechVoice): String {
         val e = voice.entry
-        return "${e.name} · ${e.description.ifEmpty { e.style.orEmpty() }}"
+        val engineName = when (e.engine) {
+            EngineCatalog.TURBO -> "Turbo"
+            EngineCatalog.NANO -> "Nano"
+            else -> e.lang
+        }
+        return "${e.name} ($engineName) · ${e.description.ifEmpty { e.style.orEmpty() }}"
     }
 
     // --------------------------------------------------------- downloads
@@ -203,19 +220,21 @@ class MainActivity : Activity() {
     private val rows = ArrayList<Row>()
 
     private fun buildModelRows() {
-        for (id in EngineCatalog.REPOS.keys) addRow(id, getString(R.string.model_nano))
-        val pending = EngineCatalog.PENDING.associateBy { it.engineId }
-        for (id in EngineCatalog.PACKS.keys - pending.keys) {
-            addRow(id, getString(R.string.model_pack_fmt, id.removePrefix("pack_")))
-        }
-        for (note in pending.values) {
-            llModels.addView(
-                TextView(this).apply {
-                    text = getString(R.string.model_pending_fmt, note.engineId, note.note)
-                    textSize = 12f
-                    setPadding(0, 12, 0, 12)
-                },
+        for (id in EngineCatalog.ENGINES) {
+            addRow(
+                id,
+                getString(
+                    when (id) {
+                        EngineCatalog.NANO -> R.string.model_nano
+                        EngineCatalog.TURBO -> R.string.model_turbo
+                        else -> R.string.model_kokoro
+                    },
+                ),
             )
+        }
+        for (id in EngineCatalog.PACKS.keys) {
+            val name = id.removePrefix("pack_")
+            addRow(id, getString(if (id == "pack_intl") R.string.model_pack_intl else R.string.model_pack_fmt, name))
         }
     }
 
@@ -241,6 +260,7 @@ class MainActivity : Activity() {
         override fun run() {
             rows.forEach(::refreshRow)
             refreshVoices()
+            refreshModeStatus()
             handler.postDelayed(this, 500)
         }
     }

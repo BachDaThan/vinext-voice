@@ -1,0 +1,102 @@
+vinext-voice
+Copyright 2026 BachDaThan
+
+This product includes software developed by third parties under the
+Apache License, Version 2.0:
+
+  - VieNeu-TTS (v3 Turbo, v3 Nano) — weights, ONNX graphs and preset voices
+    Copyright the VieNeu authors (pnnbao-ump on HuggingFace).
+    https://huggingface.co/pnnbao-ump
+
+  - MOSS Audio Tokenizer Nano — audio codec
+    Copyright the OpenMOSS authors.
+    https://github.com/OpenMOSS/MOSS-Audio-Tokenizer
+
+  - Kokoro-82M — model weights and voices
+    Copyright hexgrad.
+    https://github.com/hexgrad/kokoro
+
+  - misaki — grapheme-to-phoneme library
+    Copyright hexgrad.
+    https://github.com/hexgrad/misaki
+
+    The Android app contains data generated from its English and Japanese
+    dictionaries and a Kotlin port of its rules.
+
+  - sea-g2p — Vietnamese grapheme-to-phoneme library
+    https://pypi.org/project/sea-g2p/
+
+  - SudachiDict (small) — Japanese dictionary, reduced for the Android app
+    Copyright Works Applications Co., Ltd.
+    https://github.com/WorksApplications/SudachiDict
+    It contains a part of UniDic, see below.
+
+The Android app also contains data generated from software under the MIT
+License (https://opensource.org/license/mit):
+
+  - jieba — Chinese word list. Copyright (c) 2013 Sun Junyi
+    https://github.com/fxsjy/jieba
+
+  - pypinyin — readings of Chinese characters and phrases
+    Copyright (c) 2016 mozillazg, 闲耘 <hotoo.cn@gmail.com>
+    https://github.com/mozillazg/python-pinyin
+
+  - ONNX Runtime — inference library. Copyright (c) Microsoft Corporation
+    https://github.com/microsoft/onnxruntime
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The part of UniDic (https://unidic.ninjal.ac.jp/) in SudachiDict:
+
+Copyright (c) 2011-2013, The UniDic Consortium
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+ * Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+
+ * Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the
+   distribution.
+
+ * Neither the name of the UniDic Consortium nor the names of its
+   contributors may be used to endorse or promote products derived
+   from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Apache License text: https://www.apache.org/licenses/LICENSE-2.0
+Full per-component inventory, verification dates and exclusions: LICENSES.md
+
+Voice metadata provenance for voices/ref_kokoro_voices.json is recorded
+inside that file.
