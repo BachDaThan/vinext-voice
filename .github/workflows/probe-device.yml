@@ -60,15 +60,15 @@ jobs:
           set +e
           say() { cut -c1-330 | sed -z "s/%/%25/g; s/\n/%0A/g; s/^/::notice title=$1::/"; echo; }
           cat doze.log | say doze
-          grep -a "VNX \|VNX:\|VNX(" logcat.txt all.txt -h | sort -u | tail -n 45 | say vnx
+          grep -a "VNX \|VNX:\|VNX(" vnx.txt | cut -c20- | sort -u | tail -n 45 | say vnx
           cat steps.log device.log | grep -v '^$' | tail -n 30 | say result
           grep -a -A12 "FATAL EXCEPTION\|ANR in" all.txt | head -40 | say crash
       - if: always()
         run: |
           set +e
           sudo apt-get install -y -qq imagemagick >/dev/null 2>&1
-          for n in 1 2; do convert s$n.png -resize 360x -colors 8 -strip png8:t.png; base64 -w0 t.png | fold -w 3500 | awk -v n=$n '{if(NR<8) printf "::notice title=s%d-%02d::%s\n", n, NR, $0}'; done
+          for n in 1 4; do convert s$n.png -resize 360x -colors 8 -strip png8:t.png; base64 -w0 t.png | fold -w 3500 | awk -v n=$n '{if(NR<8) printf "::notice title=s%d-%02d::%s\n", n, NR, $0}'; done
       - if: always()
         run: |
           set +e
-          for n in 3 4; do convert s$n.png -resize 360x -colors 8 -strip png8:t.png; base64 -w0 t.png | fold -w 3500 | awk -v n=$n '{if(NR<8) printf "::notice title=s%d-%02d::%s\n", n, NR, $0}'; done
+          for n in 2; do convert s$n.png -resize 360x -colors 8 -strip png8:t.png; base64 -w0 t.png | fold -w 3500 | awk -v n=$n '{if(NR<8) printf "::notice title=s%d-%02d::%s\n", n, NR, $0}'; done
