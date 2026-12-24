@@ -13,7 +13,8 @@
     <string name="mode_auto">Tự động</string>
     <string name="mode_turbo">Chất lượng</string>
     <string name="mode_nano">Nhanh</string>
-    <string name="mode_status_auto">Tự động: đọc bằng VieNeu Turbo, tự chuyển sang Nano khi pin dưới 20%, bật tiết kiệm pin hoặc máy không theo kịp.</string>
+    <string name="mode_status_auto">Tự động: đọc bằng VieNeu Turbo, tự chuyển sang Nano khi pin dưới 20%, pin nóng từ 39°C, bật tiết kiệm pin hoặc máy không theo kịp.</string>
+    <string name="mode_status_auto_hot">Tự động: máy đang nóng nên đọc bằng VieNeu Nano, nguội dưới 37°C sẽ quay lại Turbo.</string>
     <string name="mode_status_auto_saving">Tự động: đang đọc bằng VieNeu Nano để tiết kiệm pin.</string>
     <string name="mode_status_auto_weak">Tự động: máy này hơi yếu so với Turbo nên đọc bằng VieNeu Nano. Muốn thử Turbo thì chọn Chất lượng.</string>
     <string name="mode_status_quality">Luôn đọc bằng VieNeu Turbo (48 kHz).</string>

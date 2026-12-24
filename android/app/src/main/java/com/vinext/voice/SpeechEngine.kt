@@ -1,6 +1,7 @@
 package com.vinext.voice
 
 import android.content.Context
+import android.os.Process
 import com.vinext.voice.BatteryPolicy.Tier
 import com.vinext.voice.EngineCatalog.KOKORO
 import com.vinext.voice.EngineCatalog.NANO
@@ -62,6 +63,8 @@ class SpeechEngine(
     private val cache: LruArtifactCache,
     private val idleMillis: Long = IDLE_MILLIS,
     private val packBase: String = EngineCatalog.RAW_BASE,
+    /** Called on the render thread before [load] and every chunk. */
+    private val prioritize: (engineId: String) -> Unit = {},
     private val load: (engineId: String, dir: File) -> SpeechModel,
 ) {
     enum class Outcome { DONE, STOPPED, MODEL_MISSING }
@@ -74,8 +77,8 @@ class SpeechEngine(
         Thread(r, "vinext-download").apply { isDaemon = true }
     }
     /** Threads on demand: a removal waits for the speech that uses the files. */
-    private val remover = Executors.newCachedThreadPool { r ->
-        Thread(r, "vinext-remove").apply { isDaemon = true }
+    private val background = Executors.newCachedThreadPool { r ->
+        Thread(r, "vinext-background").apply { isDaemon = true }
     }
     private val cleaner = Executors.newSingleThreadScheduledExecutor { r ->
         Thread(r, "vinext-idle").apply { isDaemon = true }
@@ -145,6 +148,13 @@ class SpeechEngine(
         }
     }
 
+    /**
+     * Read the packs now, so that the first request finds every voice in the
+     * hash map already. Later ones come from there too: changing the character
+     * between two sentences is one lookup.
+     */
+    fun warmUp() = background.execute { known() }
+
     /** The preset voices, then those of every downloaded pack. */
     fun voices(): List<SpeechVoice> = known().all
 
@@ -191,12 +201,19 @@ class SpeechEngine(
         val wanted = if (voice.engine == TURBO && saving) NANO else voice.engine
         val engine = listOf(wanted, NANO, TURBO).firstOrNull(::ready) ?: return null
         if (engine == voice.engine) return voice
-        // The same speaker when both engines have him, else someone alike.
-        val stand = presetVoices.firstOrNull { it.engine == engine && it.entry.voice == voice.entry.voice }
-            ?: presetFor("vi", like = voice.entry, engine = engine)
+        val stand = standIns[engine to voice.entry]
+            ?: standIn(voice.entry, engine)?.also { standIns[engine to voice.entry] = it }
             ?: return null
-        return SpeechVoice(stand.entry, voice.dsp)
+        return SpeechVoice(stand, voice.dsp)
     }
+
+    /** Finding one goes through the whole registry, and a hot phone needs one per sentence. */
+    private val standIns = ConcurrentHashMap<Pair<String, RegistryVoice>, RegistryVoice>()
+
+    /** The same speaker when both engines have him, else someone alike. */
+    private fun standIn(voice: RegistryVoice, engine: String): RegistryVoice? =
+        (presetVoices.firstOrNull { it.engine == engine && it.entry.voice == voice.voice }
+            ?: presetFor("vi", like = voice, engine = engine))?.entry
 
     // --------------------------------------------------------------- speech
 
@@ -322,43 +339,38 @@ class SpeechEngine(
         val voice = job.voice
         val light = voice.engine == NANO &&
             (job.tier == Tier.NANO || (job.adaptive && tooSlow(NANO)))
-        val key = listOf(voice.id, voice.entry.voice, voice.dsp, job.tempo, job.sampleRate, light, text)
-            .joinToString("|")
+        // The audio is kept without colour: another effect on a sentence, or
+        // another voice made of the same speaker, then needs no model.
+        val key = listOf(
+            "plain", voice.engine, voice.entry.voice, voice.entry.lang, job.tempo, job.sampleRate, light, text,
+        ).joinToString("|")
+        fun coloured(pcm: ByteArray) =
+            Pcm.toPcm16(voice.dsp.colour(Pcm.fromPcm16(pcm), job.sampleRate))
         cache.get(key)?.let {
-            clip.put(it)
+            clip.put(if (voice.dsp.colours) coloured(it) else it)
             return true
         }
 
+        prioritize(voice.engine)
         val model = model(voice.engine)
         val request = SpeechModel.Request(text, voice.entry, job.tempo, light, job.cancelled)
         val all = ByteArrayOutputStream()
-        fun put(wav: FloatArray) {
+        val startedAt = System.nanoTime()
+        val done = model.render(request) { wav ->
             val pcm = Pcm.toPcm16(wav)
             all.write(pcm)
-            clip.put(pcm)
+            if (!voice.dsp.colours) clip.put(pcm)
         }
-        val startedAt = System.nanoTime()
-        if (voice.dsp.colours) {
-            // Reverb and levels need the whole chunk.
-            val pieces = ArrayList<FloatArray>()
-            if (!model.render(request) { pieces += it }) return false
-            val wav = FloatArray(pieces.sumOf { it.size })
-            var at = 0
-            for (piece in pieces) {
-                piece.copyInto(wav, at)
-                at += piece.size
-            }
-            put(voice.dsp.colour(wav, job.sampleRate))
-        } else {
-            if (!model.render(request, ::put)) return false
-        }
+        if (!done) return false
+        val plain = all.toByteArray()
+        if (voice.dsp.colours) clip.put(coloured(plain)) // reverb and levels need the whole chunk
         val took = (System.nanoTime() - startedAt) / 1e9
         if (!light) {
-            val slow = took * job.sampleRate > all.size() / 2 * 0.9
+            val slow = took * job.sampleRate > plain.size / 2 * 0.9
             slowChunks[voice.engine] = if (slow) (slowChunks[voice.engine] ?: 0) + 1 else 0
         }
         try {
-            cache.put(key, all.toByteArray())
+            cache.put(key, plain)
         } catch (e: IOException) {
             // Storage full: speaking matters more than caching.
         }
@@ -451,7 +463,7 @@ class SpeechEngine(
     fun remove(id: String) {
         pendingDownloads.remove(id)
         downloadErrors.remove(id)
-        remover.execute { store.delete(id) }
+        background.execute { store.delete(id) }
     }
 
     fun downloading(id: String): Boolean = id in pendingDownloads
@@ -496,6 +508,13 @@ class SpeechEngine(
                 pronunciation = Pronunciation.fromAssets(context),
                 store = ModelStore(File(context.filesDir, "models")),
                 cache = LruArtifactCache(File(context.cacheDir, "speech"), CACHE_BYTES),
+                prioritize = { engineId ->
+                    // The threads ONNX Runtime starts while loading inherit it.
+                    Process.setThreadPriority(
+                        if (engineId == NANO) Process.THREAD_PRIORITY_LESS_FAVORABLE
+                        else Process.THREAD_PRIORITY_DEFAULT,
+                    )
+                },
                 load = { engineId, dir ->
                     when (engineId) {
                         NANO -> NanoModel(

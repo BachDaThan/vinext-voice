@@ -72,14 +72,19 @@ object Pcm {
         return (pcm.size / 2 - end).toDouble() / sampleRate
     }
 
-    /** 16-bit little-endian PCM. */
+    /** 16-bit little-endian PCM; what is no number becomes silence. */
     fun toPcm16(wav: FloatArray): ByteArray {
         val out = ByteArray(wav.size * 2)
         for (i in wav.indices) {
-            val s = (wav[i].coerceIn(-1f, 1f) * 32767f).roundToInt()
+            val s = if (wav[i].isNaN()) 0 else (wav[i].coerceIn(-1f, 1f) * 32767f).roundToInt()
             out[2 * i] = s.toByte()
             out[2 * i + 1] = (s shr 8).toByte()
         }
         return out
+    }
+
+    /** The reverse of [toPcm16]. */
+    fun fromPcm16(pcm: ByteArray): FloatArray = FloatArray(pcm.size / 2) {
+        ((pcm[2 * it + 1].toInt() shl 8) or (pcm[2 * it].toInt() and 0xFF)) / 32767f
     }
 }
