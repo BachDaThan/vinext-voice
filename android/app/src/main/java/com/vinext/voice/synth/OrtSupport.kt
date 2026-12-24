@@ -46,3 +46,7 @@ internal fun OnnxTensor.toFloats(): FloatArray {
     val buf = floatBuffer
     return FloatArray(buf.remaining()).also { buf.get(it) }
 }
+
+/** `Result.get(name)` returns an Optional, which Android 5 and 6 do not have. */
+internal fun OrtSession.Result.tensor(name: String): OnnxTensor =
+    first { it.key == name }.value as OnnxTensor

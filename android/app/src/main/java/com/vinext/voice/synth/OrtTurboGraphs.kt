@@ -209,7 +209,7 @@ class OrtTurboGraphs(dir: File, threads: Int) : TurboGraphs {
                 val feed = hashMapOf("audio_codes" to c, "audio_code_lengths" to n)
                 for (s in codecStates) {
                     feed[s.input] =
-                        if (past == null) codecStart.getValue(s.input) else past.get(s.output).get() as OnnxTensor
+                        if (past == null) codecStart.getValue(s.input) else past.tensor(s.output)
                 }
                 codec.run(feed)
             }
@@ -217,8 +217,8 @@ class OrtTurboGraphs(dir: File, threads: Int) : TurboGraphs {
         past?.close()
         decoded = out
 
-        val audio = out.get("audio").get() as OnnxTensor // [1, channels, samples]
-        val length = (out.get("audio_lengths").get() as OnnxTensor).intBuffer.get(0)
+        val audio = out.tensor("audio") // [1, channels, samples]
+        val length = out.tensor("audio_lengths").intBuffer.get(0)
         val (_, channels, samples) = audio.info.shape
         val data = audio.floatBuffer
         return FloatArray(length) { i ->
