@@ -46,16 +46,11 @@ jobs:
           disk-size: 6000M
           disable-animations: true
           script: |
-            adb install -r -t android/app/build/outputs/apk/plain/debug/app-plain-debug.apk
-            adb install -r -t android/app/build/outputs/apk/androidTest/plain/debug/app-plain-debug-androidTest.apk
-            timeout 1200 adb shell am instrument -w com.vinext.voice.test/androidx.test.runner.AndroidJUnitRunner > device.log 2>&1 || true
-            adb root || true
-            sleep 3
-            adb shell 'for p in $(pidof com.vinext.voice); do kill -3 $p; done; sleep 3; cat /data/anr/* | grep -a -A60 Instr' > stack.txt || true
-            timeout 60 adb logcat -d -s VNX:I VinextVoice:V AndroidRuntime:E DEBUG:V libc:F TestRunner:V art:I art:E zygote:E System.err:V > logcat.txt || true
+            bash .github/probe/device/run.sh
       - if: always()
         run: |
+          set +e; cat device.log | head -c 100 >/dev/null
           grep -a "  at \|native:" stack.txt | head -n 40 | cut -c1-200 | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=stack::/'; echo
           (grep -a "VNX" logcat.txt | tail -n 45 | cut -c1-200; grep -a "Abort message\|signal \|Cause" logcat.txt | head; grep -a " #[0-9][0-9] " logcat.txt | head -14; grep -a "com.vinext" logcat.txt | grep -a DEBUG | head -14) | cut -c1-330 | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=vnx::/'; echo
-          grep -v "^> Task\|^$" device.log | tail -n 60 | cut -c1-300 | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=result::/'; echo
+          cat steps.log device.log | grep -v '^$' | tail -n 60 | cut -c1-300 | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=result::/'; echo
           grep -q "^OK (" device.log
