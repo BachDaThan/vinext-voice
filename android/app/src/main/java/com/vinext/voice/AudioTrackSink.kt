@@ -10,33 +10,64 @@ class AudioTrackSink(private val stopped: () -> Boolean) : SpeechSink {
 
     private var track: AudioTrack? = null
     private var written = 0
+    private var upsample2x = false
 
     override fun start(sampleRate: Int): Boolean {
+        written = 0
+        upsample2x = false
+
+        val candidateRates = listOf(sampleRate, 48_000, 44_100).distinct()
+        val chosenRate = candidateRates.firstOrNull { rate ->
+            AudioTrack.getMinBufferSize(
+                rate,
+                AudioFormat.CHANNEL_OUT_MONO,
+                AudioFormat.ENCODING_PCM_16BIT,
+            ) > 0
+        } ?: return false
+
+        upsample2x = (chosenRate == sampleRate * 2)
+
+        val rawMin = AudioTrack.getMinBufferSize(
+            chosenRate,
+            AudioFormat.CHANNEL_OUT_MONO,
+            AudioFormat.ENCODING_PCM_16BIT,
+        )
+        val safeBytes = (maxOf(rawMin, chosenRate) + 1) and 1.inv()
+
         val format = AudioFormat.Builder()
             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-            .setSampleRate(sampleRate)
+            .setSampleRate(chosenRate)
             .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
             .build()
         val attributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
-        val minBytes = AudioTrack.getMinBufferSize(
-            sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
+
+        val audioTrack = AudioTrack(
+            attributes,
+            format,
+            safeBytes,
+            AudioTrack.MODE_STREAM,
+            AudioManager.AUDIO_SESSION_ID_GENERATE,
         )
-        track = AudioTrack(
-            attributes, format, maxOf(minBytes, sampleRate), // at least 0.5 s
-            AudioTrack.MODE_STREAM, AudioManager.AUDIO_SESSION_ID_GENERATE,
-        ).also { it.play() }
+        if (audioTrack.state != AudioTrack.STATE_INITIALIZED) {
+            audioTrack.release()
+            return false
+        }
+
+        audioTrack.play()
+        track = audioTrack
         return true
     }
 
     override fun write(pcm: ByteArray): Boolean {
         val t = track ?: return false
+        val data = if (upsample2x) stretch2x(pcm) else pcm
         var offset = 0
-        while (offset < pcm.size) {
+        while (offset < data.size) {
             if (stopped()) return false
-            val n = t.write(pcm, offset, minOf(SLICE_BYTES, pcm.size - offset))
+            val n = t.write(data, offset, minOf(SLICE_BYTES, data.size - offset))
             if (n <= 0) return false
             offset += n
             written += n / 2
@@ -66,6 +97,22 @@ class AudioTrackSink(private val stopped: () -> Boolean) : SpeechSink {
         } finally {
             t.release()
         }
+    }
+
+    private fun stretch2x(src: ByteArray): ByteArray {
+        val dst = ByteArray(src.size * 2)
+        var i = 0
+        while (i + 1 < src.size) {
+            val b0 = src[i]
+            val b1 = src[i + 1]
+            val out = i * 2
+            dst[out] = b0
+            dst[out + 1] = b1
+            dst[out + 2] = b0
+            dst[out + 3] = b1
+            i += 2
+        }
+        return dst
     }
 
     private companion object {
