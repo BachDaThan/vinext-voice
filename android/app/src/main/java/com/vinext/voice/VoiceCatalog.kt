@@ -60,11 +60,11 @@ class VoiceCard(val voice: SpeechVoice, val pack: RegistryPack?) {
  * widen the choice (Anime + Quái vật shows both), different kinds narrow it
  * (Nữ + Anime).
  *
- * Three ways to search were compared (VoiceCatalogTest, 1090 voices):
- *  - folding the accents of every voice for every key press,
- *  - an index from word to voices,
- *  - one scan over text folded beforehand, which is used: as fast as the index
- *    at this size, and there is nothing to keep up to date.
+ * Three ways to search 1090 voices were compared (BlackSwanTest, desktop JVM):
+ *  - folding the accents of every voice for every key press: about 6 ms,
+ *  - an index from word to voices: 0.06 ms,
+ *  - one scan over text folded beforehand: 0.04 ms. This one is used; there is
+ *    nothing to keep up to date either.
  */
 data class VoiceFilter(
     val query: String = "",

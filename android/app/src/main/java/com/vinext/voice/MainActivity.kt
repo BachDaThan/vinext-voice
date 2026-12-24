@@ -61,6 +61,7 @@ class MainActivity : Activity() {
     private lateinit var etTryText: EditText
     private lateinit var etSearch: EditText
     private lateinit var btnBackground: Button
+    private lateinit var tvBackgroundOff: TextView
     private lateinit var btnRegion: Button
     private lateinit var btnStyle: Button
     private lateinit var btnPack: Button
@@ -86,6 +87,7 @@ class MainActivity : Activity() {
         etTryText = findViewById(R.id.etTryText)
         etSearch = findViewById(R.id.etSearch)
         btnBackground = findViewById(R.id.btnBackground)
+        tvBackgroundOff = findViewById(R.id.tvBackgroundOff)
         btnRegion = findViewById(R.id.btnRegion)
         btnStyle = findViewById(R.id.btnStyle)
         btnPack = findViewById(R.id.btnPack)
@@ -103,6 +105,7 @@ class MainActivity : Activity() {
 
         findViewById<Button>(R.id.btnOpenTtsSettings).setOnClickListener { openSystemTtsSettings() }
         btnBackground.setOnClickListener { allowBackground() }
+        tvBackgroundOff.setOnClickListener { allowBackground() }
         setupVoiceList()
         setupModeSwitch()
         buildModelRows()
@@ -472,7 +475,11 @@ class MainActivity : Activity() {
 
     private fun snapshot(shown: Long): Snapshot {
         val version = engine.store.version // before the voices, so a change is seen next time
-        val cards = if (version == shown) null else engine.voices().map { VoiceCard(it, engine.packOf(it)) }
+        val cards = if (version == shown) {
+            null
+        } else {
+            engine.voices().map { VoiceCard(it, engine.packOf(it)) }.sortedBy { it.foreign } // Vietnamese first
+        }
         return Snapshot(version, cards, rows.map(::rowState), modeStatus(), ignoresBatteryLimits())
     }
 
@@ -521,6 +528,9 @@ class MainActivity : Activity() {
             cards = s.cards
             showFilter()
         }
+        // Without it, Android 12+ refuses the foreground service: ReadingState.
+        val warn = !s.batteryFree && Build.VERSION.SDK_INT >= 31 && cards.isNotEmpty()
+        tvBackgroundOff.visibility = if (warn) View.VISIBLE else View.GONE
     }
 
     private fun setText(view: TextView, text: String) {

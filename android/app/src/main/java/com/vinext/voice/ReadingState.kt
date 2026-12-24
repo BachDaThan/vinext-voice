@@ -17,8 +17,14 @@ import android.util.Log
  *
  * From the first sentence until the engine has been silent for 30 s the
  * service is in the foreground, with a small notification. In between it is
- * not taken down: from Android 12 on, an app in the background may not go back
- * to the foreground, and between two sentences the reader is just that.
+ * not taken down, because getting it up again may be refused.
+ *
+ * From Android 12 on it is the system, not the reading app, that binds a TTS
+ * engine, so a reader on the screen does not entitle this app to a foreground
+ * service: Android 14 allowed it only in the first seconds after the binding
+ * and Android 15 not at all. The battery exemption (MainActivity) does, always.
+ * Without it the engine speaks all the same, but in Doze its wake lock is
+ * void. Measured on emulators: docs/ANDROID_TTS.md.
  *
  * The service is only bound, by the reading app, and is not started as well:
  * then it cannot outlive its reader, and Android's "did not call
@@ -77,9 +83,8 @@ class ReadingState(private val service: Service) {
             }
             foreground = true
         } catch (e: RuntimeException) {
-            // Android 12+: the reader started while it was in the background
-            // itself. Speak all the same; the next sentence tries again. The
-            // battery exemption (MainActivity) removes this limit.
+            // Android 12+ without the battery exemption, see above. Speak all
+            // the same; the next sentence tries again.
             Log.w(TAG, "reading without a foreground service: ${e.message}")
         }
     }

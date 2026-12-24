@@ -61,7 +61,8 @@
 
     <string name="background_title">Đọc khi tắt màn hình</string>
     <string name="background_allow">Cho phép đọc nền (1 chạm)</string>
-    <string name="background_hint">Android có thể dừng giọng đọc khi máy ngủ hoặc bật tiết kiệm pin. Bấm nút trên rồi chọn Cho phép.</string>
+    <string name="background_hint">Từ Android 12, thiếu quyền này thì giọng đọc có thể ngắt khi tắt màn hình hoặc bật tiết kiệm pin. Bấm nút trên rồi chọn Cho phép.</string>
+    <string name="background_off">Đọc khi tắt màn hình chưa được bật. Chạm để cho phép.</string>
     <string name="background_allowed">Đã cho phép. Giọng đọc không bị tiết kiệm pin dừng giữa chừng.</string>
     <string name="channel_reading">Đang đọc</string>
     <string name="notification_reading">ViNext Voice đang đọc</string>
