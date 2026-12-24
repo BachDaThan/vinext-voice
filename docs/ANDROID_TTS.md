@@ -139,12 +139,13 @@ New Kotlin modules (all unit-tested in CI):
 |---|---|
 | `Pronunciation.kt` + `assets/pronunciation.json` | Term expansion before G2P (HP → "hát pê"…), longest-first, case-insensitive, word-boundary lookarounds — byte-synced with `voices/pronunciation_dict.json`, parity vectors from the generator. |
 | `LanguageSegmenter.kt` | Auto code-switching: kana→ja, CJK→zh (ja if kana), VN→vi, ASCII→EN/VN-signal, else inherit — (lang, chunk) sequence == Python `split_languages`. |
-| `EngineMode.kt` + `BatteryPolicy` | Quality tier, or the light tier at <20 % battery or battery-saver; manual choice always honoured. Quality is VieNeu Turbo, light is VieNeu Nano. Auto also takes Nano on a weak phone (32-bit, under 6 cores or about 4 GB of memory), and after two chunks that were slower than playback. |
+| `EngineMode.kt` + `BatteryPolicy` | Quality tier, or the light tier at <20 % battery, battery-saver or a battery of 39 °C and more (until it is below 37 °C, `HeatGuard`); manual choice always honoured. Quality is VieNeu Turbo, light is VieNeu Nano. Auto also takes Nano on a weak phone (32-bit, under 6 cores or about 4 GB of memory), and after two chunks that were slower than playback. |
 | `SpeechEngine.kt` + `LruArtifactCache.kt` | One instance per process. Renders 2 chunks ahead of playback; disk LRU of PCM so re-reads cost 0 render. Replaces `StreamingCoordinator`, and `UtteranceBuffer`: the framework closes a request as soon as `onSynthesizeText` returns, so audio cannot be delivered later from a timer. Queued lines are already gapless because the framework synthesizes the next one while the previous plays. |
 | `ModelStore.kt` + `EngineCatalog.kt` | Multi-file HF packages with real sizes from the HF tree API, SHA-256 verify, safe delete-while-in-use (waits for the last `release()`), in-memory LRU with close-on-evict, LicenseGuard. |
 | `OrtBackend.kt` | NNAPI preferred, CPU fallback without crash (disaster #3), INT8 graphs load with no special flags; `onnxruntime-android` (MIT) from Maven. |
 | `MainActivity.kt` | Two pages: the voices (search, chips, tap to hear) and the setup (TTS settings, background permission, gear switch, downloads of the three engines and the 14 voice packs). |
 | `VoiceCatalog.kt` + `VoiceListAdapter.kt` | Search without accents and filters over 1090 voices; `RecyclerView` keeps only the visible rows. |
+| `SpeechFx.kt` | `reverb` / `radio` / `bright` for one utterance, asked for by the calling app. |
 | `ReadingState.kt` | Foreground service, notification and wake lock while reading. |
 
 ## Reading with the screen off
@@ -169,6 +170,45 @@ sentences; screen off, unplugged, battery saver, forced deep Doze):
 What this does not show: an emulator's processor never sleeps, so a disabled
 wake lock costs nothing there. On a phone it can stop the voice between two
 sentences. Battery managers that phone makers add are not covered either.
+
+## For apps that dub: a voice and an effect per line
+
+Everything goes through Android's `TextToSpeech`; there is nothing to link.
+
+```kotlin
+val tts = TextToSpeech(context, { status -> /* wait for SUCCESS */ }, "com.vinext.voice")
+
+fun say(text: String, voiceId: String, fx: String?, file: File, id: String) {
+    val params = Bundle()
+    params.putString("voiceName", voiceId)       // an id from tts.voices, e.g. "vieneu-turbo:Hải Đăng"
+    if (fx != null) params.putString("fx", fx)   // "reverb", "radio", "bright" or "reverb,bright"
+    tts.synthesizeToFile(text, params, file, id) // or tts.speak(text, QUEUE_ADD, params, id)
+}
+```
+
+* `fx` holds for this one utterance and adds to the voice's own colour, inside the
+  usual limits: `reverb` is a mix of at least 0.30 (an inner thought), `radio` the
+  telephone band, `bright` +3 dB. Unknown names are ignored.
+* The `HashMap` version of `speak()` only passes on keys that begin with the
+  engine's package: use `com.vinext.voice:fx` there.
+* `voiceName` is the key Android itself uses for `setVoice()`. It is not public
+  API; `tts.setVoice(voice)` before the line does the same.
+* All voices are in a hash map in memory, read when the service starts. The audio is cached
+  without its effect, so another effect on a sentence of the last minutes needs no
+  model. A new sentence with an effect starts to sound only when its first chunk
+  is complete.
+* One engine is in memory at a time. Characters of one engine follow each other
+  without loading anything; going from Turbo to Nano or Kokoro loads a model. For
+  a dialogue, take voices of one engine, or render one engine's lines first.
+* Call `tts.voices` once and keep the list: Android copies all 1090 voices each
+  time (89 ms on the Android 15 emulator, 578 ms on Android 14), and `tts.voice`
+  does that too.
+
+Tried with a separate app on emulators with Android 14 and 15: one sentence with
+Turbo took 3.6 to 4.1 s, the same with another effect 0.03 to 0.2 s. A line of
+another Turbo character took 1.3 to 1.9 s, and roughly 1 s more after a change of
+engine. The heat rule was tried there too, by setting the battery's temperature: 38.5 °C
+Turbo, 39.0, 38.0 and 37.1 °C Nano, 36.5 °C Turbo again.
 
 ## The voice list in numbers
 

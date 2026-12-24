@@ -45,6 +45,8 @@ data class VoiceDsp(
     }
 
     companion object {
+        const val MAX_BRIGHTNESS_DB = 6.0
+
         /** Parse and clamp to SAFE_DSP_LIMITS, like `voice_fx.clamp_seed`. */
         fun fromSeed(o: JSONObject): VoiceDsp {
             fun value(key: String, normal: Double, min: Double, max: Double): Double =
@@ -52,7 +54,7 @@ data class VoiceDsp(
             return VoiceDsp(
                 pitchSemitones = value("pitch_st", 0.0, -6.0, 6.0),
                 speed = value("speed", 1.0, 0.80, 1.25),
-                brightnessDb = value("brightness_db", 0.0, -6.0, 6.0),
+                brightnessDb = value("brightness_db", 0.0, -MAX_BRIGHTNESS_DB, MAX_BRIGHTNESS_DB),
                 reverbMix = value("reverb_mix", 0.0, 0.0, 0.45),
                 radio = o.optBoolean("radio", false),
             )

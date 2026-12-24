@@ -1,0 +1,214 @@
+package com.vinext.voice
+
+import com.vinext.voice.BatteryPolicy.Tier
+import com.vinext.voice.SpeechEngine.Outcome
+import com.vinext.voice.SpeechFx.BRIGHT
+import com.vinext.voice.SpeechFx.RADIO
+import com.vinext.voice.SpeechFx.REVERB
+import com.vinext.voice.synth.Pcm
+import com.vinext.voice.synth.VoiceDsp
+import org.json.JSONObject
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.Collections
+import kotlin.math.abs
+import kotlin.math.sin
+
+/** What a dubbing app does: another character and another effect per line. */
+class SpeechFxTest {
+
+    @get:Rule
+    val tmp = TemporaryFolder()
+
+    private val registry = VoiceRegistry.fromJson(TestIo.asset("voices/registry.json").readText())
+    private val log: MutableList<String> = Collections.synchronizedList(ArrayList())
+    private var loads = 0
+    private var renders = 0
+
+    /** Two pieces of a tone, loud and with a NaN in it. */
+    private inner class Tone : SpeechModel {
+        override fun render(request: SpeechModel.Request, emit: (FloatArray) -> Unit): Boolean {
+            log += "render on ${Thread.currentThread().name}"
+            renders++
+            repeat(2) { emit(FloatArray(9_000) { i -> if (i == 77) Float.NaN else 0.95f * sin(i * 0.11f) }) }
+            return true
+        }
+
+        override fun close() = Unit
+    }
+
+    private class Out : SpeechSink {
+        val pcm = ByteArrayOutputStream()
+        val samples get() = Pcm.fromPcm16(pcm.toByteArray())
+        override fun start(sampleRate: Int) = true
+        override fun write(pcm: ByteArray) = true.also { this.pcm.write(pcm, 0, pcm.size) }
+    }
+
+    private val engine by lazy {
+        SpeechEngine(
+            registry = registry,
+            pronunciation = Pronunciation(emptyMap()),
+            store = ModelStore(File(tmp.root, "models")),
+            cache = LruArtifactCache(File(tmp.root, "cache"), 50_000_000),
+            prioritize = { log += "prioritize $it on ${Thread.currentThread().name}" },
+        ) { id, _ ->
+            log += "load $id on ${Thread.currentThread().name}"
+            loads++
+            Tone()
+        }
+    }
+
+    private fun install(id: String, content: String = "x") {
+        val file = File(tmp.root, "src-$id.json").apply { writeText(content) }
+        val spec = ModelStore.FileSpec("$id.json", file.toURI().toURL().toString())
+        engine.store.register(ModelStore.EngineSpec(id, "Apache-2.0", "test", listOf(spec)))
+        engine.store.download(id)
+    }
+
+    private fun installAllPacks() =
+        registry.packs.forEach { install(it.id, TestIo.repoFile(it.file).readText()) }
+
+    private fun say(voice: SpeechVoice, vararg fx: SpeechFx, tier: Tier = Tier.TURBO) = Out().also {
+        assertEquals(Outcome.DONE, engine.speak("Mình phải làm sao đây?", SpeechFx.apply(fx.toSet(), voice), it, tier = tier))
+    }
+
+    @Test
+    fun readsTheParameterOfTheRequest() {
+        fun of(vararg params: Pair<String, String>) = SpeechFx.of(params.toMap()::get)
+        assertEquals(emptySet<SpeechFx>(), of())
+        assertEquals(emptySet<SpeechFx>(), of("voiceName" to "reverb"))
+        assertEquals(setOf(REVERB), of("fx" to "reverb"))
+        assertEquals(setOf(RADIO), of("fx" to "radio"))
+        assertEquals(setOf(BRIGHT), of("fx" to "bright"))
+        assertEquals("the HashMap version of speak()", setOf(RADIO), of("com.vinext.voice:fx" to "radio"))
+    }
+
+    @Test
+    fun severalEffectsAndOddSpellings() {
+        assertEquals(setOf(REVERB, BRIGHT), SpeechFx.parse(" Bright + REVERB "))
+        assertEquals(setOf(REVERB, RADIO), SpeechFx.parse("reverb,radio,reverb"))
+        assertEquals("unknown names are skipped", setOf(RADIO), SpeechFx.parse("echo;radio"))
+        for (none in listOf(null, "", "none", "reverberation", "\u0000", "🎧", "x".repeat(100_000))) {
+            assertEquals(emptySet<SpeechFx>(), SpeechFx.parse(none))
+        }
+    }
+
+    @Test
+    fun effectsAddToTheVoiceAndStayInItsLimits() {
+        val entry = registry.voices.first()
+        fun dsp(own: VoiceDsp, vararg fx: SpeechFx) = SpeechFx.apply(fx.toSet(), SpeechVoice(entry, own)).dsp
+        val plain = SpeechVoice(entry, VoiceDsp())
+        assertSame(plain, SpeechFx.apply(emptySet(), plain))
+        assertEquals(VoiceDsp(reverbMix = 0.30), dsp(VoiceDsp(), REVERB))
+        assertEquals("a hall stays a hall", 0.45, dsp(VoiceDsp(reverbMix = 0.45), REVERB).reverbMix, 0.0)
+        assertEquals(6.0, dsp(VoiceDsp(brightnessDb = 5.5), BRIGHT).brightnessDb, 0.0)
+        val low = VoiceDsp(pitchSemitones = -4.0, speed = 0.9)
+        assertEquals(low.copy(radio = true), dsp(low, RADIO))
+    }
+
+    @Test
+    fun anEffectIsHeardAndNeedsNoSecondRendering() {
+        install("vieneu-turbo")
+        val voice = engine.defaultVoice
+        val plain = say(voice)
+        val heard = listOf(arrayOf(REVERB), arrayOf(RADIO), arrayOf(BRIGHT), arrayOf(REVERB, RADIO, BRIGHT)).map { say(voice, *it) }
+        assertEquals("one rendering for five versions", 1, renders)
+        val all = heard + plain
+        assertEquals("all differ", 5, all.map { it.pcm.toByteArray().toList() }.toSet().size)
+        for (out in all) {
+            assertEquals(plain.pcm.size(), out.pcm.size())
+            assertTrue(out.samples.all { abs(it) <= 0.999f })
+        }
+        assertArrayEquals("no effect is left behind", plain.pcm.toByteArray(), say(voice).pcm.toByteArray())
+    }
+
+    /** The first time and from the cache: the same bytes, for plain and coloured voices. */
+    @Test
+    fun aCachedEffectSoundsLikeTheFirst() {
+        install("vieneu-turbo")
+        val first = say(engine.defaultVoice, REVERB)
+        assertArrayEquals(first.pcm.toByteArray(), say(engine.defaultVoice, REVERB).pcm.toByteArray())
+        assertEquals(1, renders)
+    }
+
+    @Test
+    fun theEffectSurvivesTheChangeToNano() {
+        install("vieneu-nano")
+        val thinking = SpeechFx.apply(setOf(REVERB), engine.defaultVoice)
+        val stand = engine.voiceFor(thinking, Tier.NANO, adaptive = true)!!
+        assertEquals("vieneu-nano", stand.engine)
+        assertEquals(0.30, stand.dsp.reverbMix, 0.0)
+        // Remembered, but not together with the effect of an earlier line.
+        assertEquals(VoiceDsp(), engine.voiceFor(engine.defaultVoice, Tier.NANO, adaptive = true)!!.dsp)
+    }
+
+    /** The threads of ONNX Runtime inherit the priority of the one that loads. */
+    @Test
+    fun thePriorityIsSetBeforeTheModelLoads() {
+        install("vieneu-nano")
+        say(engine.defaultVoice, tier = Tier.NANO)
+        val on = "on vinext-render"
+        assertEquals(listOf("prioritize vieneu-nano $on", "load vieneu-nano $on", "render $on"), log)
+        install("vieneu-turbo")
+        say(engine.defaultVoice)
+        assertEquals("prioritize vieneu-turbo $on", log[3])
+    }
+
+    @Test
+    fun aThousandCharactersTakeTurns() {
+        installAllPacks()
+        install("vieneu-turbo")
+        engine.warmUp()
+        val ids = engine.voices().map { it.id }
+        assertEquals(1090, ids.size)
+        val cast = ids.shuffled(kotlin.random.Random(3))
+        val lists = registry.packs.map { JSONObject(TestIo.repoFile(it.file).readText()).getJSONArray("voices") }
+        fun millis(n: Int, lookUp: (String) -> Any?): Double {
+            repeat(2) { cast.take(n).forEach { id -> assertNotNull(lookUp(id)) } } // warm the JVM up
+            val start = System.nanoTime()
+            cast.take(n).forEach { lookUp(it) }
+            return (System.nanoTime() - start) / 1e6 / n
+        }
+        val all = engine.voices()
+        val json = millis(300) { id ->
+            lists.firstNotNullOfOrNull { l -> (0 until l.length()).firstOrNull { l.getJSONObject(it).getString("id") == id } }
+                ?: registry.byId(id)
+        }
+        val scan = millis(1090) { id -> all.firstOrNull { it.id == id } }
+        val map = millis(1090) { engine.resolve(it, "vi") }
+        println("finding a voice by name: JSON %.5f ms, list %.5f ms, hash map %.5f ms".format(json, scan, map))
+        assertTrue("$map", map < 0.1)
+
+        // Thirty characters of one engine, an effect on every second line.
+        val vi = cast.mapNotNull(engine::voice).filter { it.engine == "vieneu-turbo" }.take(30)
+        vi.forEachIndexed { i, v -> if (i % 2 == 0) say(v) else say(v, REVERB) }
+        assertEquals("the model stays loaded", 1, loads)
+        assertFalse(engine.voices().any { it.id !in ids })
+    }
+
+    /** Hot phone: every Turbo voice needs a Nano speaker, for every sentence. */
+    @Test
+    fun aStandInIsFoundOnce() {
+        installAllPacks()
+        install("vieneu-nano")
+        val turbo = engine.voices().filter { it.engine == "vieneu-turbo" }
+        fun round(): Double {
+            val start = System.nanoTime()
+            turbo.forEach { assertNotNull(engine.voiceFor(it, Tier.NANO, adaptive = true)) }
+            return (System.nanoTime() - start) / 1e6 / turbo.size
+        }
+        val first = round()
+        val then = round()
+        println("a Nano speaker for a Turbo voice: first %.4f ms, then %.4f ms".format(first, then))
+        assertTrue(then < 0.1)
+    }
+}

@@ -21,9 +21,9 @@ cách apps dùng Google TTS. `android.intent.action.TTS_SERVICE` +
 ## Chế độ
 
 * **Chất lượng**: luôn Turbo. **Nhanh**: luôn Nano, 8 bước.
-* **Tự động**: Turbo; chuyển sang Nano khi pin dưới 20%, bật tiết kiệm pin, máy
-  yếu (32-bit, dưới 6 nhân, RAM dưới khoảng 4 GB) hoặc hai đoạn liên tiếp tạo chậm
-  hơn tốc độ đọc. Nano vẫn chậm thì giảm còn 8 bước.
+* **Tự động**: Turbo; chuyển sang Nano khi pin dưới 20%, pin nóng từ 39°C
+  (nguội dưới 37°C mới quay lại Turbo), bật tiết kiệm pin, máy yếu (32-bit, dưới
+  6 nhân, RAM dưới khoảng 4 GB) hoặc hai đoạn liên tiếp tạo chậm hơn tốc độ đọc. Nano vẫn chậm thì giảm còn 8 bước.
 * Engine cần dùng chưa tải thì engine tiếng Việt còn lại đọc thay, ưu tiên giọng
   trùng tên. Kokoro không bị ảnh hưởng bởi chế độ.
 
@@ -113,6 +113,8 @@ gradle -p android testPlainDebugUnitTest
   đến `release()` cuối, không bao giờ giật file khỏi phiên đang phát) +
   **disaster #4 Kotlin** (LicenseGuard chặn CC-BY-NC trước khi ghi disk) +
   download `file://` thật + SHA-256 + LRU close-on-evict.
+* `BatteryPolicyTest` — pin nóng: ngưỡng 39°C / 37°C, cảm biến hỏng, một đêm quanh 39°C.
+* `SpeechFxTest` — tham số `fx`, cache khi đổi hiệu ứng, 1090 giọng thay phiên.
 * `BlackSwanTest` — tìm trên 1090 giọng, tải và xóa gói dồn dập trong khi đọc và khi
   bộ đếm 30 giây đang chạy, cập nhật gói cũ, 1000 seed với tín hiệu bất thường.
 * `OrtBackendTest` — **disaster #3** (thiếu NNAPI/NPU → probe trả `false`,
@@ -162,7 +164,8 @@ android/
         │       ├── SpeechPlan.kt / IntlPlan.kt / ViNormalizer.kt / ViNumbers.kt
         │       ├── VoiceCatalog.kt / VoiceListAdapter.kt (tìm, lọc, danh sách giọng)
         │       ├── ReadingState.kt           (thông báo và wake lock khi đang đọc)
-        │       ├── EngineMode.kt / DeviceState.kt (chọn Turbo hay Nano)
+        │       ├── EngineMode.kt / BatteryPolicy.kt / DeviceState.kt (chọn Turbo hay Nano)
+        │       ├── SpeechFx.kt               (hiệu ứng từng câu cho app thuyết minh)
         │       ├── Router.kt / Chunker.kt / VoiceRegistry.kt
         │       ├── g2p/                      (tiếng Việt, IntlG2p cho 8 ngôn ngữ Kokoro)
         │       └── synth/                    (Turbo, Nano, Kokoro, DSP, PCM)

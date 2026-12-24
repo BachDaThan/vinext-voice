@@ -2,6 +2,8 @@ package com.vinext.voice
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
@@ -18,6 +20,12 @@ class DeviceState(context: Context) {
     val powerSave: Boolean =
         (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isPowerSaveMode == true
 
+    /** The last battery broadcast is kept by Android: nothing to listen to. */
+    val hot: Boolean = heat.isHot(
+        context.applicationContext.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            ?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE),
+    )
+
     /** 64-bit, 6 cores and "4 GB" (the kernel keeps a part of it for itself). */
     val strong: Boolean =
         (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.let { am ->
@@ -28,10 +36,13 @@ class DeviceState(context: Context) {
         } ?: false
 
     val tier: BatteryPolicy.Tier
-        get() = BatteryPolicy.choose(mode, batteryPct, powerSave, strong)
+        get() = BatteryPolicy.choose(mode, batteryPct, powerSave, strong, hot)
 
     companion object {
         const val PREFS_NAME = "vinext_voice"
         const val PREF_MODE = "mode"
+
+        /** Remembers between requests that the phone is still cooling down. */
+        private val heat = HeatGuard()
     }
 }

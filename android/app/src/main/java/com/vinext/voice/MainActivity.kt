@@ -208,6 +208,7 @@ class MainActivity : Activity() {
                     device.mode == EngineMode.FORCE_TURBO -> R.string.mode_status_quality
                     device.mode == EngineMode.FORCE_NANO -> R.string.mode_status_fast
                     !device.strong -> R.string.mode_status_auto_weak
+                    device.hot -> R.string.mode_status_auto_hot
                     device.tier == BatteryPolicy.Tier.NANO -> R.string.mode_status_auto_saving
                     else -> R.string.mode_status_auto
                 },

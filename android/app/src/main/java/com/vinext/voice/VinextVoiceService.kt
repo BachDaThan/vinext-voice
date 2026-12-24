@@ -33,6 +33,7 @@ class VinextVoiceService : TextToSpeechService() {
         engine = SpeechEngine.get(this)
         super.onCreate()
         engine.addIdleListener(onIdle)
+        engine.warmUp()
     }
 
     override fun onDestroy() {
@@ -103,8 +104,16 @@ class VinextVoiceService : TextToSpeechService() {
 
     // ----------------------------------------------------------- voice listing
 
-    override fun onGetVoices(): List<Voice> =
-        engine.voices().map { it.entry.toAndroidVoice(installed = engine.canSpeak(it)) }
+    /** Kept until an engine or a pack comes or goes: clients ask often. */
+    @Volatile
+    private var listed: Pair<Long, List<Voice>>? = null
+
+    override fun onGetVoices(): List<Voice> {
+        val version = engine.store.version // before the voices, so a change is seen next time
+        listed?.takeIf { it.first == version }?.let { return it.second }
+        return engine.voices().map { it.entry.toAndroidVoice(installed = engine.canSpeak(it)) }
+            .also { listed = version to it }
+    }
 
     override fun onIsValidVoiceName(voiceName: String?): Int = onLoadVoice(voiceName)
 
@@ -173,9 +182,10 @@ class VinextVoiceService : TextToSpeechService() {
             }
         }
 
+        val fx = SpeechFx.of { request.params?.getString(it) }
         val device = DeviceState(this)
         val outcome = engine.speak(
-            text, voice, sink,
+            text, SpeechFx.apply(fx, voice), sink,
             rate = request.speechRate / 100.0, // 100 = normal
             pitch = request.pitch / 100.0,
             tier = device.tier,
