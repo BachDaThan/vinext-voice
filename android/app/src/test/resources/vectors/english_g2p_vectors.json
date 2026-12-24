@@ -1,0 +1,317 @@
+{
+ "schema": "vinext-voice.vectors/1",
+ "kind": "english_g2p",
+ "source": "misaki 0.9.4 with spaCy en_core_web_sm",
+ "sentences": [
+  {
+   "text": "Hello there, my name is Alice, and I am reading this story to you.",
+   "us": "həlˈO ðˈɛɹ, mI nˈAm ɪz ˈælɪs, ænd ˌI ɐm ɹˈidɪŋ ðɪs stˈɔɹi tə ju.",
+   "gb": "həlˈQ ðˈɛː, mI nˈAm ɪz ˈalɪs, and ˌI ɐm ɹˈiːdɪŋ ðɪs stˈɔːɹi tə juː."
+  },
+  {
+   "text": "The old man walked slowly toward the river, where the boats were waiting.",
+   "us": "ði ˈOld mˈæn wˈɔkt slˈOli tˈɔɹd ðə ɹˈɪvəɹ, wˌɛɹ ðə bˈOts wɜɹ wˈATɪŋ.",
+   "gb": "ði ˈQld mˈan wˈɔːkt slˈQli təwˈɔːd ðə ɹˈɪvə, wˌɛː ðə bˈQts wɜː wˈAtɪŋ."
+  },
+  {
+   "text": "\"Who are you?\" she asked. \"I'm nobody,\" he said.",
+   "us": "“hˌu ɑɹ ju?” ʃi ˈæskt. “ˌIm nˈObˌɑdi,” hi sˈɛd.",
+   "gb": "“hˌuː ɑː juː?” ʃiː ˈɑːskt. “ˌIm nˈQbədi,” hiː sˈɛd."
+  },
+  {
+   "text": "It was the best of times, it was the worst of times.",
+   "us": "ˌɪt wʌz ðə bˈɛst ʌv tˈImz, ɪt wʌz ðə wˈɜɹst ʌv tˈImz.",
+   "gb": "ˌɪt wɒz ðə bˈɛst ɒv tˈImz, ɪt wɒz ðə wˈɜːst ɒv tˈImz."
+  },
+  {
+   "text": "He didn't know what to do, so he sat down and waited.",
+   "us": "hˌi dˈɪdᵊnt nˈO wˌʌt tə dˈu, sˌO hi sˈæt dˌWn ænd wˈATᵻd.",
+   "gb": "hˌiː dˈɪdᵊnt nˈQ wˌɒt tə dˈuː, sˌQ hiː sˈat dˌWn and wˈAtɪd."
+  },
+  {
+   "text": "Chapter 12: The Dragon's Lair",
+   "us": "ʧˈæptəɹ twˈɛlv: ðə dɹˈæɡənz lˈɛɹ",
+   "gb": "ʧˈaptə twˈɛlv: ðə dɹˈaɡᵊnz lˈɛː"
+  },
+  {
+   "text": "In 1995, the company had 1,234 employees and made $3.5 million.",
+   "us": "ɪn nˌIntˈin nˈIndi fˈIv, ðə kˈʌmpᵊni hæd wˈʌn θˈWzᵊnd tˈu hˈʌndɹəd θˈɜɹTi fˈɔɹ ˌɛmplˌYˈiz ænd mˌAd θɹˈi pYnt fˈIv mˈɪljᵊn dˈɑləɹz.",
+   "gb": "ɪn nˌIntˈiːn nˈInti fˈIv, ðə kˈʌmpᵊni had wˈʌn θˈWzᵊnd tˈuː hˈʌndɹəd θˈɜːti fˈɔː ˌɛmplYˈiːz and mˌAd θɹˈiː pYnt fˈIv mˈɪljən dˈɒləz."
+  },
+  {
+   "text": "The meeting starts at 10:30 on March 21st, 2026.",
+   "us": "ðə mˈiTɪŋ stˈɑɹts æt tˈɛn❓ θˈɜɹTi ˌɔn mˈɑɹʧ twˈɛnti fˈɜɹst, twˈɛnti twˈɛnti sˈɪks.",
+   "gb": "ðə mˈiːtɪŋ stˈɑːts at tˈɛn❓ θˈɜːti ˌɒn mˈɑːʧ twˈɛnti fˈɜːst, twˈɛnti twˈɛnti sˈɪks.",
+   "misaki_gap": true
+  },
+  {
+   "text": "She used to live in New York, but now she lives in London.",
+   "us": "ʃˌi jˈust tə lˈɪv ɪn nˈu jˈɔɹk, bˌʌt nˈW ʃi lˈɪvz ɪn lˈʌndən.",
+   "gb": "ʃˌiː jˈuːst tə lˈɪv ɪn njˈuː jˈɔːk, bˌʌt nˈW ʃiː lˈɪvz ɪn lˈʌndən."
+  },
+  {
+   "text": "I can't believe it's already over!",
+   "us": "ˌI kˈænt bəlˈiv ɪts ˌɔlɹˈɛdi ˈOvəɹ!",
+   "gb": "ˌI kˈɑːnt bɪlˈiːv ɪts ɔːlɹˈɛdi ˈQvə!"
+  },
+  {
+   "text": "They have read the book, and I will read it tomorrow.",
+   "us": "ðˌA hæv ɹˈɛd ðə bˈʊk, ænd ˌI wɪl ɹˈid ɪt təmˈɑɹO.",
+   "gb": "ðˌA hav ɹˈɛd ðə bˈʊk, and ˌI wɪl ɹˈiːd ɪt tʊmˈɒɹQ."
+  },
+  {
+   "text": "The well-known author signed over 200 copies.",
+   "us": "ðə wˌɛlnˈOn ˈɔθəɹ sˈInd ˈOvəɹ tˈu hˈʌndɹəd kˈɑpiz.",
+   "gb": "ðə wˌɛlnˈQn ˈɔːθə sˈInd ˈQvə tˈuː hˈʌndɹəd kˈɒpiz."
+  },
+  {
+   "text": "Don't close the door; I'm standing close to it.",
+   "us": "dˈOnt klˈOz ðə dˈɔɹ; ˌIm stˈændɪŋ klˈOs tʊ ɪt.",
+   "gb": "dˈQnt klˈQz ðə dˈɔː; ˌIm stˈandɪŋ klˈQs tʊ ɪt."
+  },
+  {
+   "text": "We need to record a new record before Friday.",
+   "us": "wˌi nˈid tə ɹəkˈɔɹd ɐ nˈu ɹˈɛkəɹd bəfˈɔɹ fɹˈIdˌA.",
+   "gb": "wˌiː nˈiːd tə ɹɪkˈɔːd ɐ njˈuː ɹˈɛkɔːd bɪfˈɔː fɹˈIdA."
+  },
+  {
+   "text": "The wind was strong enough to wind the rope around the pole.",
+   "us": "ðə wˈɪnd wʌz stɹˈɔŋ ɪnˈʌf tə wˈInd ðə ɹˈOp əɹˈWnd ðə pˈOl.",
+   "gb": "ðə wˈɪnd wɒz stɹˈɒŋ ɪnˈʌf tə wˈInd ðə ɹˈQp əɹˈWnd ðə pˈQl."
+  },
+  {
+   "text": "NASA and the FBI refused to comment.",
+   "us": "nˈæsə ænd ði ˌɛfbˌiˈI ɹəfjˈuzd tə kˈɑmˌɛnt.",
+   "gb": "nˈasə and ði ˌɛfbˌiːˈI ɹɪfjˈuːzd tə kˈɒmɛnt."
+  },
+  {
+   "text": "He gave her a tear-stained letter, and a tear ran down her cheek.",
+   "us": "hˌi ɡˈAv hɜɹ ɐ tˈɪɹstAnd lˈɛTəɹ, ænd ɐ tˈɪɹ ɹˈæn dˌWn hɜɹ ʧˈik.",
+   "gb": "hˌiː ɡˈAv hɜː ɐ tˈɪəstAnd lˈɛtə, and ɐ tˈɪə ɹˈan dˌWn hɜː ʧˈiːk."
+  },
+  {
+   "text": "\"Give me the sword,\" the knight demanded, \"or you will regret it.\"",
+   "us": "“ɡˈɪv mˌi ðə sˈɔɹd,” ðə nˈIt dəmˈændᵻd, “ɔɹ ju wɪl ɹəɡɹˈɛt ɪt.”",
+   "gb": "“ɡˈɪv mˌiː ðə sˈɔːd,” ðə nˈIt dɪmˈɑːndɪd, “ɔː juː wɪl ɹɪɡɹˈɛt ɪt.”"
+  },
+  {
+   "text": "There were 3 apples, 15 oranges and 101 bananas on the table.",
+   "us": "ðˌɛɹ wɜɹ θɹˈi ˈæpᵊlz, fˌɪftˈin ˈɔɹᵊnʤᵻz ænd wˈʌn hˈʌndɹəd wˈʌn bənˈænəz ˌɔn ðə tˈAbᵊl.",
+   "gb": "ðˌɛː wɜː θɹˈiː ˈapᵊlz, fˌɪftˈiːn ˈɒɹɪnʤɪz and wˈʌn hˈʌndɹəd wˈʌn bənˈɑːnəz ˌɒn ðə tˈAbᵊl."
+  },
+  {
+   "text": "The 2nd floor is closed until the 1980s wing is repaired.",
+   "us": "ðə sˈɛkənd flˈɔɹ ɪz klˈOzd ˌʌntˈɪl ðə nˌIntˈin ˈATiz wˈɪŋ ɪz ɹəpˈɛɹd.",
+   "gb": "ðə sˈɛkᵊnd flˈɔː ɪz klˈQzd əntˈɪl ðə nˌIntˈiːn ˈAtiz wˈɪŋ ɪz ɹɪpˈɛːd."
+  },
+  {
+   "text": "Is this the way to the station?",
+   "us": "ˌɪz ðɪs ðə wˈA tə ðə stˈAʃən?",
+   "gb": "ˌɪz ðɪs ðə wˈA tə ðə stˈAʃᵊn?"
+  },
+  {
+   "text": "What are you looking at?",
+   "us": "wˌʌt ɑɹ ju lˈʊkɪŋ æt?",
+   "gb": "wˌɒt ɑː juː lˈʊkɪŋ at?"
+  },
+  {
+   "text": "I don't think so, he replied; however, that is not the point.",
+   "us": "ˌI dˈOnt θˈɪŋk sˌO, hi ɹᵻplˈId; hWˈɛvəɹ, ðˈæt ɪz nˌɑt ðə pˈYnt.",
+   "gb": "ˌI dˈQnt θˈɪŋk sˌQ, hiː ɹɪplˈId; hWˈɛvə, ðˈat ɪz nˌɒt ðə pˈYnt."
+  },
+  {
+   "text": "The temperature fell to -5 degrees overnight.",
+   "us": "ðə tˈɛmpɹəʧəɹ fˈɛl tə mˈInəs fˈIv dəɡɹˈiz ˌOvəɹnˈIt.",
+   "gb": "ðə tˈɛmpɹɪʧə fˈɛl tə mˈInəs fˈIv dɪɡɹˈiːz ˌQvənˈIt."
+  },
+  {
+   "text": "Mr. Smith and Dr. Jones met Mrs. Brown at St. Mary's church.",
+   "us": "mˈɪstəɹ smˈɪθ ænd dˈɑktəɹ ʤˈOnz mˈɛt mˈɪsɪz bɹˈWn æt ❓ mˈɛɹiz ʧˈɜɹʧ.",
+   "gb": "mˈɪstə smˈɪθ and dˈɒktə ʤˈQnz mˈɛt mˈɪsɪz bɹˈWn at ❓ mˈɛːɹiz ʧˈɜːʧ.",
+   "misaki_gap": true
+  },
+  {
+   "text": "Everyone was running, screaming, and crying.",
+   "us": "ˈɛvɹiwən wʌz ɹˈʌnɪŋ, skɹˈimɪŋ, ænd kɹˈIɪŋ.",
+   "gb": "ˈɛvɹɪwʌn wɒz ɹˈʌnɪŋ, skɹˈiːmɪŋ, and kɹˈIɪŋ."
+  },
+  {
+   "text": "The magician's assistants disappeared into the darkness.",
+   "us": "ðə məʤˈɪʃənz əsˈɪstᵊnts dˌɪsəpˈɪɹd ˈɪntu ðə dˈɑɹknəs.",
+   "gb": "ðə məʤˈɪʃᵊnz əsˈɪstᵊnts dˌɪsəpˈɪəd ˈɪntuː ðə dˈɑːknəs."
+  },
+  {
+   "text": "A small object flew past, and nobody could object.",
+   "us": "ɐ smˈɔl ˈɑbʤəkt flˈu pˈæst, ænd nˈObˌɑdi kʊd əbʤˈɛkt.",
+   "gb": "ɐ smˈɔːl ˈɒbʤɛkt flˈuː pˈɑːst, and nˈQbədi kʊd əbʤˈɛkt."
+  },
+  {
+   "text": "The soldiers deserted the desert camp.",
+   "us": "ðə sˈOlʤəɹz dəzˈɜɹTᵻd ðə dˈɛzəɹt kˈæmp.",
+   "gb": "ðə sˈQlʤəz dɪzˈɜːtɪd ðə dˈɛzət kˈamp."
+  },
+  {
+   "text": "Please refuse the refuse that they present as a present.",
+   "us": "plˈiz ɹəfjˈuz ðə ɹˈɛfjˌus ðæt ðA pɹizˈɛnt æz ɐ pɹˈɛzᵊnt.",
+   "gb": "plˈiːz ɹɪfjˈuːz ðə ɹˈɛfjuːs ðat ðA pɹɪzˈɛnt az ɐ pɹˈɛzᵊnt."
+  },
+  {
+   "text": "His heart was beating faster than ever before.",
+   "us": "hˌɪz hˈɑɹt wʌz bˈiTɪŋ fˈæstəɹ ðən ˈɛvəɹ bəfˈɔɹ.",
+   "gb": "hˌɪz hˈɑːt wɒz bˈiːtɪŋ fˈɑːstə ðən ˈɛvə bɪfˈɔː."
+  },
+  {
+   "text": "You should have seen the look on his face.",
+   "us": "jˌu ʃˌʊd hæv sˈin ðə lˈʊk ˌɔn hɪz fˈAs.",
+   "gb": "jˌuː ʃˌʊd hav sˈiːn ðə lˈʊk ˌɒn hɪz fˈAs."
+  },
+  {
+   "text": "The girls' dresses were beautifully decorated.",
+   "us": "ðə ɡˈɜɹlz dɹˈɛsᵻz wɜɹ bjˈuTəfəli dˈɛkəɹˌATᵻd.",
+   "gb": "ðə ɡˈɜːlz dɹˈɛsɪz wɜː bjˈuːtɪfʊli dˈɛkəɹAtɪd."
+  },
+  {
+   "text": "Artificial intelligence is changing the world.",
+   "us": "ˌɑɹTəfˈɪʃᵊl ɪntˈɛləʤᵊns ɪz ʧˈAnʤɪŋ ðə wˈɜɹld.",
+   "gb": "ˌɑːtɪfˈɪʃl ɪntˈɛlɪʤᵊns ɪz ʧˈAnʤɪŋ ðə wˈɜːld."
+  },
+  {
+   "text": "She whispered something that I could not hear.",
+   "us": "ʃˌi wˈɪspəɹd sˈʌmθˌɪŋ ðæt ˌI kʊd nˌɑt hˈɪɹ.",
+   "gb": "ʃˌiː wˈɪspəd sˈʌmθɪŋ ðat ˌI kʊd nˌɒt hˈɪə."
+  },
+  {
+   "text": "50% of the people agreed & the rest walked away.",
+   "us": "fˈɪfti pəɹsˈɛnt ʌv ðə pˈipᵊl əɡɹˈid ænd ðə ɹˈɛst wˈɔkt əwˈA.",
+   "gb": "fˈɪfti pəsˈɛnt ɒv ðə pˈiːpᵊl əɡɹˈiːd and ðə ɹˈɛst wˈɔːkt əwˈA."
+  },
+  {
+   "text": "The price rose from £20 to €35.50 in one week.",
+   "us": "ðə pɹˈIs ɹˈOz fɹʌm twˈɛnti pˈWndz tə θˈɜɹTi fˈIv jˈʊɹOz ænd fˈɪfti sˈɛnts ɪn wˈʌn wˈik.",
+   "gb": "ðə pɹˈIs ɹˈQz fɹɒm twˈɛnti pˈWndz tə θˈɜːti fˈIv jˈʊəɹQz and fˈɪfti sˈɛnts ɪn wˈʌn wˈiːk."
+  },
+  {
+   "text": "Far away, beyond the mountains, a wolf howled at the moon.",
+   "us": "fˈɑɹ əwˈA, bijˈɑnd ðə mˈWntᵊnz, ɐ wˈʊlf hˈWld æt ðə mˈun.",
+   "gb": "fˈɑː əwˈA, bɪjˈɒnd ðə mˈWntɪnz, ɐ wˈʊlf hˈWld at ðə mˈuːn."
+  },
+  {
+   "text": "He opened the box: inside, there was an ancient, rusted key.",
+   "us": "hˌi ˈOpᵊnd ðə bˈɑks: ɪnsˈId, ðɛɹ wʌz ɐn ˈAnʧənt, ɹˈʌstᵻd kˈi.",
+   "gb": "hˌiː ˈQpᵊnd ðə bˈɒks: ˌɪnsˈId, ðɛː wɒz ɐn ˈAnʃᵊnt, ɹˈʌstɪd kˈiː."
+  },
+  {
+   "text": "\"Run!\" shouted the captain. \"They're coming!\"",
+   "us": "“ɹˈʌn!” ʃˈWTᵻd ðə kˈæptᵊn. “ðˌɛɹ kˈʌmɪŋ!”",
+   "gb": "“ɹˈʌn!” ʃˈWtɪd ðə kˈaptɪn. “ðˌɛː kˈʌmɪŋ!”"
+  },
+  {
+   "text": "I'd rather stay here than go with them.",
+   "us": "ˌId ɹˈæðəɹ stˈA hˈɪɹ ðən ɡˌO wɪð ðˌɛm.",
+   "gb": "ˌId ɹˈɑːðə stˈA hˈɪə ðən ɡˌQ wɪð ðˌɛm."
+  },
+  {
+   "text": "The king's daughter was the most beautiful woman in the land.",
+   "us": "ðə kˈɪŋz dˈɔTəɹ wʌz ðə mˈOst bjˈuTəfəl wˈʊmən ɪn ðə lˈænd.",
+   "gb": "ðə kˈɪŋz dˈɔːtə wɒz ðə mˈQst bjˈuːtɪfʊl wˈʊmən ɪn ðə lˈand."
+  },
+  {
+   "text": "Suddenly the lights went out, and all was silent.",
+   "us": "sˈʌdᵊnli ðə lˈIts wˈɛnt ˈWt, ænd ˈɔl wʌz sˈIlənt.",
+   "gb": "sˈʌdənli ðə lˈIts wˈɛnt ˈWt, and ˈɔːl wɒz sˈIlənt."
+  },
+  {
+   "text": "Xiao Yan clenched his fists and looked up at the towering mountain.",
+   "us": "klˈɛnʧt hɪz fˈɪsts ænd lˈʊkt ˌʌp æt ðə tˈWəɹɪŋ mˈWntᵊn.",
+   "gb": "klˈɛnʧt hɪz fˈɪsts and lˈʊkt ˌʌp at ðə tˈWəɹɪŋ mˈWntɪn.",
+   "misaki_gap": true
+  },
+  {
+   "text": "The cultivator absorbed the spiritual energy of heaven and earth.",
+   "us": "ðə kˈʌltəvˌATəɹ əbzˈɔɹbd ðə spˈɪɹəʧəwəl ˈɛnəɹʤi ʌv hˈɛvᵊn ænd ˈɜɹθ.",
+   "gb": "ðə kˈʌltɪvAtə əbzˈɔːbd ðə spˈɪɹɪʧʊəl ˈɛnəʤi ɒv hˈɛvᵊn and ˈɜːθ."
+  },
+  {
+   "text": "Your level has increased! Strength +5, Agility +3.",
+   "us": "jˌʊɹ lˈɛvᵊl hæz ɪnkɹˈist! stɹˈɛŋθ plˈʌs fˈIv, əʤˈɪləTi plˈʌs θɹˈi.",
+   "gb": "jˌɔː lˈɛvᵊl haz ɪnkɹˈiːst! stɹˈɛŋθ plˈʌs fˈIv, əʤˈɪlɪti plˈʌs θɹˈiː."
+  },
+  {
+   "text": "He had never been so frightened in his entire life.",
+   "us": "hˌi hæd nˈɛvəɹ bɪn sˌO fɹˈItnd ɪn hɪz əntˈIəɹ lˈIf.",
+   "gb": "hˌiː had nˈɛvə biːn sˌQ fɹˈItᵊnd ɪn hɪz ɪntˈIə lˈIf."
+  },
+  {
+   "text": "We'll meet again, my friend; that much I promise.",
+   "us": "wˌil mˈit əɡˈɛn, mI fɹˈɛnd; ðˈæt mˈʌʧ ˌI pɹˈɑməs.",
+   "gb": "wˌiːl mˈiːt əɡˈɛn, mI fɹˈɛnd; ðˈat mˈʌʧ ˌI pɹˈɒmɪs."
+  },
+  {
+   "text": "The children were playing in the garden when it started to rain.",
+   "us": "ðə ʧˈɪldɹᵊn wɜɹ plˈAɪŋ ɪn ðə ɡˈɑɹdən wˌɛn ɪt stˈɑɹTᵻd tə ɹˈAn.",
+   "gb": "ðə ʧˈɪldɹᵊn wɜː plˈAɪŋ ɪn ðə ɡˈɑːdᵊn wˌɛn ɪt stˈɑːtɪd tə ɹˈAn."
+  },
+  {
+   "text": "Nothing is impossible if you want it badly enough.",
+   "us": "nˈʌθɪŋ ɪz ɪmpˈɑsəbᵊl ɪf ju wˈɑnt ɪt bˈædli ɪnˈʌf.",
+   "gb": "nˈʌθɪŋ ɪz ɪmpˈɒsɪbᵊl ɪf juː wˈɒnt ɪt bˈadli ɪnˈʌf."
+  },
+  {
+   "text": "There's a time for everything.",
+   "us": "ðˌɛɹz ɐ tˈIm fɔɹ ˈɛvəɹiθˌɪŋ.",
+   "gb": "ðˌɛːz ɐ tˈIm fɔː ˈɛvɹɪθɪŋ."
+  },
+  {
+   "text": "The black cat jumped onto the table and knocked over the vase.",
+   "us": "ðə blˈæk kˈæt ʤˈʌmpt ˈɑntˌu ðə tˈAbᵊl ænd nˈɑkt ˈOvəɹ ðə vˈAs.",
+   "gb": "ðə blˈak kˈat ʤˈʌmpt ˈɒntuː ðə tˈAbᵊl and nˈɒkt ˈQvə ðə vˈɑːz."
+  },
+  {
+   "text": "Although it was late, the city was still full of life.",
+   "us": "ɔlðˈO ɪt wʌz lˈAt, ðə sˈɪTi wʌz stˈɪl fˈʊl ʌv lˈIf.",
+   "gb": "ɔːlðˈQ ɪt wɒz lˈAt, ðə sˈɪti wɒz stˈɪl fˈʊl ɒv lˈIf."
+  },
+  {
+   "text": "What an extraordinary idea!",
+   "us": "wˌʌt ɐn ɪkstɹˈɔɹdᵊnˌɛɹi Idˈiə!",
+   "gb": "wˌɒt ɐn ɪkstɹˈɔːdɪnəɹi Idˈɪə!"
+  },
+  {
+   "text": "He wound the bandage around the wound.",
+   "us": "hˌi wˈWnd ðə bˈændɪʤ əɹˈWnd ðə wˈund.",
+   "gb": "hˌiː wˈWnd ðə bˈandɪʤ əɹˈWnd ðə wˈuːnd."
+  },
+  {
+   "text": "The invalid's insurance was invalid.",
+   "us": "ði ˈɪnvəlɪdz ɪnʃˈʊɹəns wʌz ɪnvˈælɪd.",
+   "gb": "ði ˈɪnvəlɪdz ɪnʃˈʊəɹəns wɒz ɪnvˈalɪd."
+  },
+  {
+   "text": "I live near the theatre, where live music is played every night.",
+   "us": "ˌI lˈɪv nˌɪɹ ðə θˈiəTəɹ, wˌɛɹ lˈIv mjˈuzɪk ɪz plˈAd ˈɛvəɹi nˈIt.",
+   "gb": "ˌI lˈɪv nˌɪə ðə θˈɪətə, wˌɛː lˈIv mjˈuːzɪk ɪz plˈAd ˈɛvəɹi nˈIt."
+  },
+  {
+   "text": "They went into the office at 7 a.m. and left at 9 p.m.",
+   "us": "ðˌA wˈɛnt ˈɪntu ði ˈɔfəs æt sˈɛvən ˌAˈɛm ænd lˈɛft æt nˈIn pˌiˈɛm",
+   "gb": "ðˌA wˈɛnt ˈɪntuː ði ˈɒfɪs at sˈɛvᵊn ˌAˈɛm and lˈɛft at nˈIn pˌiːˈɛm"
+  },
+  {
+   "text": "Version 2.0 costs 19.99 dollars.",
+   "us": "vˈɜɹʒən tˈu kˈɔsts nˌIntˈin pYnt nˈIn nˈIn dˈɑləɹz.",
+   "gb": "vˈɜːʃᵊn tˈuː kˈɒsts nˌIntˈiːn pYnt nˈIn nˈIn dˈɒləz."
+  },
+  {
+   "text": "Go to www.example.com for details.",
+   "us": "ɡˌO tʊ ❓ɪɡzˈæmpəlkˌɑm fɔɹ dətˈAlz.",
+   "gb": "ɡˌQ tʊ ❓ɪɡzˈɑːmpᵊlkˌɒm fɔː dˈiːtAlz.",
+   "misaki_gap": true
+  },
+  {
+   "text": "Kokoro, Zarathustra and Quibblewick walked into Blorptown.",
+   "us": ", zˌɛɹəθˈustɹə ænd  wˈɔkt ˈɪntu .",
+   "gb": ", zˌaɹəθˈʊstɹə and  wˈɔːkt ˈɪntuː .",
+   "misaki_gap": true
+  }
+ ]
+}

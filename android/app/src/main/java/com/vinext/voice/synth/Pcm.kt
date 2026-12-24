@@ -43,6 +43,35 @@ object Pcm {
         return out
     }
 
+    /**
+     * How many samples to drop from the start of [wav], leaving [EDGE_KEEP_S]
+     * of silence; null when all of it is silent.
+     */
+    fun leadingSilence(wav: FloatArray, sampleRate: Int): Int? {
+        val win = maxOf(1, (WINDOW_S * sampleRate).toInt())
+        for (at in 0..wav.size - win step win) {
+            var sum = 0.0
+            for (i in at until at + win) sum += abs(wav[i])
+            if (sum / win > SILENCE) return maxOf(0, at - (EDGE_KEEP_S * sampleRate).toInt())
+        }
+        return null
+    }
+
+    /** Seconds of silence at the end of 16-bit [pcm]. */
+    fun trailingSilence(pcm: ByteArray, sampleRate: Int): Double {
+        val win = maxOf(1, (WINDOW_S * sampleRate).toInt())
+        var end = pcm.size / 2
+        while (end >= win) {
+            var sum = 0.0
+            for (i in end - win until end) {
+                sum += abs((pcm[2 * i + 1].toInt() shl 8) or (pcm[2 * i].toInt() and 0xFF))
+            }
+            if (sum / win > SILENCE * 32767) break
+            end -= win
+        }
+        return (pcm.size / 2 - end).toDouble() / sampleRate
+    }
+
     /** 16-bit little-endian PCM. */
     fun toPcm16(wav: FloatArray): ByteArray {
         val out = ByteArray(wav.size * 2)

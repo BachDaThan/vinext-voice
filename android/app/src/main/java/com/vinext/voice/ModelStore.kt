@@ -173,6 +173,11 @@ class ModelStore(
             var totalDone = 0L
             var totalDeclared = listed
             for (file in entry.spec.files) {
+                val dest = File(dir, file.name)
+                if (alreadyThere(file, dest)) {
+                    totalDone += file.size
+                    continue // left by a download that broke off later
+                }
                 val tmp = File(dir, "${file.name}.part")
                 val conn = URL(file.url).openConnection()
                 conn.connectTimeout = 15_000
@@ -212,7 +217,6 @@ class ModelStore(
                     tmp.delete()
                     throw StoreException("SHA-256 mismatch for ${file.name} (got $actual)")
                 }
-                val dest = File(dir, file.name)
                 if (dest.exists()) dest.delete()
                 if (!tmp.renameTo(dest)) {
                     // cross-device fallback: copy bytes then drop tmp
@@ -230,6 +234,21 @@ class ModelStore(
             }
             throw t
         }
+    }
+
+    private fun alreadyThere(file: FileSpec, dest: File): Boolean {
+        val expected = file.sha256 ?: return false
+        if (file.size <= 0 || dest.length() != file.size) return false
+        val digest = MessageDigest.getInstance("SHA-256")
+        dest.inputStream().use { input ->
+            val buf = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                digest.update(buf, 0, n)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }.equals(expected, ignoreCase = true)
     }
 
     // ------------------------------------------------------------- acquire

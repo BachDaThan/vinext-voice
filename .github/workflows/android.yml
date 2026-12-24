@@ -49,12 +49,25 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  nano-model:
-    # The real VieNeu Nano weights: the Kotlin port must render the same audio
-    # as the Python SDK. The WAV files it reads aloud are uploaded for listening.
+  model:
+    # The real weights: the Kotlin port must render the same audio as Python.
+    # The WAV files it reads aloud are uploaded for listening.
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: nano
+            test: NanoModelParityTest
+            packages: sea-g2p==0.13.0
+          - engine: turbo
+            test: TurboModelParityTest
+            packages: sea-g2p==0.13.0 tokenizers==0.22.1
+          - engine: kokoro
+            test: KokoroModelParityTest
+            packages: ""
     env:
-      VINEXT_NANO_DIR: ${{ github.workspace }}/nano-model
+      VINEXT_MODEL_DIR: ${{ github.workspace }}/model
     defaults:
       run:
         shell: bash # with pipefail, so `tee` does not hide a failure
@@ -70,23 +83,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Render the reference with the Python SDK
+      - name: Render the reference with Python
         run: |
           pip install --no-deps vieneu==3.9.0
-          pip install sea-g2p==0.13.0 numpy onnxruntime==1.20.0 huggingface_hub
-          python scripts/nano_reference.py "$VINEXT_NANO_DIR" 2>&1 | tee nano.log
+          pip install numpy onnxruntime==1.20.0 huggingface_hub ${{ matrix.packages }}
+          python scripts/${{ matrix.engine }}_reference.py "$VINEXT_MODEL_DIR" 2>&1 | tee model.log
       - name: Compare the Kotlin port
         run: |
-          gradle -p android testPlainDebugUnitTest --tests '*NanoModelParityTest' 2>&1 | tee nano.log
+          gradle -p android testPlainDebugUnitTest --tests '*.${{ matrix.test }}' 2>&1 | tee model.log
       - name: Report
         if: always()
         run: |
-          tail -n 40 nano.log | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=log::/'; echo
-          sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=nano-model::/' "$VINEXT_NANO_DIR/report.txt"
+          tail -n 40 model.log | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=log::/'; echo
+          sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=${{ matrix.engine }}::/' "$VINEXT_MODEL_DIR/report.txt"
       - name: Upload the spoken samples
         uses: actions/upload-artifact@v4
         with:
-          name: nano-samples
-          path: nano-model/*.wav
+          name: ${{ matrix.engine }}-samples
+          path: model/*.wav
           if-no-files-found: error
           retention-days: 14

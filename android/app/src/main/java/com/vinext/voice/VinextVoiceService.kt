@@ -8,7 +8,6 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.TextToSpeechService
 import android.speech.tts.Voice
 import android.util.Log
-import com.vinext.voice.synth.NanoSynthesizer.Quality
 import java.util.Locale
 import java.util.MissingResourceException
 
@@ -65,11 +64,19 @@ class VinextVoiceService : TextToSpeechService() {
         return parts.joinToString("-")
     }
 
-    /** Only languages that can really be spoken; see EngineCatalog.PENDING. */
-    private fun supportLevel(tag: String): Int = when {
-        engine.resolve(null, tag) == null -> TextToSpeech.LANG_NOT_SUPPORTED
-        Router.fold(tag) == "vi-vn" -> TextToSpeech.LANG_COUNTRY_AVAILABLE
-        else -> TextToSpeech.LANG_AVAILABLE
+    private fun supportLevel(tag: String): Int {
+        val voice = engine.resolve(null, tag) ?: return TextToSpeech.LANG_NOT_SUPPORTED
+        // Vietnamese stays selectable before the first download: some Android
+        // versions refuse an engine whose own language is missing.
+        if (voice.engine == EngineCatalog.KOKORO && !engine.canSpeak(voice)) {
+            return TextToSpeech.LANG_MISSING_DATA
+        }
+        val country = Router.fold(tag).split('-').getOrNull(1)
+        return if (country == (Router.fold(voice.entry.lang).split('-').getOrNull(1) ?: DEFAULT_COUNTRY[voice.entry.lang])) {
+            TextToSpeech.LANG_COUNTRY_AVAILABLE
+        } else {
+            TextToSpeech.LANG_AVAILABLE
+        }
     }
 
     override fun onIsLanguageAvailable(lang: String?, country: String?, variant: String?): Int =
@@ -86,20 +93,13 @@ class VinextVoiceService : TextToSpeechService() {
 
     // ----------------------------------------------------------- voice listing
 
-    override fun onGetVoices(): List<Voice> {
-        val installed = engine.modelReady()
-        return engine.voices().map { it.entry.toAndroidVoice(installed) }
-    }
+    override fun onGetVoices(): List<Voice> =
+        engine.voices().map { it.entry.toAndroidVoice(installed = engine.canSpeak(it)) }
 
     override fun onIsValidVoiceName(voiceName: String?): Int = onLoadVoice(voiceName)
 
     override fun onLoadVoice(voiceName: String?): Int =
-        if (voiceName != null && isKnown(voiceName)) TextToSpeech.SUCCESS else TextToSpeech.ERROR
-
-    /** Also true for Turbo voices, which resolve to a similar Nano voice. */
-    private fun isKnown(name: String): Boolean =
-        engine.voices().any { it.id == name } ||
-            engine.registry.byId(name)?.let { engine.resolve(it.id, it.lang) } != null
+        if (engine.voices().any { it.id == voiceName }) TextToSpeech.SUCCESS else TextToSpeech.ERROR
 
     // --------------------------------------------------------------- synthesis
 
@@ -127,10 +127,11 @@ class VinextVoiceService : TextToSpeechService() {
         val text = textOf(request)
         // Readers that never set a language send the phone's own (say en-US):
         // Vietnamese text is still ours to read.
-        val voice = engine.resolve(request.voiceName?.takeIf { it.isNotEmpty() }, lang)
-            ?: engine.defaultVoice.takeIf {
-                LanguageSegmenter.split(text).any { span -> span.lang == "vi" }
-            }
+        val voice = engine.resolve(request.voiceName?.takeIf { it.isNotEmpty() }, lang).let {
+            if (it?.engine != EngineCatalog.KOKORO && it != null) it
+            else if (LanguageSegmenter.looksVietnamese(text, it?.entry?.lang ?: lang)) engine.defaultVoice
+            else it
+        }
         if (voice == null) {
             Log.w(TAG, "no voice for name=${request.voiceName} lang=$lang")
             callback.error(TextToSpeech.ERROR_SYNTHESIS)
@@ -165,7 +166,7 @@ class VinextVoiceService : TextToSpeechService() {
             text, voice, sink,
             rate = request.speechRate / 100.0, // 100 = normal
             pitch = request.pitch / 100.0,
-            quality = device.tier.quality,
+            tier = device.tier,
             adaptive = device.mode == EngineMode.AUTO,
             stopped = { stopped },
         )
@@ -177,7 +178,7 @@ class VinextVoiceService : TextToSpeechService() {
             }
             SpeechEngine.Outcome.STOPPED -> Unit // the framework closes it
             SpeechEngine.Outcome.MODEL_MISSING -> {
-                Log.w(TAG, "the Nano model is not downloaded yet")
+                Log.w(TAG, "the model of ${voice.id} is not downloaded yet")
                 callback.error(TextToSpeech.ERROR_NOT_INSTALLED_YET)
             }
         }
@@ -193,9 +194,10 @@ class VinextVoiceService : TextToSpeechService() {
 
     companion object {
         private const val TAG = "VinextVoice"
+
+        /** Countries of the registry languages without one. */
+        private val DEFAULT_COUNTRY = mapOf(
+            "vi" to "vn", "ja" to "jp", "zh" to "cn", "hi" to "in", "es" to "es", "fr" to "fr", "it" to "it",
+        )
     }
 }
-
-/** Until Turbo runs on the phone, the two tiers are two Nano step counts. */
-val BatteryPolicy.Tier.quality: Quality
-    get() = if (this == BatteryPolicy.Tier.TURBO) Quality.HIGH else Quality.FAST

@@ -1,5 +1,6 @@
 package com.vinext.voice
 
+import com.vinext.voice.BatteryPolicy.Tier
 import com.vinext.voice.SpeechEngine.Outcome
 import com.vinext.voice.g2p.SyllableTableG2p
 import com.vinext.voice.synth.NanoConfig
@@ -65,7 +66,8 @@ class SpeechEngineTest {
         var sampleRate = 0
         val pcm = ByteArrayOutputStream()
         val seconds get() = pcm.size() / 2.0 / sampleRate
-        private var writes = 0
+        var writes = 0
+            private set
         override fun start(sampleRate: Int): Boolean {
             this.sampleRate = sampleRate
             return true
@@ -81,25 +83,50 @@ class SpeechEngineTest {
     private val registry = VoiceRegistry.fromJson(TestIo.asset("voices/registry.json").readText())
     private var loads = 0
 
+    /** Turbo and Kokoro: every chunk is three pieces of a tone. */
+    private inner class FakeModel(private val sampleRate: Int) : SpeechModel {
+        override fun render(request: SpeechModel.Request, emit: (FloatArray) -> Unit): Boolean {
+            requests += request
+            val samples = (request.text.length * 0.05 / request.tempo * sampleRate).toInt()
+            repeat(3) {
+                Thread.sleep(renderMillis)
+                emit(FloatArray(samples / 3) { i -> if (i % 40 < 20) 0.3f else -0.3f })
+            }
+            return true
+        }
+
+        override fun close() = Unit
+    }
+
+    private val requests = ArrayList<SpeechModel.Request>()
+    private var renderMillis = 0L
+
     private fun engine(store: ModelStore = ModelStore(File(tmp.root, "models"))) = SpeechEngine(
         registry = registry,
         pronunciation = Pronunciation(emptyMap()),
-        g2p = SyllableTableG2p.fromAssetFile(TestIo.asset("g2p/vi_syllables.json.gz")),
-        presets = NanoVoices.parse(TestIo.asset("voices/nano_voices.bin").readBytes()),
         store = store,
         cache = LruArtifactCache(File(tmp.root, "cache"), 50_000_000),
-        loadModel = {
-            loads++
-            NanoSynthesizer(
-                NanoConfig(
-                    vocab = ('a'..'z').associate { it.toString() to it.code.toLong() },
-                    bos = 1, eos = 2, framesPerSecond = 15.625, cues = emptyMap(),
-                    nullSpeaker = FloatArray(192), nullStyle = FloatArray(50 * 256),
+    ) { id, _ ->
+        loads++
+        when (id) {
+            "vieneu-turbo" -> FakeModel(48_000)
+            "kokoro" -> FakeModel(24_000)
+            else -> NanoModel(
+                NanoSynthesizer(
+                    NanoConfig(
+                        vocab = ('a'..'z').associate { it.toString() to it.code.toLong() },
+                        bos = 1, eos = 2, framesPerSecond = 15.625, cues = emptyMap(),
+                        nullSpeaker = FloatArray(192), nullStyle = FloatArray(50 * 256),
+                    ),
+                    graphs,
                 ),
-                graphs,
+                SyllableTableG2p.fromAssetFile(TestIo.asset("g2p/vi_syllables.json.gz")),
+                NanoVoices.parse(TestIo.asset("voices/nano_voices.bin").readBytes()),
             )
-        },
-    )
+        }
+    }
+
+    private fun SpeechEngine.also(engineId: String) = also { install(it.store, engineId, "$engineId.onnx", "x") }
 
     private fun install(store: ModelStore, id: String, name: String, content: String) {
         val file = File(tmp.root, "src-$name").apply { writeText(content) }
@@ -145,7 +172,7 @@ class SpeechEngineTest {
     fun aRestartedAppFindsTheModel() {
         readyEngine()
         val e = engine(ModelStore(File(tmp.root, "models")))
-        assertTrue(e.modelReady())
+        assertTrue(e.ready("vieneu-nano"))
         assertEquals(Outcome.DONE, e.speak("Xin chào các bạn.", e.defaultVoice, Recorder()))
     }
 
@@ -221,21 +248,77 @@ class SpeechEngineTest {
     }
 
     @Test
-    fun voicesOfOtherEnginesMapToSimilarNanoVoices() {
+    fun everyLanguageOfTheRegistryHasAVoice() {
         val e = engine()
-        assertEquals(11, e.voices().size)
-        assertEquals("vieneu-nano:Minh Quân", e.resolve(null, "vi-VN")!!.id)
+        assertEquals(90, e.voices().size)
+        assertEquals("vieneu-turbo:Hải Đăng", e.resolve(null, "vi-VN")!!.id)
+        assertEquals("vieneu-turbo:Hải Đăng", e.resolve(null, "")!!.id)
         assertEquals("vieneu-nano:Adam", e.resolve("vieneu-nano:Adam", "vi")!!.id)
-        for (turbo in registry.voices.filter { it.engine == "vieneu-turbo" }) {
-            val v = e.resolve(turbo.id, turbo.lang)!!
-            assertEquals(turbo.id, turbo.gender, v.entry.gender)
+        assertEquals("kokoro:af_heart", e.resolve(null, "en-US")!!.id)
+        assertEquals("en-GB", e.resolve(null, "en-GB")!!.entry.lang)
+        for (lang in listOf("ja", "zh", "es", "fr", "hi", "it", "pt")) {
+            assertTrue(lang, e.resolve(null, lang)!!.entry.lang.startsWith(lang))
         }
-        assertNull(e.resolve("kokoro:af_heart", "en-US"))
-        assertNull(e.resolve(null, "ja-JP"))
+        assertNull(e.resolve(null, "de-DE"))
+        assertFalse(e.canSpeak(e.defaultVoice))
+        assertEquals(Outcome.MODEL_MISSING, e.speak("Hello", e.resolve(null, "en")!!, Recorder()))
     }
 
     @Test
-    fun aDownloadedPackAddsItsNanoVoices() {
+    fun theTierSelectsTurboOrNano() {
+        val e = readyEngine()
+        val haiDang = e.defaultVoice
+        fun engineFor(tier: Tier) = e.voiceFor(haiDang, tier, adaptive = true)!!.engine
+        assertEquals("without Turbo", "vieneu-nano", engineFor(Tier.TURBO))
+        e.also("vieneu-turbo")
+        assertEquals("vieneu-turbo", engineFor(Tier.TURBO))
+        assertEquals("vieneu-nano", engineFor(Tier.NANO))
+        // A Nano voice stays what the user picked.
+        assertEquals("Ái Hân", e.voiceFor(e.resolve("vieneu-nano:Ái Hân", "vi")!!, Tier.TURBO, true)!!.entry.voice)
+
+        for (turbo in registry.voices.filter { it.engine == "vieneu-turbo" }) {
+            val v = e.voiceFor(e.resolve(turbo.id, turbo.lang)!!, Tier.NANO, true)!!
+            assertEquals(turbo.id, turbo.gender, v.entry.gender)
+        }
+        val adam = e.voiceFor(e.resolve("vieneu-turbo:Adam", "vi")!!, Tier.NANO, true)!!
+        assertEquals("vieneu-nano:Adam", adam.id)
+
+        e.store.delete("vieneu-nano")
+        assertEquals("only Turbo is there", "vieneu-turbo", engineFor(Tier.NANO))
+        assertEquals("vieneu-turbo", e.voiceFor(e.resolve("vieneu-nano:Ái Hân", "vi")!!, Tier.TURBO, true)!!.engine)
+    }
+
+    @Test
+    fun turboStreamsAt48kHz() {
+        val e = engine().also("vieneu-turbo")
+        val out = Recorder()
+        assertEquals(Outcome.DONE, e.speak(text, e.defaultVoice, out, rate = 1.25))
+        assertEquals(48_000, out.sampleRate)
+        assertEquals(SpeechPlan.of(text).map { it.text }, requests.map { it.text })
+        assertTrue(requests.all { it.tempo == 1.25 && it.voice.voice == "Hải Đăng" })
+        assertTrue("${out.writes} writes", out.writes >= 3 * requests.size)
+    }
+
+    @Test
+    fun aPhoneTooSlowForTurboUsesNanoNextTime() {
+        val e = readyEngine().also("vieneu-turbo")
+        renderMillis = 700
+        e.speak(text, e.defaultVoice, Recorder(), rate = 4.0)
+        assertEquals("vieneu-nano", e.voiceFor(e.defaultVoice, Tier.TURBO, adaptive = true)!!.engine)
+        assertEquals("the user insists", "vieneu-turbo", e.voiceFor(e.defaultVoice, Tier.TURBO, adaptive = false)!!.engine)
+    }
+
+    @Test
+    fun kokoroReadsForeignTextAsItIs() {
+        val e = engine().also("kokoro")
+        val out = Recorder()
+        assertEquals(Outcome.DONE, e.speak("In 1995 it cost \$5. 「猫」", e.resolve(null, "en")!!, out))
+        assertEquals(24_000, out.sampleRate)
+        assertEquals("In 1995 it cost \$5. 「猫」", requests.single().text)
+    }
+
+    @Test
+    fun aDownloadedPackAddsItsVoices() {
         val e = readyEngine()
         install(
             e.store, "pack_system", "pack_system.json",
@@ -244,14 +327,33 @@ class SpeechEngineTest {
                "engine":"vieneu-nano","base_voice":"Adam",
                "dsp":{"pitch_st":12,"speed":1.0,"brightness_db":1.2,"reverb_mix":0.05,"radio":true}},
               {"id":"sys_2","name":"T","lang":"vi","gender":"male","engine":"vieneu-turbo",
-               "base_voice":"Hải Đăng","dsp":{}}]}""",
+               "base_voice":"Hải Đăng","dsp":{"pitch_st":-3}},
+              {"id":"sys_3","name":"?","lang":"vi","engine":"vieneu-turbo","base_voice":"Ai đó","dsp":{}}]}""",
         )
-        assertEquals(12, e.voices().size)
+        assertEquals(92, e.voices().size)
         val v = e.resolve("sys_1", "vi")!!
-        assertEquals("Adam", v.preset.name)
+        assertEquals("Adam", v.entry.voice)
         val out = Recorder()
         assertEquals(Outcome.DONE, e.speak("Nhiệm vụ mới đã được kích hoạt.", v, out))
         assertEquals("+6 semitones at most", 33_941, out.sampleRate)
+        // On Nano a Turbo seed keeps its colour and gets a similar speaker.
+        val low = Recorder()
+        assertEquals(Outcome.DONE, e.speak("Xin chào các bạn.", e.resolve("sys_2", "vi")!!, low))
+        assertEquals(20_182, low.sampleRate)
+    }
+
+    @Test
+    fun everyShippedSeedHasABaseVoice() {
+        val e = engine()
+        var seeds = 0
+        for ((n, id) in EngineCatalog.PACKS.keys.withIndex()) {
+            val json = TestIo.repoFile("voices/packs/pack_${n + 1}.json").readText()
+            install(e.store, id, "$id.json", json)
+            seeds += org.json.JSONObject(json).getJSONArray("voices").length()
+        }
+        assertEquals(320, seeds)
+        assertEquals(90 + 320, e.voices().size)
+        assertEquals("ids are unique", 410, e.voices().map { it.id }.toSet().size)
     }
 
     @Test

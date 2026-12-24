@@ -3,12 +3,11 @@ package com.vinext.voice
 /**
  * Engine gear-switching (chế độ chuyển số).
  *
- * AUTO        — the quality tier, unless the battery is < 20% or the battery
- *               saver is on: then the light tier.
- * FORCE_TURBO / FORCE_NANO — the user locks the tier; battery never overrides.
+ * AUTO        — VieNeu Turbo; VieNeu Nano when the battery is < 20%, the
+ *               battery saver is on, or the phone is too weak for Turbo.
+ * FORCE_TURBO / FORCE_NANO — the user locks the engine; nothing overrides it.
  *
- * Only Nano runs on the phone so far, so the tiers are Nano at 16 and at 8
- * sampling steps (`BatteryPolicy.Tier.quality`).
+ * [SpeechEngine] uses the other engine when the wanted one is not downloaded.
  */
 enum class EngineMode(val prefKey: String) {
     AUTO("auto"),
@@ -28,13 +27,19 @@ object BatteryPolicy {
 
     enum class Tier { TURBO, NANO }
 
-    fun choose(mode: EngineMode, batteryPct: Int?, powerSave: Boolean): Tier =
+    /** [strong]: the phone has the memory and cores Turbo needs. */
+    fun choose(
+        mode: EngineMode,
+        batteryPct: Int?,
+        powerSave: Boolean,
+        strong: Boolean = true,
+    ): Tier =
         when (mode) {
             EngineMode.FORCE_TURBO -> Tier.TURBO
             EngineMode.FORCE_NANO -> Tier.NANO
             EngineMode.AUTO -> {
                 val lowBattery = batteryPct != null && batteryPct < LOW_BATTERY_PCT
-                if (lowBattery || powerSave) Tier.NANO else Tier.TURBO
+                if (lowBattery || powerSave || !strong) Tier.NANO else Tier.TURBO
             }
         }
 }

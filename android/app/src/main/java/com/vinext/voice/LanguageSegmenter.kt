@@ -22,6 +22,17 @@ object LanguageSegmenter {
 
     data class Span(val lang: String, val text: String)
 
+    /** Letters no other supported language has, plus common words. */
+    fun looksVietnamese(text: String, lang: String): Boolean {
+        val nfc = Normalizer.normalize(text, Normalizer.Form.NFC).lowercase()
+        if (nfc.any { it in "ăđơư" || it.code in 0x1EA0..0x1EF9 }) return true
+        // French has "là" and Portuguese "não": accents say nothing there.
+        return Router.fold(lang).substringBefore('-') in setOf("en", "ja", "zh") &&
+            WORD.findAll(nfc).any { w -> w.value.any { it.code > 127 } && w.value in VN_FUNCTION_WORDS + "chào" }
+    }
+
+    private val WORD = Regex("\\p{L}+")
+
     private data class Range(val lo: Int, val hi: Int)
 
     private val JA_KANA = listOf(

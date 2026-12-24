@@ -1,5 +1,6 @@
 package com.vinext.voice.synth
 
+import java.io.DataInputStream
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -12,14 +13,38 @@ object NpzReader {
 
     // ZipFile, not ZipInputStream: NumPy writes zip64 local headers, which
     // older Android ZipInputStreams reject. The central directory is plain.
-    fun read(file: File): Map<String, Array> = ZipFile(file).use { zip ->
-        val out = HashMap<String, Array>()
-        for (entry in zip.entries()) {
-            if (!entry.name.endsWith(".npy")) continue
-            val bytes = zip.getInputStream(entry).use { it.readBytes() }
-            out[entry.name.removeSuffix(".npy")] = parse(bytes, entry.name)
+    fun read(file: File, wanted: (String) -> Boolean = { true }): Map<String, Array> =
+        ZipFile(file).use { zip ->
+            val out = HashMap<String, Array>()
+            for (entry in zip.entries()) {
+                val name = entry.name.removeSuffix(".npy")
+                if (name == entry.name || !wanted(name)) continue
+                val bytes = zip.getInputStream(entry).use { it.readBytes() }
+                out[name] = parse(bytes, entry.name)
+            }
+            out
         }
-        out
+
+    /**
+     * Copy the raw values of the float32 array [name] to [target], so that a
+     * large table can be memory-mapped instead of filling the Java heap.
+     */
+    fun extract(file: File, name: String, target: File) = ZipFile(file).use { zip ->
+        val entry = zip.getEntry("$name.npy") ?: error("$file has no $name")
+        DataInputStream(zip.getInputStream(entry).buffered(1 shl 16)).use { input ->
+            val start = ByteArray(12)
+            input.readFully(start)
+            val v1 = start[6].toInt() == 1
+            val sizes = ByteBuffer.wrap(start).order(ByteOrder.LITTLE_ENDIAN)
+            val headerLen = if (v1) sizes.getShort(8).toInt() and 0xFFFF else sizes.getInt(8)
+            val rest = ByteArray(headerLen - if (v1) 2 else 0)
+            input.readFully(rest)
+            val header = String(rest, Charsets.ISO_8859_1)
+            require("<f4" in header && "'fortran_order': False" in header) { "$name: $header" }
+            val part = File(target.path + ".part")
+            part.outputStream().use { input.copyTo(it, 1 shl 16) }
+            check(part.renameTo(target)) { "cannot write $target" }
+        }
     }
 
     private val DESCR = Regex("'descr':\\s*'([^']+)'")
