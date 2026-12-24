@@ -14,7 +14,7 @@ class TurboVoice(val name: String, val speaker: FloatArray, val codes: IntArray,
 
 /**
  * The preset voices shipped in assets/voices/turbo_voices.bin, written by
- * scripts/gen_neural_assets.py from the VieNeu SDK (Apache-2.0): `VTV1`, int32
+ * scripts/gen_turbo_assets.py from the VieNeu SDK (Apache-2.0): `VTV1`, int32
  * header length, JSON header, then per voice float32 LE and uint16 LE codes.
  */
 class TurboVoices private constructor(private val voices: Map<String, TurboVoice>) {

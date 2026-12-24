@@ -26,6 +26,9 @@ jobs:
     # code, so this job needs no NDK — only the standard Android SDK that
     # ubuntu runners ship.
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash # with pipefail, so `tee` does not hide a failure
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -38,7 +41,10 @@ jobs:
       - name: Kotlin structural pre-gate (no compiler needed)
         run: python3 scripts/check_kotlin_structure.py
       - name: Unit tests (plain flavor)
-        run: gradle -p android testPlainDebugUnitTest
+        run: gradle -p android testPlainDebugUnitTest 2>&1 | tee tests.log
+      - name: Report
+        if: failure()
+        run: tail -n 60 tests.log | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::error title=log::/'
       - name: Assemble plain APK (no NDK required)
         run: gradle -p android assemblePlainDebug
       - name: Upload plain debug APK artifact

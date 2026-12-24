@@ -5,7 +5,7 @@ import java.text.Normalizer
 
 /**
  * The byte-level BPE of VieNeu Turbo's `tokenizer.json` (HuggingFace
- * `tokenizers` format). TurboTokenizerTest compares it with that library.
+ * `tokenizers` format). TurboModelParityTest compares it with that library.
  */
 class TurboTokenizer(
     private val vocab: Map<String, Int>,

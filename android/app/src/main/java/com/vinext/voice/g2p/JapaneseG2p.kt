@@ -163,8 +163,7 @@ class JapaneseG2p(
             return out.toString()
         }
 
-        private fun nasal(next: String) = when (next.firstOrNull()) {
-            null -> 'ɴ'
+        private fun nasal(next: String) = when (next.firstOrNull() ?: ' ') {
             in "mpb" -> 'm'
             in "kɡ" -> 'ŋ'
             in "ɲʨʥ" -> 'ɲ'
