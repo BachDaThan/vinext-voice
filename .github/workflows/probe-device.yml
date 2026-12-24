@@ -6,11 +6,12 @@ on:
 jobs:
   device:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         api: [24, 34]
+        what: [class, notClass]
     defaults: {run: {shell: bash}}
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +30,7 @@ jobs:
           rm $T/java/com/vinext/voice/synth/SynthVectorsTest.kt
           cp .github/probe/device/*.kt $T/java/com/vinext/voice/
           cp -r android/app/src/test/resources $T/resources
+          sed -i 's/ try {/ try { if (it % 500 == 0) android.util.Log.i("VNX", "$lang $it: $text")/' $T/java/com/vinext/voice/g2p/IntlG2pFuzzTest.kt
           python3 - <<'P'
           p='android/app/build.gradle.kts'; s=open(p).read()
           s=s.replace('versionCode = 3','versionCode = 3\n        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"')
@@ -44,10 +46,15 @@ jobs:
           disk-size: 6000M
           disable-animations: true
           script: |
-            timeout 2400 gradle -p android connectedPlainDebugAndroidTest > device.log 2>&1 || true
-            adb logcat -d -s VNX:I VinextVoice:V AndroidRuntime:E DEBUG:V libc:F TestRunner:V art:E zygote:E System.err:V > logcat.txt || true
+            timeout 1200 gradle -p android connectedPlainDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.${{ matrix.what }}=com.vinext.voice.g2p.IntlG2pFuzzTest > device.log 2>&1 || true
+            adb root || true
+            sleep 3
+            adb shell 'for p in $(pidof com.vinext.voice); do kill -3 $p; done; sleep 3; cat /data/anr/* | grep -a -A60 Instr' > stack.txt || true
+            timeout 60 adb logcat -d -s VNX:I VinextVoice:V AndroidRuntime:E DEBUG:V libc:F TestRunner:V art:I art:E zygote:E System.err:V > logcat.txt || true
       - if: always()
         run: |
+          grep -a "TestRunner: \(started\|finished\|failed\)" logcat.txt | cut -c1-18,31-200 | tail -n 40 | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=runner::/'; echo
+          grep -a "  at \|native:" stack.txt | head -n 40 | cut -c1-200 | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=stack::/'; echo
           (grep -a "VNX" logcat.txt | tail -n 45 | cut -c1-200; grep -a "Abort message\|signal \|Cause" logcat.txt | head; grep -a " #[0-9][0-9] " logcat.txt | head -14; grep -a "com.vinext" logcat.txt | grep -a DEBUG | head -14) | cut -c1-330 | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=vnx::/'; echo
           grep -v "^> Task\|^$" device.log | tail -n 60 | cut -c1-300 | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::notice title=gradle::/'; echo
           python3 - <<'P'
