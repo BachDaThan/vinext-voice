@@ -6,11 +6,15 @@ on:
 jobs:
   device:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 28
     strategy:
       fail-fast: false
       matrix:
-        api: [24, 34]
+        include:
+          - {api: 24, target: default, disk: 2048M}
+          - {api: 24, target: google_apis, disk: 4096M}
+          - {api: 26, target: default, disk: 6000M}
+          - {api: 28, target: default, disk: 6000M}
     defaults: {run: {shell: bash}}
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +47,10 @@ jobs:
           arch: x86_64
           ram-size: 4096M
           heap-size: 512M
-          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disk-size: ${{ matrix.disk }}
+          target: ${{ matrix.target }}
+          emulator-boot-timeout: 400
           disable-animations: true
           script: |
             bash .github/probe/device/run.sh
