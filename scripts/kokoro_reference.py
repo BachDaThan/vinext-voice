@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 REPO = "onnx-community/Kokoro-82M-v1.0-ONNX"
+REVISION = "1939ad2a8e416c0acfeecc08a694d14ef25f2231"  # as in EngineCatalog.kt
 MODEL = "model_uint8.onnx"
 CASES = [
     {"phonemes": "həlˈO ðˈɛɹ, mI nˈAm ɪz ˈæləs.", "voice": "af_heart", "speed": 1.0},
@@ -32,7 +33,7 @@ def main(out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     def fetch(path: str) -> Path:
-        return Path(shutil.copy(hf_hub_download(REPO, path), out / Path(path).name))
+        return Path(shutil.copy(hf_hub_download(REPO, path, revision=REVISION), out / Path(path).name))
 
     options = ort.SessionOptions()
     options.intra_op_num_threads = 2

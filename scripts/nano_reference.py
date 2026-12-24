@@ -24,6 +24,7 @@ CASES = [
      "steps": 8, "sway": -1.0},
 ]
 NOISE_SEED = 7
+REVISION = "58743fbdfbc6675cfdbe7b6f6d75489660cb16d9"  # as in EngineCatalog.kt
 NOISE_SIZE = 144 * 240  # 15 s, the longest chunk
 
 
@@ -38,7 +39,7 @@ def main(out: Path) -> None:
 
     out.mkdir(parents=True, exist_ok=True)
     for name in _GRAPH_FILES:
-        hf_hub_download(_NANO_REPO, name, local_dir=out)
+        hf_hub_download(_NANO_REPO, name, revision=REVISION, local_dir=out)
     engine = OnnxV3NanoEngine(local_dir=str(out), threads=2)
     presets = json.loads(
         (Path(vieneu.__file__).parent / "assets/voices_v3_nano.json").read_text("utf-8"),

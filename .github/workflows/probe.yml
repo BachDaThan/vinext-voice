@@ -42,6 +42,7 @@ jobs:
           cp -r voices/packs $T/assets/voices/
           cp -r android/app/src/test/java/com $T/java/
           rm $T/java/com/vinext/voice/synth/*Model*.kt
+          sed -i 's/\.keySet()/.keys().asSequence().toSet()/' $T/java/com/vinext/voice/synth/SynthVectorsTest.kt
           cp .github/probe/device/*.kt $T/java/com/vinext/voice/
           cp -r android/app/src/test/resources $T/resources
           python3 - <<'P'

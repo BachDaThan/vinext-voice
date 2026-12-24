@@ -37,7 +37,8 @@ object EngineCatalog {
         val url: String get() = "$HF_API/${repo.id}/resolve/${repo.revision}/$path"
     }
 
-    private val NANO_REPO = Repo("pnnbao-ump/VieNeu-TTS-v3-Nano", "main")
+    private val NANO_REPO =
+        Repo("pnnbao-ump/VieNeu-TTS-v3-Nano", "58743fbdfbc6675cfdbe7b6f6d75489660cb16d9")
     private val TURBO_REPO =
         Repo("pnnbao-ump/VieNeu-TTS-v3-Turbo", "b5daee790bf7f94da74232259b4d8388dd2b80a7")
     private val CODEC_REPO = Repo(

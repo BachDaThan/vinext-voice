@@ -66,6 +66,9 @@ run(*PIP, "-r", REPO / "requirements.txt", "pytest", "sea-g2p", "numpy", "scipy"
 # Kokoro tiếng Trung / tiếng Nhật. pyopenjtalk-plus có wheel dựng sẵn, còn
 # pyopenjtalk mà misaki[ja] kéo về phải tự biên dịch.
 run(*PIP, "misaki[zh]", "pyopenjtalk-plus", "fugashi", "jaconv", "mojimoji", "unidic-lite")
+# Gói phụ này của spaCy hỏng với PyTorch mới (torch.jit.script đã bị bỏ) và kéo
+# theo cả G2P tiếng Anh. Mô hình en_core_web_sm không cần nó.
+run(sys.executable, "-m", "pip", "uninstall", "-y", "-q", "spacy-curated-transformers")
 # G2P tiếng Anh; tải trước để 2 tiến trình ở Ô 2 không tranh nhau cài.
 run(sys.executable, "-m", "spacy", "download", "en_core_web_sm")
 

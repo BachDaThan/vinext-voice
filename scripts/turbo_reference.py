@@ -18,6 +18,10 @@ from pathlib import Path
 
 import numpy as np
 
+# As in EngineCatalog.kt.
+REVISION = "b5daee790bf7f94da74232259b4d8388dd2b80a7"
+CODEC_REVISION = "ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae"
+
 CASES = [
     {"text": "Xin chào các bạn, hôm nay trời đẹp quá.", "voice": "Hải Đăng"},
     {"text": "Có 42 học sinh trong lớp, tổng cộng 1.500.000đ.", "voice": "Mai Anh"},
@@ -36,10 +40,11 @@ def main(out: Path) -> None:
 
     out.mkdir(parents=True, exist_ok=True)
     for name in sdk._GRAPH_FILES:
-        shutil.copy(hf_hub_download(sdk._V3_REPO, name, subfolder="onnx_int8"), out / name)
+        path = hf_hub_download(sdk._V3_REPO, name, subfolder="onnx_int8", revision=REVISION)
+        shutil.copy(path, out / name)
     for name in sdk._CODEC_FILES:
         if "encode" not in name:
-            shutil.copy(hf_hub_download(sdk._CODEC_REPO, name), out / name)
+            shutil.copy(hf_hub_download(sdk._CODEC_REPO, name, revision=CODEC_REVISION), out / name)
     engine = sdk.OnnxV3LiteEngine(onnx_dir=str(out), codec_dir=str(out), threads=2)
     presets = json.loads(
         (Path(vieneu.__file__).parent / "assets/voices_v3_turbo.json").read_text("utf-8"),
