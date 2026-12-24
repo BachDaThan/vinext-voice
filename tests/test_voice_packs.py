@@ -278,6 +278,13 @@ class DspSeedSafetyTest(unittest.TestCase):
             checked += 1
         self.assertEqual(checked, 1000)
 
+    def test_no_audio_stays_no_audio(self):
+        import numpy as np
+
+        for radio in (False, True):
+            seed = {"pitch_st": 6, "speed": 0.8, "brightness_db": 6, "reverb_mix": 0.45, "radio": radio}
+            self.assertEqual(apply_dsp_seed(np.zeros(0), 24000, seed).size, 0)
+
     def test_identity_seed_is_bit_faithful(self):
         import numpy as np
 

@@ -330,7 +330,7 @@ t = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests",
 m = re.search(r"Ran (\d+) tests", t.stdout)
 ran = int(m.group(1)) if m else 0
 print(t.stdout[-300:])
-if t.returncode or ran < 131:
+if t.returncode or ran < 132:
     print(t.stdout[-6000:])
     raise RuntimeError(f"Test không đạt (chạy {ran}), KHÔNG push")
 

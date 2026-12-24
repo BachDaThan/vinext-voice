@@ -40,7 +40,7 @@ counts as 3. These units are an assumption about what one can just hear, not
 the result of a listening test. All ways are deterministic and take under 2 s.
 
 `tests/test_voice_packs.py` and the Kotlin `BlackSwanTest` run all 1000 seeds
-on silence, clicks, full-scale squares, NaN and infinity: the output stays
+on silence, empty audio, clicks, full-scale squares, NaN and infinity: the output stays
 finite and at or below 0.999.
 
 ## DSP pipeline (`voice_fx.py`)

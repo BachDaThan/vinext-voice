@@ -286,7 +286,7 @@ def apply_dsp_seed(x: np.ndarray, sr: int, seed: Dict[str, object]) -> np.ndarra
     s = clamp_seed(seed)
     # One NaN sample would spread through the filters over all that follows.
     y = np.nan_to_num(np.asarray(x, dtype=np.float64), nan=0.0, posinf=0.0, neginf=0.0)
-    if s == _IDENTITY_SEED:
+    if s == _IDENTITY_SEED or not y.size:
         return y
     if s["pitch_st"]:
         y = change_pitch(y, sr, float(s["pitch_st"]))

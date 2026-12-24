@@ -363,6 +363,8 @@ class BlackSwanTest {
             FloatArray(n) { if (it == n / 2) 1f else 0f },
             FloatArray(n) { 1f },
             FloatArray(3) { -1f },
+            FloatArray(1) { 1f },
+            FloatArray(0),
         )
         for (seed in seeds) {
             val dsp = VoiceDsp.fromSeed(seed.getJSONObject("dsp"))

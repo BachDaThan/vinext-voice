@@ -128,7 +128,7 @@ tiết: `android/README.md` + `docs/ANDROID_TTS.md`.
 python -m unittest discover -s tests -v
 ```
 
-131 test: router (hard-filter ngôn ngữ, chấm điểm soft-attr, deterministic,
+132 test: router (hard-filter ngôn ngữ, chấm điểm soft-attr, deterministic,
 fallback), text-chunking (giữ nguyên văn bản, câu cảm/chữ không bị cắt),
 **cảnh báo bẫy đọc** (số dài/ngày/giờ/viết tắt/đoạn quá dài), giọng **ja/zh
 có mặt** trong registry + ref 54 giọng chính thức, và **license-guard** cho
