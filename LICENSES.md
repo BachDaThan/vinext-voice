@@ -1,9 +1,10 @@
 # Licenses — vinext-voice
 
-Last verified: **2026-12-21** (sources cited per row). This repo distributes
-**only MIT-licensed original code plus factual metadata** — model weights are
-fetched at runtime by `scripts/download_models.py` / the engines themselves,
-under the licenses below. Re-check before any binary redistribution.
+Last verified: **2026-12-23** (sources cited per row). This repo distributes
+**MIT-licensed original code, factual metadata and the permissively licensed data
+of section 3b** — model weights are fetched at runtime by
+`scripts/download_models.py`, the engines or the Android app, under the licenses
+below. Re-check before any binary redistribution.
 
 ## 1. Original work (this repository)
 
@@ -17,8 +18,8 @@ under the licenses below. Re-check before any binary redistribution.
 |---|---|---|---|
 | VieNeu-TTS v3 Turbo (weights, ONNX graphs, `voices.json`, preset voices) | `pnnbao-ump/VieNeu-TTS-v3-Turbo` (HF) + PyPI `vieneu` 3.9.0 | **Apache-2.0** | PyPI METADATA declares Apache-2.0; HF model card confirms weights + preset voices + commercial audio use. Speakers consented (per model card). Keep license + NOTICE when redistributing. |
 | VieNeu-TTS v3 Nano (ONNX, preset voices) | `pnnbao-ump/VieNeu-TTS-v3-Nano` | **Apache-2.0** | Same terms as Turbo. |
-| MOSS Audio Tokenizer Nano (audio codec used by Turbo) | `OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano` (HF); code: `OpenMOSS/MOSS-Audio-Tokenizer` (GitHub) | **Apache-2.0** | GitHub repo license verified Apache-2.0; confirm the HF card on first use. |
-| Kokoro-82M (weights + all voices) | `hexgrad/Kokoro-82M` (HF) + PyPI `kokoro` 0.9.4 | **Apache-2.0** | Declared Apache on PyPI + GitHub README ("Apache-licensed weights"). |
+| MOSS Audio Tokenizer Nano (audio codec used by Turbo) | `OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano` (HF); code: `OpenMOSS/MOSS-Audio-Tokenizer` (GitHub) | **Apache-2.0** | GitHub repo license verified Apache-2.0; the HF repo `MOSS-Audio-Tokenizer-Nano-ONNX`, which the Android app downloads, is tagged Apache-2.0 too. |
+| Kokoro-82M (weights + all voices) | `hexgrad/Kokoro-82M` (HF) + PyPI `kokoro` 0.9.4 | **Apache-2.0** | Declared Apache on PyPI + GitHub README ("Apache-licensed weights"). The Android app downloads the ONNX conversion `onnx-community/Kokoro-82M-v1.0-ONNX`, tagged Apache-2.0. |
 | misaki (G2P used by Kokoro) | PyPI `misaki` 0.9.4 | **Apache-2.0** | Verified via PyPI classifiers. |
 | sea-g2p (Vietnamese G2P used by VieNeu) | PyPI `sea-g2p` 0.13.0 | **Apache-2.0** | Verified via PyPI classifiers. |
 | onnxruntime | PyPI (`com.microsoft.onnxruntime:onnxruntime-android` for the Android app) | **MIT** | Verified via PyPI; Maven Central artifact carries the same MIT license. |
@@ -31,6 +32,24 @@ under the licenses below. Re-check before any binary redistribution.
 |---|---|---|
 | `voices/ref_kokoro_voices.json` | **54 voice ids** from the official `hexgrad/kokoro` repo (`kokoro.js/voices/*.bin`, read via GitHub API 2026-12-23); display names for 41 of them from `kovidgoyal/calibre` → `resources/kokoro-voices.json` (GPL-3.0 codebase) | Factual data points (id, name, language, gender); both sources attributed here. The live HuggingFace listing supersedes this file when reachable. |
 | `scripts/data/vi_rimes.json` | (onset, rime) syllable segmentation harvested from `underthesea` → `corpus/data/Viet74K.txt` (underthesea is GPL-3.0; only factual syllable splits are extracted, the lexicon itself is **not** vendored) | Factual linguistic segmentation; regenerate with `python3 scripts/gen_android_assets.py --harvest <lexicon.txt>`. |
+
+## 3b. Data generated from other projects, shipped in this repo and in the APK
+
+All in `android/app/src/main/assets/`. Attribution texts are in [NOTICE](NOTICE),
+which the APK contains as `assets/NOTICE.txt`.
+
+| File | Made from | License |
+|---|---|---|
+| `voices/nano_voices.bin`, `voices/turbo_voices.bin` | preset voices in PyPI `vieneu` 3.9.0 (`scripts/gen_nano_assets.py`, `gen_turbo_assets.py`) | **Apache-2.0** |
+| `g2p/vi_syllables.json.gz` | output of `sea-g2p` (`scripts/gen_android_assets.py`) | **Apache-2.0** |
+| `g2p/en_us.dict`, `g2p/en_gb.dict`, `g2p/en_*_letters.dict` | dictionaries of `misaki` 0.9.4 (`scripts/gen_kokoro_assets.py`); the letter tables are learned from them | **Apache-2.0** |
+| `g2p/zh.dict` | word list of `jieba` 0.42.1, readings of `pypinyin` 0.56.0, IPA table of `misaki` | **MIT**, **MIT**, **Apache-2.0** |
+| `g2p/ja.dict`, `g2p/ja_costs.bin` | `sudachidict_small` 20250129, word joins of `misaki` | **Apache-2.0**; the SudachiDict `LEGAL` file adds that the small dictionary contains a part of UniDic (**BSD-3-Clause**, notice in NOTICE) |
+
+Spanish, French, Hindi, Italian and Portuguese are read by spelling rules written
+for this project (`g2p/*G2p.kt`, MIT). During development their output was
+compared with that of espeak-ng, the G2P Kokoro was trained with; no espeak-ng
+code, rules, dictionary or output is in this repo or in the `plain` APK.
 
 ## 4. Runtime dependencies installed by pip/apt (not redistributed by this repo)
 

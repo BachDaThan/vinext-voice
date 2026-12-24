@@ -9,8 +9,10 @@ The `android/` tree in this repo is a working engine — build/usage in
 `android/README.md`. What exists today:
 
 - `VinextVoiceService` (`android.intent.action.TTS_SERVICE`) surfacing the
-  voices it can really speak: 11 Nano presets plus the Nano voices of every
-  downloaded pack. Turbo voice names resolve to a similar Nano voice.
+  voices it can really speak: the presets of every downloaded engine plus the
+  voices of every downloaded pack. When the wanted VieNeu engine is missing, or
+  the mode asks for the other one, the voice of the same name or else a similar
+  one of the other engine speaks.
 - `Router.kt` / `Chunker.kt` — line-faithful ports of `router/router.py` and
   `scripts/vi_text.py`, gated by **shared vectors** generated from the Python
   reference (30 router + 25 chunk cases, JUnit).
@@ -18,12 +20,14 @@ The `android/` tree in this repo is a working engine — build/usage in
   Vietnamese is a generated syllable table (`assets/g2p/vi_syllables.json.gz`,
   16,284 entries) produced by `scripts/gen_android_assets.py` from real
   sea-g2p output with an orthography round-trip gate (92 words) and a
-  byte-parity gate (49/49 sentences). espeak-ng (GPL-3, Kokoro non-EN) is
-  compiled only under `-PwithEspeakNg` (flavor `espeak`, JNI against
+  byte-parity gate (49/49 sentences). Kokoro's languages have G2Ps of their own
+  in pure Kotlin (`g2p/IntlG2p.kt`, table in `android/README.md`). espeak-ng
+  (GPL-3) is not used by them; it is compiled only under `-PwithEspeakNg` (flavor `espeak`, JNI against
   `speak_lib.h` API rev 13) — the plain APK cannot fail on a missing `.so`
   because it ships none.
-- Synthesis: VieNeu Nano on ONNX Runtime (`synth/NanoSynthesizer.kt`), checked
-  in CI against the Python SDK on the real weights and the same noise.
+- Synthesis on ONNX Runtime: `synth/NanoSynthesizer.kt`, `TurboSynthesizer.kt`
+  (with the streaming MOSS codec) and `KokoroSynthesizer.kt`. The CI job `model`
+  compares each with Python on the real weights.
 - CI (`.github/workflows/android.yml`): Python parity tests + plain-flavor
   JUnit/assemble on every push (the compile gate for the Kotlin side).
 
@@ -123,7 +127,7 @@ Rules:
    flavor wiring.
 2. ~~Nano synthesis, diffed against the Python output on fixed inputs~~ ✅ in CI
    on x86; speed and quality on a real phone are still to be measured.
-3. VieNeu Turbo, then Kokoro.
+3. ~~VieNeu Turbo, then Kokoro~~ ✅ in CI on x86, same open question.
 4. vBook verification pass: pick engine in system settings, read a chapter,
    confirm chunk streaming + voice switching mid-book.
 
@@ -135,11 +139,11 @@ New Kotlin modules (all unit-tested in CI):
 |---|---|
 | `Pronunciation.kt` + `assets/pronunciation.json` | Term expansion before G2P (HP → "hát pê"…), longest-first, case-insensitive, word-boundary lookarounds — byte-synced with `voices/pronunciation_dict.json`, parity vectors from the generator. |
 | `LanguageSegmenter.kt` | Auto code-switching: kana→ja, CJK→zh (ja if kana), VN→vi, ASCII→EN/VN-signal, else inherit — (lang, chunk) sequence == Python `split_languages`. |
-| `EngineMode.kt` + `BatteryPolicy` | Quality tier, or the light tier at <20 % battery or battery-saver; manual choice always honoured. Until Turbo runs on the phone the tiers are Nano with 16 and 8 steps; in auto mode a phone that cannot keep up drops to 8. |
+| `EngineMode.kt` + `BatteryPolicy` | Quality tier, or the light tier at <20 % battery or battery-saver; manual choice always honoured. Quality is VieNeu Turbo, light is VieNeu Nano. Auto also takes Nano on a weak phone (32-bit, under 6 cores or about 4 GB of memory), and after two chunks that were slower than playback. |
 | `SpeechEngine.kt` + `LruArtifactCache.kt` | One instance per process. Renders 2 chunks ahead of playback; disk LRU of PCM so re-reads cost 0 render. Replaces `StreamingCoordinator`, and `UtteranceBuffer`: the framework closes a request as soon as `onSynthesizeText` returns, so audio cannot be delivered later from a timer. Queued lines are already gapless because the framework synthesizes the next one while the previous plays. |
 | `ModelStore.kt` + `EngineCatalog.kt` | Multi-file HF packages with real sizes from the HF tree API, SHA-256 verify, safe delete-while-in-use (waits for the last `release()`), in-memory LRU with close-on-evict, LicenseGuard. |
 | `OrtBackend.kt` | NNAPI preferred, CPU fallback without crash (disaster #3), INT8 graphs load with no special flags; `onnxruntime-android` (MIT) from Maven. |
-| `MainActivity.kt` | 1-tap TTS settings, 2-step hint, "try it" with real audio and a voice list, gear switch, downloads of the Nano engine and the voice packs. |
+| `MainActivity.kt` | 1-tap TTS settings, 2-step hint, "try it" with real audio and a voice list, gear switch, downloads of the three engines and the voice packs. |
 
 ## Out of scope / non-goals
 

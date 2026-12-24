@@ -334,14 +334,17 @@ print(f"Nghe thử: tải {WAVS}.zip ở tab Output của Kaggle")
 ## Lấy APK sau khi push
 
 1. Mở tab **Actions** → workflow **android** → lần chạy của commit vừa push.
-2. Khi cả `python-parity` và `android-unit-tests` xanh, kéo xuống mục **Artifacts**,
-   tải **`app-plain-debug`** (giữ 14 ngày, cần đăng nhập GitHub).
+2. Khi 5 job xanh (`python-parity`, `android-unit-tests` và 3 job `model`: turbo,
+   nano, kokoro), kéo xuống mục **Artifacts**, tải **`app-plain-debug`** (giữ 14
+   ngày, cần đăng nhập GitHub).
 3. Giải nén được `app-plain-debug.apk`. Trên máy build, file này nằm ở
    `android/app/build/outputs/apk/plain/debug/app-plain-debug.apk`.
 
-> APK đọc được tiếng Việt bằng VieNeu Nano sau khi bấm **Tải về** trong app: 11
-> giọng gốc và 109 giọng biến tấu từ các gói. 111 giọng Turbo và 100 giọng Kokoro
-> chưa chạy trên điện thoại; muốn nghe chúng, dùng `voice_samples.zip` từ Ô 2.
+> Cả 320 giọng đều đọc được trên điện thoại sau khi bấm **Tải về** trong app: 111
+> giọng cần gói VieNeu Turbo, 109 cần VieNeu Nano, 100 cần Kokoro. Điện thoại tự
+> tạo giọng, không dùng file từ Kaggle; `voice_samples.zip` của Ô 2 chỉ để nghe
+> thử. Kaggle chạy Turbo bản đầy đủ trên GPU, điện thoại chạy bản nén int8, nên
+> hai bên không giống nhau từng mẫu âm thanh.
 
 ## Lỗi thường gặp
 

@@ -8,20 +8,31 @@ cách apps dùng Google TTS. `android.intent.action.TTS_SERVICE` +
 
 | Thành phần | Trạng thái |
 | --- | --- |
-| Đọc tiếng Việt: VieNeu Nano, 24 kHz, CPU, offline sau khi tải gói | ✅ so với SDK Python trên trọng số thật (job CI `nano-model`) |
-| Đọc số, ngày, giờ, tiền, đơn vị, viết tắt (`ViNormalizer`) | ✅ so với sea-g2p; chỗ cố ý khác ghi trong `gen_android_assets.py` |
-| 11 giọng gốc + 109 giọng Nano trong 5 gói giọng (cao độ, tốc độ, độ sáng, vang, radio) | ✅ |
+| VieNeu Turbo: tiếng Việt 48 kHz, 25 giọng gốc + 111 biến tấu (tải khoảng 210 MB) | ✅ so với SDK Python trên trọng số thật (job CI `model`) |
+| VieNeu Nano: tiếng Việt 24 kHz, 11 giọng gốc + 109 biến tấu | ✅ như trên |
+| Kokoro: 8 ngôn ngữ, 24 kHz, 54 giọng gốc + 100 biến tấu (khoảng 205 MB) | ✅ như trên |
+| Chế độ Tự động / Chất lượng / Nhanh | ✅ xem dưới |
+| Đọc số, ngày, giờ, tiền, đơn vị, viết tắt | ✅ tiếng Việt so với sea-g2p; ngôn ngữ khác nằm trong G2P của ngôn ngữ đó |
 | Router, chunker, G2P tiếng Việt | ✅ parity với Python |
-| VieNeu Turbo (111 giọng trong gói) | ❌ chưa có; chọn giọng Turbo sẽ đọc bằng giọng Nano gần nhất |
-| Kokoro (100 giọng quốc tế), ngôn ngữ khác tiếng Việt | ❌ chưa có; app báo ngôn ngữ không hỗ trợ |
-| Tốc độ trên điện thoại thật | ❓ chưa đo |
+| Tốc độ và RAM trên điện thoại thật | ❓ chưa đo |
+
+## Chế độ
+
+* **Chất lượng**: luôn Turbo. **Nhanh**: luôn Nano, 8 bước.
+* **Tự động**: Turbo; chuyển sang Nano khi pin dưới 20%, bật tiết kiệm pin, máy
+  yếu (32-bit, dưới 6 nhân, RAM dưới khoảng 4 GB) hoặc hai đoạn liên tiếp tạo chậm
+  hơn tốc độ đọc. Nano vẫn chậm thì giảm còn 8 bước.
+* Engine cần dùng chưa tải thì engine tiếng Việt còn lại đọc thay, ưu tiên giọng
+  trùng tên. Kokoro không bị ảnh hưởng bởi chế độ.
 
 ## Một câu đi qua đâu
 
-`VinextVoiceService` → `SpeechEngine` → `SpeechPlan` (chuẩn hóa, cắt đoạn ≤140 ký
-tự, khoảng nghỉ) → `SyllableTableG2p` → `NanoSynthesizer` (4 mạng ONNX, 16 hoặc 8
-bước) → `VoiceDsp` → PCM. Hai đoạn kế tiếp được tạo sẵn trong lúc đang phát; đoạn
-đã đọc nằm trong cache 64 MB. Chưa tải gói thì service trả `ERROR_NOT_INSTALLED_YET`.
+`VinextVoiceService` → `SpeechEngine` → cắt đoạn (`SpeechPlan` cho tiếng Việt,
+`IntlPlan` cho Kokoro) → G2P → `TurboSynthesizer` / `NanoSynthesizer` /
+`KokoroSynthesizer` → `VoiceDsp` → PCM. Hai đoạn kế tiếp được tạo sẵn trong lúc
+đang phát; Turbo phát ngay từ những khung đầu của đoạn. Đoạn đã đọc nằm trong cache
+64 MB. Mỗi lúc chỉ một engine ở trong RAM. Chưa tải gói thì service trả
+`ERROR_NOT_INSTALLED_YET`.
 
 ## Build
 
@@ -37,11 +48,22 @@ APK: `android/app/build/outputs/apk/plain/debug/`.
 
 ## G2P strategy (requirement: build không bao giờ fail vì thiếu native lib)
 
-* **Flavor `plain` (mặc định)** — zero native code. Tiếng Việt dùng
+* **Flavor `plain` (mặc định)** — G2P không có native code. Tiếng Việt dùng
   `SyllableTableG2p`: bảng tra `assets/g2p/vi_syllables.json.gz` (16,284
   syllable, ~89 KB gz) sinh bởi `scripts/gen_android_assets.py` từ output
   **thật** của sea-g2p, kèm 2 cổng: round-trip ngữ âm 92 từ + mirror parity
   49/49 câu. Không NDK, không `.so`, không gì có thể thiếu khi build.
+* **Kokoro trong flavor `plain`** — Kotlin thuần, không espeak-ng:
+
+  | Ngôn ngữ | Cách đọc | So với bản gốc mà Kokoro dùng |
+  | --- | --- | --- |
+  | Anh Mỹ, Anh Anh | từ điển misaki + bảng chữ → âm cho từ lạ | trên 99% ký hiệu |
+  | Trung | từ điển jieba + pypinyin | trên 99% |
+  | Nhật | SudachiDict rút gọn, tách từ bằng Viterbi | trên 99% |
+  | Tây Ban Nha, Hindi, Bồ Đào Nha, Pháp, Ý | luật chính tả (`RuleG2p`) | khoảng 91–99% trên từ thông dụng |
+
+  Năm ngôn ngữ cuối kém chính xác hơn ở tên riêng, từ mượn và viết tắt. Sinh lại
+  từ điển: `python3 scripts/gen_kokoro_assets.py`.
 * **Flavor `espeak`** — chỉ khi chạy với cờ:
 
   ```bash
@@ -60,8 +82,8 @@ APK: `android/app/build/outputs/apk/plain/debug/`.
   git clone --depth 1 https://github.com/espeak-ng/espeak-ng espeak-ng
   ```
 
-  Runtime G2P espeak cần thư mục `espeak-ng-data/` (espeak_Initialize nhận
-  đường dẫn cha) — bước này làm cùng lúc với Kokoro.
+  Kokoro không dùng flavor này. Runtime G2P espeak còn cần thư mục
+  `espeak-ng-data/` (espeak_Initialize nhận đường dẫn cha), app chưa cung cấp.
 
 ## Tests
 
@@ -78,8 +100,13 @@ gradle -p android testPlainDebugUnitTest
 * `SynthVectorsTest` — cắt lặng, hiệu ứng giọng so với Python; file giọng.
 * `SpeechEngineTest` — từ yêu cầu đến PCM với mạng giả: tốc độ, cao độ, dừng
   giữa chừng, xóa gói khi đang đọc, mở lại app, gói giọng, máy chậm.
-* `NanoModelParityTest` — trọng số thật; chỉ chạy khi có `VINEXT_NANO_DIR`
-  (`python scripts/nano_reference.py DIR`), tự chạy trong job CI `nano-model`.
+* `TurboSynthesizerTest`, `KokoroSynthesizerTest`, `TimeStretchTest`,
+  `IntlPlanTest` — mạng giả: phát từng phần, dừng, đọc lại câu ngắn bị thừa từ.
+* `EnglishG2pTest`, `AsianG2pTest`, `RuleG2pTest`, `IntlG2pFuzzTest` — phiên âm;
+  bài cuối trộn chữ ngẫu nhiên để chắc là không văn bản nào làm engine dừng.
+* `{Nano,Turbo,Kokoro}ModelParityTest` — trọng số thật; chỉ chạy khi có
+  `VINEXT_MODEL_DIR` (`python scripts/turbo_reference.py DIR`…), tự chạy trong job
+  CI `model`. Cũng kiểm tra danh sách file, kích thước và SHA-256 khi tải.
 * `ModelStoreTest` — **disaster #2** (xóa gói DURING playback: delete khóa
   đến `release()` cuối, không bao giờ giật file khỏi phiên đang phát) +
   **disaster #4 Kotlin** (LicenseGuard chặn CC-BY-NC trước khi ghi disk) +
@@ -91,20 +118,21 @@ gradle -p android testPlainDebugUnitTest
   vectors sinh từ `gen_android_assets.py` (pronunciation + code-switch).
 
 Sinh lại vectors/asset: `python3 scripts/gen_android_assets.py` (cần sea-g2p) và
-`python3 scripts/gen_nano_assets.py` (cần vieneu).
+`python3 scripts/gen_nano_assets.py`, `gen_turbo_assets.py` (cần vieneu).
 
 ## Chạy trên máy thật
 
 ```bash
 gradle -p android assemblePlainDebug
 adb install -r android/app/build/outputs/apk/plain/debug/app-plain-debug.apk
-# Mở app -> "Gói engine" -> VieNeu Nano -> "Tải về" -> "Nghe thử".
+# Mở app -> "Gói engine" -> VieNeu Turbo hoặc Nano -> "Tải về" -> "Nghe thử".
 # Rồi "Mở cài đặt TTS hệ thống" -> chọn "ViNext Voice" -> quay lại app đọc.
 ```
 
 CI (`.github/workflows/android.yml`) chạy pytest + `testPlainDebugUnitTest`
 + `assemblePlainDebug` và **upload artifact `app-plain-debug.apk`** (14 ngày)
-mỗi push/PR. Job `nano-model` còn upload `nano-samples`: file WAV do bản Kotlin đọc.
+mỗi push/PR. Job `model` còn upload `turbo-samples`, `nano-samples`,
+`kokoro-samples`: file WAV do bản Kotlin đọc.
 
 ## Cấu trúc
 
@@ -119,15 +147,18 @@ android/
         │   ├── AndroidManifest.xml          (TTS_SERVICE intent-filter)
         │   ├── assets/
         │   │   ├── g2p/vi_syllables.json.gz (sinh từ sea-g2p, có parity gate)
+        │   │   ├── g2p/{en,ja,zh}*          (từ điển cho Kokoro, gen_kokoro_assets.py)
         │   │   ├── voices/registry.json     (sync từ voices/registry.json)
-        │   │   └── voices/nano_voices.bin   (11 giọng gốc, gen_nano_assets.py)
+        │   │   ├── voices/{turbo,nano}_voices.bin (giọng gốc của VieNeu)
+        │   │   └── NOTICE.txt               (bản sao của NOTICE)
         │   └── java/com/vinext/voice/
         │       ├── VinextVoiceService.kt     (TextToSpeechService)
         │       ├── SpeechEngine.kt           (dùng chung cho service và màn hình)
-        │       ├── SpeechPlan.kt / ViNormalizer.kt / ViNumbers.kt
+        │       ├── SpeechPlan.kt / IntlPlan.kt / ViNormalizer.kt / ViNumbers.kt
+        │       ├── EngineMode.kt / DeviceState.kt (chọn Turbo hay Nano)
         │       ├── Router.kt / Chunker.kt / VoiceRegistry.kt
-        │       ├── g2p/{G2p,SyllableTableG2p,EspeakNgG2p,G2pFactory}.kt
-        │       └── synth/                    (Nano, ONNX Runtime, DSP, PCM)
+        │       ├── g2p/                      (tiếng Việt, IntlG2p cho 8 ngôn ngữ Kokoro)
+        │       └── synth/                    (Turbo, Nano, Kokoro, DSP, PCM)
         ├── espeak/cpp/                       (chỉ build khi -PwithEspeakNg)
         │   ├── CMakeLists.txt
         │   ├── espeak_ng_jni.cpp             (speak_lib.h rev 13 signatures)
@@ -137,8 +168,8 @@ android/
 
 ## License boundaries
 
-* APK mặc định (`plain`): native duy nhất là ONNX Runtime (MIT); giọng Nano
-  trong `nano_voices.bin` lấy từ VieNeu SDK (Apache-2.0, NOTICE); bảng syllable = facts sinh
-  từ sea-g2p (Apache-2.0) — xem `scripts/data/vi_rimes.json` provenance.
+* APK mặc định (`plain`): native duy nhất là ONNX Runtime (MIT). Giọng và từ điển
+  kèm theo là MIT / Apache-2.0; riêng từ điển Nhật có phần của UniDic (BSD-3-Clause).
+  Danh sách từng file: `LICENSES.md` §3b; ghi công nằm trong APK (`NOTICE.txt`).
 * Flavor `espeak`: espeak-ng **GPL-3** — chỉ khi user tự build với cờ, không
   nằm trong APK mặc định. Chi tiết `LICENSES.md`.

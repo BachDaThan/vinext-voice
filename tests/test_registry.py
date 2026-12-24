@@ -162,6 +162,13 @@ class TestAndroidAssetSync(unittest.TestCase):
     (or regenerates assets) on only one side.
     """
 
+    def test_the_apk_contains_the_notice(self):
+        self.assertEqual(
+            (REPO / "NOTICE").read_bytes(),
+            (REPO / "android/app/src/main/assets/NOTICE.txt").read_bytes(),
+            "copy NOTICE to android/app/src/main/assets/NOTICE.txt",
+        )
+
     def test_android_registry_asset_is_byte_identical(self):
         src = REPO / "voices" / "registry.json"
         dst = (REPO / "android" / "app" / "src" / "main" / "assets"

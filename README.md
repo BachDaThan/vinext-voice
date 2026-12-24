@@ -5,9 +5,10 @@ cùng nhiều ngôn ngữ khác, có bộ **router** chọn giọng theo ngôn n
 vùng / phong cách, và lộ trình tích hợp vào **vBook** cùng mọi app đọc sách
 khác qua **Android System TTS Engine**.
 
-> Trạng thái: **Phase 1 — scaffold**. Scripts dùng API thật của engine, registry
-> thật (90 giọng), tests thật (51 test). Model weights tải về máy bạn lúc chạy
-> (repo không chứa trọng số — xem [LICENSES.md](LICENSES.md)).
+> Trạng thái: script Python và **app Android đều đọc được bằng cả ba engine**
+> (VieNeu Turbo, VieNeu Nano, Kokoro), 90 giọng gốc + 320 giọng biến tấu. Model
+> weights tải về máy bạn lúc chạy (repo không chứa trọng số — xem
+> [LICENSES.md](LICENSES.md)). Tốc độ trên điện thoại thật chưa được đo.
 
 ## ⭐ Giọng anime đọc tiếng Việt
 
@@ -85,21 +86,22 @@ VieNeu) và **tự cảnh báo bẫy đọc** (chuỗi số dài, ngày/giờ d�
 TP.HCM/UBND..., đoạn >1500 ký tự) — xem `scripts/vi_text.py`, `docs/ROUTER.md`,
 `docs/ANIME.md`.
 
-## Android engine (scaffold)
+## Android engine
 
 System TTS engine cho vBook/mọi reader — `android/` trong repo này:
 
 ```bash
-gradle -p android assemblePlainDebug        # APK mặc định: 0 lib native
+gradle -p android assemblePlainDebug        # APK mặc định: MIT/Apache, không có espeak-ng
 gradle -p android testPlainDebugUnitTest    # parity vs Python reference
-# G2P espeak-ng (Kokoro non-EN) chỉ khi có cờ:
+# Bản có espeak-ng (GPL-3), chỉ khi có cờ:
 gradle -p android -PwithEspeakNg assembleEspeakDebug
 ```
 
-Đọc tiếng Việt ngay trên máy bằng VieNeu Nano (ONNX, offline sau khi tải gói
-trong app): 11 giọng gốc + 109 giọng biến tấu. Turbo và Kokoro chưa có trên điện
-thoại. Chi tiết: `android/README.md` +
-`docs/ANDROID_TTS.md`.
+Đọc ngay trên máy, offline sau khi tải gói trong app: tiếng Việt bằng VieNeu
+Turbo (48 kHz, 25 giọng gốc + 111 biến tấu) hoặc VieNeu Nano (11 + 109), và Anh,
+Nhật, Trung, Tây Ban Nha, Pháp, Hindi, Ý, Bồ Đào Nha bằng Kokoro (54 + 100). Chế
+độ Tự động / Chất lượng / Nhanh chọn Turbo hay Nano theo pin và cấu hình máy. Chi
+tiết: `android/README.md` + `docs/ANDROID_TTS.md`.
 
 ## Tests
 
@@ -107,7 +109,7 @@ thoại. Chi tiết: `android/README.md` +
 python -m unittest discover -s tests -v
 ```
 
-51 test: router (hard-filter ngôn ngữ, chấm điểm soft-attr, deterministic,
+126 test: router (hard-filter ngôn ngữ, chấm điểm soft-attr, deterministic,
 fallback), text-chunking (giữ nguyên văn bản, câu cảm/chữ không bị cắt),
 **cảnh báo bẫy đọc** (số dài/ngày/giờ/viết tắt/đoạn quá dài), giọng **ja/zh
 có mặt** trong registry + ref 54 giọng chính thức, và **license-guard** cho
@@ -140,6 +142,6 @@ liệt trong LICENSES.md).
   docs/ANIME.md §5), pre-render audio, waveform UI.
 - **Phase 3** — Android System TTS Engine (`android.intent.action.TTS_SERVICE`):
   registry.json thành danh sách voice của hệ thống → vBook và mọi reader đọc
-  qua engine này. **Đã đọc được, nằm trong `android/`** (service + router +
-  normalizer + G2P + VieNeu Nano ONNX). Còn lại: VieNeu Turbo, Kokoro.
-  Kế hoạch chi tiết: `docs/ANDROID_TTS.md`.
+  qua engine này. **Đã xong phần engine, nằm trong `android/`** (Turbo, Nano,
+  Kokoro). Còn lại: đo trên điện thoại thật và thử với vBook. Chi tiết:
+  `docs/ANDROID_TTS.md`.
