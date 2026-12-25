@@ -460,8 +460,10 @@ class SpeechEngine(
      * full 140-char first chunk costs seconds of silence on a slow phone
      * (field log, Galaxy A71: firstPieceMs 3–7 s, TTFA up to 21 s,
      * AudioTrack underruns between reader sentences). When the first
-     * chunk is long, cut a short lead piece (40–80 chars) at the latest
-     * clause boundary in that window; it speaks almost immediately
+     * chunk is long, cut a short lead piece at the latest clause
+     * boundary in the 35–65 char window; a comma-free sentence is cut
+     * at the word boundary nearest 45 chars instead (40–55 window), so
+     * the lead piece is ALWAYS short. It speaks almost immediately
      * while the rest of the sentence keeps rendering behind it. Only
      * the FIRST chunk of the plan is shortened — later chunks render
      * during playback and are not on the TTFA path. Turbo/Kokoro emit
@@ -479,7 +481,19 @@ class SpeechEngine(
         return listOf(lead, rest) + chunks.drop(1)
     }
 
-    /** Latest clause boundary at or before [FIRST_PIECE_MAX_CHARS], head at least [FIRST_PIECE_MIN_CHARS]. */
+    /**
+     * Cut point for the lead piece, as an index into [text] (head is
+     * `text[0, cut)`, tail starts at `text[cut)`):
+     *  1. latest clause punctuation with the head in
+     *     [FIRST_PIECE_MIN_CHARS]..[FIRST_PIECE_MAX_CHARS] (35..65);
+     *  2. otherwise the word boundary (space) nearest
+     *     [FIRST_PIECE_WORD_TARGET] within [FIRST_PIECE_WORD_MIN]..
+     *     [FIRST_PIECE_WORD_MAX] (40..55) — a long comma-free sentence
+     *     must not keep the whole chunk: field log showed firstPieceMs
+     *     climbing back to 16–21 s for those;
+     *  3. otherwise (one token longer than the window) a hard cut at
+     *     [FIRST_PIECE_WORD_MAX] rather than silence.
+     */
     private fun firstPieceBoundary(text: String): Int? {
         val from = minOf(FIRST_PIECE_MAX_CHARS, text.length)
         for (i in from downTo FIRST_PIECE_MIN_CHARS) {
@@ -488,7 +502,20 @@ class SpeechEngine(
                 (c == '.' && (i == text.length || text[i] == ' '))
             if (boundary) return i
         }
-        return null
+        var best: Int? = null
+        var bestDist = Int.MAX_VALUE
+        val to = minOf(FIRST_PIECE_WORD_MAX, text.length - 1)
+        for (j in FIRST_PIECE_WORD_MIN..to) {
+            if (text[j] == ' ') {
+                val dist = kotlin.math.abs(j - FIRST_PIECE_WORD_TARGET)
+                if (dist < bestDist) {
+                    bestDist = dist
+                    best = j
+                }
+            }
+        }
+        if (best != null) return best
+        return if (text.length > FIRST_PIECE_WORD_MAX) FIRST_PIECE_WORD_MAX else null
     }
 
     /**
@@ -1405,9 +1432,17 @@ class SpeechEngine(
         /** Above this many chars the native slicer gets first pass. */
         private const val LONG_TEXT_CHARS = 2000
 
-        /** Nano lead-piece window: long enough to sound like a phrase, short enough to start in ~1-2 s. */
-        private const val FIRST_PIECE_MAX_CHARS = 80
-        private const val FIRST_PIECE_MIN_CHARS = 40
+        /**
+         * Nano lead-piece windows: clause punctuation preferred at
+         * 35..65 chars; forced word-boundary cut at 40..55 (nearest 45)
+         * when the sentence has no punctuation there. Long enough to
+         * sound like a phrase, short enough to start speaking in ~1-2 s.
+         */
+        private const val FIRST_PIECE_MAX_CHARS = 65
+        private const val FIRST_PIECE_MIN_CHARS = 35
+        private const val FIRST_PIECE_WORD_MIN = 40
+        private const val FIRST_PIECE_WORD_MAX = 55
+        private const val FIRST_PIECE_WORD_TARGET = 45
 
         private const val GAP_MINOR = 0.30
         private const val GAP_SENTENCE = 0.50
@@ -1458,8 +1493,10 @@ class SpeechEngine(
                 },
                 loadWithThreads = { engineId, dir, threads ->
                     when (engineId) {
+                        // Nano ignores the shared budget: its sessions get the
+                        // 2-prime-core cap on big.LITTLE phones (nanoThreads).
                         NANO -> NanoModel(
-                            NanoSynthesizer.load(dir, threads), vietnamese,
+                            NanoSynthesizer.load(dir, DeviceState(context).nanoThreads), vietnamese,
                             NanoVoices.parse(asset("voices/nano_voices.bin")),
                         )
                         TURBO -> TurboModel(
