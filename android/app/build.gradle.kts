@@ -13,12 +13,16 @@
 //   * Synthesis runs VieNeu Turbo, VieNeu Nano and Kokoro on ONNX Runtime (prebuilt AAR); the weights
 //     are downloaded in the app, never packaged.
 
+import java.io.File
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
 val withEspeakNg: Boolean = project.hasProperty("withEspeakNg")
+val releaseSigningDir = layout.buildDirectory.dir("signing").get().asFile
 
 android {
     namespace = "com.vinext.voice"
@@ -30,6 +34,55 @@ android {
         targetSdk = 35
         versionCode = 5
         versionName = "0.5.0"
+    }
+
+    // Release signing from environment variables (CI/CD & local release builds).
+    // Uses PKCS12 with matching storePassword and keyPassword (JDK 17+ PKCS12 requirement).
+    val envKeystoreBase64: String? = System.getenv("KEYSTORE_BASE64")
+        ?.replace("\\s+".toRegex(), "")
+        ?.takeIf { it.isNotEmpty() }
+    val envStorePassword: String? = System.getenv("KEYSTORE_PASSWORD")
+        ?.trimEnd('\r', '\n')
+        ?.takeIf { it.isNotEmpty() }
+    val envKeyAlias: String? = System.getenv("KEY_ALIAS")
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
+    val envKeyPassword: String? = System.getenv("KEY_PASSWORD")
+        ?.trimEnd('\r', '\n')
+        ?.takeIf { it.isNotEmpty() }
+
+    val releaseSigningConfig = if (envKeystoreBase64 != null && envStorePassword != null && envKeyAlias != null) {
+        val releaseKeystoreBase64 = requireNotNull(envKeystoreBase64)
+        val releaseStorePassword = requireNotNull(envStorePassword)
+        val releaseKeyAlias = requireNotNull(envKeyAlias)
+        val releaseKeyPassword = envKeyPassword ?: releaseStorePassword
+        val keystoreFile = File(releaseSigningDir, "release.jks")
+        val decodedBytes = Base64.getDecoder().decode(releaseKeystoreBase64)
+        releaseSigningDir.mkdirs()
+        if (!keystoreFile.exists() || !keystoreFile.readBytes().contentEquals(decodedBytes)) {
+            keystoreFile.writeBytes(decodedBytes)
+        }
+        signingConfigs.create("release") {
+            storeFile = keystoreFile
+            storeType = "PKCS12"
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
+        }
+    } else {
+        null
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            releaseSigningConfig?.let { signingConfig = it }
+        }
     }
 
     buildFeatures {
@@ -96,4 +149,15 @@ dependencies {
     testImplementation("org.json:json:20240303")
     // Desktop natives of the same ONNX Runtime, for NanoModelParityTest.
     testImplementation("com.microsoft.onnxruntime:onnxruntime:1.20.0")
+}
+
+// Allow both `gradle -p android assemblePlainRelease` and `gradle -p android assembleRelease`.
+afterEvaluate {
+    if ("assembleRelease" !in tasks.names) {
+        tasks.register("assembleRelease") {
+            group = "build"
+            description = "Assembles the signed plain release APK."
+            dependsOn("assemblePlainRelease")
+        }
+    }
 }

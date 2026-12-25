@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   python-parity:
@@ -51,6 +52,11 @@ jobs:
         run: |
           gradle -p android lintPlainDebug || {
             sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::error title=lint::/' android/app/build/reports/lint-results-plainDebug.txt; exit 1; }
+      - name: Verify release build compiles (R8 + resource shrink, unsigned in PR CI)
+        run: |
+          gradle -p android assemblePlainRelease
+          test -f android/app/build/outputs/apk/plain/release/app-plain-release-unsigned.apk \
+            || test -f android/app/build/outputs/apk/plain/release/app-plain-release.apk
       - name: Check what is in the APK
         run: |
           unzip -l android/app/build/outputs/apk/plain/debug/app-plain-debug.apk > apk.txt
@@ -121,3 +127,255 @@ jobs:
           path: model/*.wav
           if-no-files-found: error
           retention-days: 14
+
+  release-apk:
+    # Automatically generate/validate release signing keystore, save keys to
+    # GitHub Secrets, build signed Release APK, and publish to GitHub Releases.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash # with pipefail, so `tee` does not hide a failure
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: "Prepare release keystore & sync GitHub Secrets"
+        env:
+          EXISTING_KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          EXISTING_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          EXISTING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          EXISTING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          GH_TOKEN: ${{ secrets.GH_PAT || secrets.GH_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          KEYSTORE_PATH="/tmp/release.jks"
+          VERIFY_JAVA="/tmp/VerifyKeystore.java"
+          trap 'rm -f "$KEYSTORE_PATH" "$VERIFY_JAVA"' EXIT
+
+          # Verifies the exact KeyStore load + getKey(alias, keyPass) + cert chain that
+          # Gradle/apksig performs during packageRelease (catches PKCS12 password mismatch
+          # such as "Get Key failed: Given final block not properly padded").
+          cat > "$VERIFY_JAVA" <<'EOF'
+          import java.io.FileInputStream;
+          import java.security.Key;
+          import java.security.KeyStore;
+          import java.security.PrivateKey;
+          import java.security.cert.Certificate;
+
+          public class VerifyKeystore {
+              public static void main(String[] args) throws Exception {
+                  String path = args[0];
+                  String storePass = args[1];
+                  String alias = args[2];
+                  String keyPass = args[3];
+                  if (!storePass.equals(keyPass)) {
+                      throw new IllegalStateException("PKCS12 store and key passwords must match");
+                  }
+                  // The Gradle signing config is explicitly PKCS12. Do not reuse a
+                  // JKS keystore here: it would fail later during packageRelease.
+                  KeyStore ks = KeyStore.getInstance("PKCS12");
+                  try (FileInputStream fis = new FileInputStream(path)) {
+                      ks.load(fis, storePass.toCharArray());
+                  }
+                  if (!ks.containsAlias(alias)) {
+                      throw new IllegalStateException("Key alias not found: " + alias);
+                  }
+                  Key key = ks.getKey(alias, keyPass.toCharArray());
+                  if (!(key instanceof PrivateKey)) {
+                      throw new IllegalStateException("Entry is not a PrivateKey: " + alias);
+                  }
+                  Certificate[] chain = ks.getCertificateChain(alias);
+                  if (chain == null || chain.length == 0) {
+                      throw new IllegalStateException("Certificate chain missing for alias: " + alias);
+                  }
+                  System.out.println("Verified keystore: type=" + ks.getType() + ", alias=" + alias + ", cert=" + chain[0].getType());
+              }
+          }
+          EOF
+
+          EXISTING_KEYSTORE_BASE64="$(printf '%s' "${EXISTING_KEYSTORE_BASE64:-}" | tr -d ' \r\n\t')"
+          EXISTING_KEYSTORE_PASSWORD="$(printf '%s' "${EXISTING_KEYSTORE_PASSWORD:-}" | tr -d '\r\n')"
+          EXISTING_KEY_ALIAS="$(printf '%s' "${EXISTING_KEY_ALIAS:-}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          EXISTING_KEY_PASSWORD="$(printf '%s' "${EXISTING_KEY_PASSWORD:-}" | tr -d '\r\n')"
+          HAD_KEY_PASSWORD="true"
+          if [ -z "$EXISTING_KEY_PASSWORD" ]; then
+            HAD_KEY_PASSWORD="false"
+          fi
+
+          NEED_GENERATE="true"
+          if [ -n "$EXISTING_KEYSTORE_BASE64" ] && [ -n "$EXISTING_KEYSTORE_PASSWORD" ] && [ -n "$EXISTING_KEY_ALIAS" ]; then
+            if [ -z "$EXISTING_KEY_PASSWORD" ]; then
+              EXISTING_KEY_PASSWORD="$EXISTING_KEYSTORE_PASSWORD"
+            fi
+            echo "Found existing signing secrets — validating keystore & key password..."
+            rm -f "$KEYSTORE_PATH"
+            if printf '%s' "$EXISTING_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH" 2>/dev/null \
+               && keytool -list -keystore "$KEYSTORE_PATH" -storetype PKCS12 -storepass "$EXISTING_KEYSTORE_PASSWORD" -alias "$EXISTING_KEY_ALIAS" >/dev/null 2>&1 \
+               && java "$VERIFY_JAVA" "$KEYSTORE_PATH" "$EXISTING_KEYSTORE_PASSWORD" "$EXISTING_KEY_ALIAS" "$EXISTING_KEY_PASSWORD"; then
+              echo "Existing signing keystore is VALID — reusing it so updates install over previous APKs."
+              KEYSTORE_BASE64="$EXISTING_KEYSTORE_BASE64"
+              KEYSTORE_PASSWORD="$EXISTING_KEYSTORE_PASSWORD"
+              KEY_ALIAS="$EXISTING_KEY_ALIAS"
+              KEY_PASSWORD="$EXISTING_KEY_PASSWORD"
+              NEED_GENERATE="false"
+              # Backfill KEY_PASSWORD secret if it was previously missing.
+              if [ "$HAD_KEY_PASSWORD" = "false" ] && [ -n "${GH_TOKEN:-}" ]; then
+                echo "Backfilling missing KEY_PASSWORD secret..."
+                printf '%s' "$KEY_PASSWORD" | gh secret set KEY_PASSWORD --repo "$GH_REPO"
+              fi
+            else
+              echo "::warning::Existing signing secrets are invalid or mismatched (e.g. PKCS12 storePassword != keyPassword). Generating a fresh valid PKCS12 keystore automatically..."
+            fi
+          else
+            echo "No existing signing secrets found — generating a new PKCS12 keystore..."
+          fi
+
+          # A temporary key cannot be persisted without a token that can write
+          # repository secrets. Fail before publishing an unstable signature.
+          if [ "$NEED_GENERATE" = "true" ] && [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::GH_PAT (or GH_TOKEN) is required to save the new signing key to GitHub Secrets. Add it under Settings -> Secrets and variables -> Actions, then rerun this workflow."
+            exit 1
+          fi
+
+          if [ "$NEED_GENERATE" = "true" ]; then
+            rm -f "$KEYSTORE_PATH"
+            # Alphanumeric-only password (32 hex chars = 128-bit entropy) avoids shell/Gradle/keytool escaping issues.
+            KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
+            KEY_ALIAS="vinext-voice"
+            # CRITICAL for JDK 17 PKCS12: storePassword and keyPassword MUST be identical
+            # to prevent "KeytoolException: Get Key failed: Given final block not properly padded".
+            KEY_PASSWORD="${KEYSTORE_PASSWORD}"
+
+            echo "Generating new PKCS12 release keystore in /tmp/release.jks..."
+            keytool -genkeypair \
+              -v \
+              -keystore "$KEYSTORE_PATH" \
+              -storetype PKCS12 \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -sigalg SHA256withRSA \
+              -validity 10000 \
+              -dname "CN=ViNext Voice, OU=Mobile, O=ViNext, L=Ho Chi Minh City, C=VN"
+
+            echo "Verifying newly generated PKCS12 keystore..."
+            keytool -list -keystore "$KEYSTORE_PATH" -storetype PKCS12 -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS"
+            java "$VERIFY_JAVA" "$KEYSTORE_PATH" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD"
+
+            # Single-line Base64 encoding (no line wraps).
+            KEYSTORE_BASE64="$(base64 -w 0 "$KEYSTORE_PATH")"
+
+            # Save all 4 secrets directly into GitHub Repository Secrets for permanent signature reuse.
+            if [ -n "${GH_TOKEN:-}" ]; then
+              echo "Saving 4 signing secrets to GitHub Repository Secrets ($GH_REPO)..."
+              printf '%s' "$KEYSTORE_BASE64"   | gh secret set KEYSTORE_BASE64   --repo "$GH_REPO"
+              printf '%s' "$KEYSTORE_PASSWORD" | gh secret set KEYSTORE_PASSWORD --repo "$GH_REPO"
+              printf '%s' "$KEY_ALIAS"         | gh secret set KEY_ALIAS         --repo "$GH_REPO"
+              printf '%s' "$KEY_PASSWORD"      | gh secret set KEY_PASSWORD      --repo "$GH_REPO"
+              echo "Saved KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD to GitHub Secrets!"
+              {
+                echo "### Chữ ký Release APK"
+                echo "- Đã tạo khóa **PKCS12** mới (RSA 2048, hạn 10000 ngày, \`KEY_PASSWORD == KEYSTORE_PASSWORD\`)."
+                echo "- Đã tự động lưu 4 secret \`KEYSTORE_BASE64\`, \`KEYSTORE_PASSWORD\`, \`KEY_ALIAS\`, \`KEY_PASSWORD\` vào **GitHub Secrets**."
+                echo "- Các lần build sau sẽ tự dùng lại đúng chữ ký này để cài đè APK không lệch chữ ký."
+              } >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning::GH_PAT secret is not configured. Cannot auto-save signing keys to GitHub Secrets yet — this APK is signed with a temporary key, so future builds without GH_PAT will use a different signature. Create a GitHub Personal Access Token (with repo / secrets write permission) and save it as secret GH_PAT in Settings -> Secrets and variables -> Actions to lock the signature permanently."
+              {
+                echo "### Chưa lưu khóa vào GitHub Secrets"
+                echo "- Chưa có secret \`GH_PAT\` nên APK lần này vẫn được ký bằng khóa tạm, chưa lưu vào GitHub Secrets."
+                echo "- Để cố định chữ ký cài đè vĩnh viễn: tạo GitHub PAT có quyền \`repo\` (hoặc \`Secrets: Read and write\`) rồi lưu vào **Settings → Secrets and variables → Actions** với tên \`GH_PAT\`, sau đó bấm **Run workflow** lại 1 lần."
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            {
+              echo "### Chữ ký Release APK"
+              echo "- Dùng lại chữ ký hợp lệ đang lưu trong **GitHub Secrets** (cài đè giữ nguyên dữ liệu)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          # Mask secrets in logs and export to subsequent steps in this same job.
+          echo "::add-mask::$KEYSTORE_PASSWORD"
+          echo "::add-mask::$KEY_PASSWORD"
+          echo "::add-mask::$KEYSTORE_BASE64"
+          {
+            echo "KEYSTORE_BASE64=$KEYSTORE_BASE64"
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "KEY_ALIAS=$KEY_ALIAS"
+            echo "KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build signed Release APK
+        run: |
+          gradle -p android assemblePlainRelease --no-daemon
+          APK_PATH="android/app/build/outputs/apk/plain/release/app-plain-release.apk"
+          test -f "$APK_PATH" || { echo "::error::Expected APK not found at $APK_PATH"; ls -laR android/app/build/outputs/apk/ || true; exit 1; }
+          echo "APK_PATH=$APK_PATH" >> "$GITHUB_ENV"
+
+      - name: "Verify signed APK & prepare release file"
+        run: |
+          set -euo pipefail
+          BUILT_APK_NAME="ViNext-Voice-release.apk"
+          cp "$APK_PATH" "$BUILT_APK_NAME"
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(command -v apksigner || true)"
+          if [ -z "$APKSIGNER" ]; then
+            APKSIGNER="$(find "$SDK_ROOT/build-tools" -maxdepth 2 -name apksigner -type f 2>/dev/null | sort -V | tail -n 1 || true)"
+          fi
+          if [ -n "$APKSIGNER" ] && [ -x "$APKSIGNER" ]; then
+            echo "Verifying APK signature with $APKSIGNER..."
+            "$APKSIGNER" verify --verbose --print-certs "$BUILT_APK_NAME"
+          else
+            echo "apksigner not found; verifying APK contains signature files..."
+            unzip -l "$BUILT_APK_NAME" | grep -E "META-INF/.*\.(RSA|DSA|EC|SF)"
+          fi
+          echo "RELEASE_APK=$BUILT_APK_NAME" >> "$GITHUB_ENV"
+
+      - name: Remove previous latest APK asset (if release exists)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete-asset latest ViNext-Voice-release.apk --yes --repo "${{ github.repository }}" 2>/dev/null || true
+
+      - name: "Publish Release APK to GitHub Releases (tag: latest)"
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: latest
+          name: "ViNext Voice — Latest Release APK"
+          target_commitish: ${{ github.sha }}
+          files: ViNext-Voice-release.apk
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          make_latest: "true"
+          prerelease: false
+          draft: false
+          body: |
+            Bản APK chính thức **ViNext Voice** đã ký Release và tối ưu R8.
+
+            - **Tải trực tiếp trên điện thoại:** `ViNext-Voice-release.apk` ở mục Assets bên dưới (không nén zip).
+            - **Commit:** `${{ github.sha }}`
+            - **Chữ ký:** PKCS12 tự động lưu trong GitHub Secrets (cài đè giữ nguyên dữ liệu).
+
+      - name: Upload Release APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ViNext-Voice-release
+          path: ViNext-Voice-release.apk
+          if-no-files-found: error
+          retention-days: 30

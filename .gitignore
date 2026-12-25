@@ -19,5 +19,9 @@ android/build/
 android/app/build/
 android/app/.cxx/
 android/local.properties
+# Android signing/release artifacts are generated locally or in CI, never committed.
+*.jks
+*.keystore
+*.apk
 # Vendored espeak-ng source (GPL-3, fetched on demand — see android/README.md)
 android/app/src/espeak/cpp/espeak-ng/
