@@ -30,6 +30,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.locks.ReentrantLock
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -516,29 +517,42 @@ class SpeechEngine(
     ) {
         val abort = AtomicBoolean(false)
         val cancelled: () -> Boolean = { abort.get() || externalCancelled() }
-        private val pendingRenderers = AtomicInteger(0)
+        private val rendererLock = ReentrantLock()
+        private val rendererIdle = rendererLock.newCondition()
+        private var pendingRenderers = 0
 
         fun rendererScheduled() {
-            pendingRenderers.incrementAndGet()
+            rendererLock.lock()
+            try {
+                pendingRenderers++
+            } finally {
+                rendererLock.unlock()
+            }
         }
 
         fun rendererFinished() {
-            if (pendingRenderers.decrementAndGet() == 0) {
-                synchronized(this) { notifyAll() }
+            rendererLock.lock()
+            try {
+                if (--pendingRenderers == 0) rendererIdle.signalAll()
+            } finally {
+                rendererLock.unlock()
             }
         }
 
         /** Wait only for this request's tasks, without losing interruption. */
         fun awaitRenderer() {
             var interrupted = false
-            synchronized(this) {
-                while (pendingRenderers.get() > 0) {
+            rendererLock.lock()
+            try {
+                while (pendingRenderers > 0) {
                     try {
-                        wait()
+                        rendererIdle.await()
                     } catch (_: InterruptedException) {
                         interrupted = true
                     }
                 }
+            } finally {
+                rendererLock.unlock()
             }
             if (interrupted) Thread.currentThread().interrupt()
         }
