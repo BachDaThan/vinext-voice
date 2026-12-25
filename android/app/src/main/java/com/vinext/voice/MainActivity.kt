@@ -122,7 +122,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        playback?.stopped?.set(true)
+        playback?.cancel()
         player.shutdown()
         background.shutdown()
         super.onDestroy()
@@ -317,13 +317,21 @@ class MainActivity : Activity() {
     /** One tap on a voice. Each has its own flag: a new one must not revive the old. */
     private class Playback(val voice: String) {
         val stopped = AtomicBoolean(false)
+
+        @Volatile
+        var sink: AudioTrackSink? = null
+
+        fun cancel() {
+            stopped.set(true)
+            sink?.cancel()
+        }
     }
 
     private var playback: Playback? = null
 
     private fun onVoiceTap(card: VoiceCard) {
         val before = playback
-        before?.stopped?.set(true)
+        before?.cancel()
         if (before?.voice == card.id) return // the second tap stops
 
         val run = Playback(card.id)
@@ -332,7 +340,7 @@ class MainActivity : Activity() {
         tvTryResult.setText(R.string.try_running)
         val text = etTryText.text.toString().ifBlank { sample(card) }
         player.execute {
-            val message = if (run.stopped.get()) "" else speak(card.voice, text, run.stopped)
+            val message = if (run.stopped.get()) "" else speak(card.voice, text, run)
             runOnUiThread {
                 if (playback !== run) return@runOnUiThread
                 playback = null
@@ -343,22 +351,25 @@ class MainActivity : Activity() {
     }
 
     /** Runs on [player]; returns what to tell the user. */
-    private fun speak(voice: SpeechVoice, text: String, stopped: AtomicBoolean): String {
+    private fun speak(voice: SpeechVoice, text: String, run: Playback): String {
         val device = DeviceState(this)
-        val sink = AudioTrackSink(stopped::get)
+        val sink = AudioTrackSink(run.stopped::get)
+        run.sink = sink
         return try {
             val outcome = engine.speak(
                 text, voice, sink,
                 tier = device.tier,
                 adaptive = device.mode == EngineMode.AUTO,
-                stopped = stopped::get,
+                stopped = run.stopped::get,
             )
             sink.finish()
             if (outcome == SpeechEngine.Outcome.MODEL_MISSING) getString(R.string.try_no_model) else ""
         } catch (t: Throwable) {
-            stopped.set(true)
+            run.cancel()
             sink.finish()
             getString(R.string.try_failed, t.message ?: t.javaClass.simpleName)
+        } finally {
+            run.sink = null
         }
     }
 

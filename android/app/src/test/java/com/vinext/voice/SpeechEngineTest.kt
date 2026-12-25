@@ -18,6 +18,8 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.math.ln
 
 /** Everything between a TTS request and PCM, with the networks faked. */
@@ -188,6 +190,34 @@ class SpeechEngineTest {
     }
 
     @Test
+    fun pinnedNanoSurvivesVoiceAndEngineChanges() {
+        val e = readyEngine().also("vieneu-turbo")
+        e.pin("vieneu-nano")
+        val adam = e.resolve("vieneu-nano:Adam", "vi")!!
+        val maiAnh = e.resolve("vieneu-nano:Mai Anh", "vi")!!
+
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào Adam.", adam, Recorder(), tier = Tier.NANO, adaptive = false),
+        )
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào Hải Đăng.", e.defaultVoice, Recorder(), tier = Tier.TURBO, adaptive = false),
+        )
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào Mai Anh.", maiAnh, Recorder(), tier = Tier.NANO, adaptive = false),
+        )
+        assertEquals("Nano and Turbo each load once", 2, loads)
+
+        e.unloadIfIdle()
+        assertFalse("pinned Nano stays resident", graphs.closed)
+        e.unpin("vieneu-nano")
+        e.unloadIfIdle()
+        assertTrue("unpin releases Nano on idle", graphs.closed)
+    }
+
+    @Test
     fun rateChangesTempoAndPitchDoesNot() {
         val e = readyEngine()
         val normal = Recorder().also { e.speak(text, e.defaultVoice, it) }
@@ -215,6 +245,36 @@ class SpeechEngineTest {
             g.speak("Câu này chưa từng đọc.", g.defaultVoice, Recorder(), stopped = { stop }),
         )
         assertTrue("stopped after ${graphs.steps}", graphs.steps <= 2)
+    }
+
+    @Test
+    fun cancelAllDoesNotWaitForAStuckRenderer() {
+        val e = readyEngine()
+        val rendering = CountDownLatch(1)
+        val releaseRenderer = CountDownLatch(1)
+        graphs.onStep = {
+            rendering.countDown()
+            releaseRenderer.await(5, TimeUnit.SECONDS)
+        }
+        val outcome = arrayOfNulls<Outcome>(1)
+        val request = Thread {
+            outcome[0] = e.speak(text, e.defaultVoice, Recorder())
+        }
+        request.start()
+        assertTrue("renderer did not start", rendering.await(5, TimeUnit.SECONDS))
+
+        e.cancelAll()
+        request.join(2_000)
+        assertFalse("cancelled request stayed blocked", request.isAlive)
+        assertEquals(Outcome.STOPPED, outcome[0])
+
+        releaseRenderer.countDown()
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+        while (!graphs.closed && System.nanoTime() < deadline) {
+            e.unloadIfIdle()
+            Thread.sleep(10)
+        }
+        assertTrue("renderer cleanup did not finish", graphs.closed)
     }
 
     @Test
@@ -259,6 +319,8 @@ class SpeechEngineTest {
         for (lang in listOf("ja", "zh", "es", "fr", "hi", "it", "pt")) {
             assertTrue(lang, e.resolve(null, lang)!!.entry.lang.startsWith(lang))
         }
+        val named = e.resolve("vieneu-nano:Adam", "vi")!!
+        assertEquals(named.id, e.resolve(named.platformName, "vi")!!.id)
         assertNull(e.resolve(null, "de-DE"))
         assertFalse(e.canSpeak(e.defaultVoice))
         assertEquals(Outcome.MODEL_MISSING, e.speak("Hello", e.resolve(null, "en")!!, Recorder()))

@@ -23,7 +23,32 @@ data class RegistryVoice(
     val source: String,
     val featured: Int?,
 ) {
-    val locale: Locale get() = Router.localeOf(lang)
+    val locale: Locale get() {
+        val parsed = Router.localeOf(lang)
+        // The registry stores Vietnamese as "vi"; Android callers and the
+        // dubbing app should see the full vi-VN tag, not a language-only locale.
+        return if (parsed.language == "vi" && parsed.country.isEmpty()) {
+            Locale("vi", "VN")
+        } else {
+            parsed
+        }
+    }
+
+    /** Stable id aliases remain accepted, while the Android-visible name also
+     *  says which engine and, when known, the speaker's gender and age. */
+    val platformName: String get() = buildString {
+        if (id.contains(engine, ignoreCase = true)) append(id) else append("$engine:$id")
+        when (gender) {
+            "male" -> append(" · Nam")
+            "female" -> append(" · Nữ")
+        }
+        when (age) {
+            "child" -> append(" · Trẻ em")
+            "teen", "teens" -> append(" · Thiếu niên")
+            "adult" -> append(" · Trưởng thành")
+            "elder", "old" -> append(" · Già")
+        }
+    }
 
     /** Android `Voice` features: gender as a feature string (5-arg ctor,
      *  API 21) plus age/style when the registry provides them. */
@@ -36,7 +61,7 @@ data class RegistryVoice(
     }
 
     fun toAndroidVoice(installed: Boolean): Voice = Voice(
-        id, locale, Voice.QUALITY_VERY_HIGH, Voice.LATENCY_HIGH,
+        platformName, locale, Voice.QUALITY_VERY_HIGH, Voice.LATENCY_HIGH,
         /* requiresNetworkConnection = */ false,
         if (installed) features()
         else features() + TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED,

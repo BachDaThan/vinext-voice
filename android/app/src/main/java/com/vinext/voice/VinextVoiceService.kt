@@ -25,19 +25,38 @@ class VinextVoiceService : TextToSpeechService() {
 
     private lateinit var engine: SpeechEngine
 
+    /* A stop belongs to the requests which existed when it happened. A new
+     * request gets a newer generation, so an old request can never be revived
+     * by resetting a shared "stopped" flag. */
+    private val requestLock = Any()
+    private val activeRequests = HashSet<RequestState>()
+
     @Volatile
-    private var stopped = false
+    private var requestGeneration = 0L
+
+    private inner class RequestState(val generation: Long) {
+        @Volatile
+        var cancelled = false
+
+        fun isCancelled(): Boolean =
+            cancelled || generation != this@VinextVoiceService.requestGeneration
+    }
 
     override fun onCreate() {
         // The framework asks for languages and voices inside super.onCreate().
         engine = SpeechEngine.get(this)
+        // Keep the lightweight model resident for system-TTS voice changes.
+        // Other engines remain on demand; unpin on destroy releases it again.
+        engine.pin(EngineCatalog.NANO)
         super.onCreate()
         engine.addIdleListener(onIdle)
         engine.warmUp()
     }
 
     override fun onDestroy() {
+        cancelRequests()
         engine.removeIdleListener(onIdle)
+        engine.unpin(EngineCatalog.NANO)
         super.onDestroy()
         reading.end()
         engine.unloadSoon()
@@ -100,7 +119,7 @@ class VinextVoiceService : TextToSpeechService() {
         supportLevel(tagOf(lang, country, variant))
 
     override fun onGetDefaultVoiceNameFor(lang: String?, country: String?, variant: String?): String? =
-        engine.resolve(null, tagOf(lang, country, variant))?.id
+        engine.resolve(null, tagOf(lang, country, variant))?.platformName
 
     // ----------------------------------------------------------- voice listing
 
@@ -122,8 +141,19 @@ class VinextVoiceService : TextToSpeechService() {
 
     // --------------------------------------------------------------- synthesis
 
+    private fun cancelRequests() {
+        synchronized(requestLock) {
+            requestGeneration++
+            activeRequests.forEach { it.cancelled = true }
+            if (::engine.isInitialized) engine.cancelAll()
+        }
+    }
+
     override fun onStop() {
-        stopped = true
+        // This method must not wait for a renderer or an AudioTrack callback.
+        // cancelAll() only marks jobs; the request thread releases them later.
+        cancelRequests()
+        reading.end()
     }
 
     override fun onSynthesizeText(request: SynthesisRequest?, callback: SynthesisCallback?) {
@@ -132,18 +162,28 @@ class VinextVoiceService : TextToSpeechService() {
             callback.error(TextToSpeech.ERROR_INVALID_REQUEST)
             return
         }
-        stopped = false
-        reading.speak {
-            try {
-                synthesize(request, callback)
-            } catch (t: Throwable) {
+        val state = synchronized(requestLock) {
+            RequestState(requestGeneration).also { activeRequests += it }
+        }
+        try {
+            reading.speak {
+                if (!state.isCancelled()) synthesize(request, callback, state::isCancelled)
+            }
+        } catch (t: Throwable) {
+            if (!state.isCancelled()) {
                 Log.e(TAG, "synthesis failed", t)
                 callback.error(TextToSpeech.ERROR_SYNTHESIS)
             }
+        } finally {
+            synchronized(requestLock) { activeRequests -= state }
         }
     }
 
-    private fun synthesize(request: SynthesisRequest, callback: SynthesisCallback) {
+    private fun synthesize(
+        request: SynthesisRequest,
+        callback: SynthesisCallback,
+        cancelled: () -> Boolean,
+    ) {
         val lang = tagOf(request.language, request.country, request.variant)
         val text = textOf(request)
         // Readers that never set a language send the phone's own (say en-US):
@@ -154,6 +194,7 @@ class VinextVoiceService : TextToSpeechService() {
             else it
         }
         if (voice == null) {
+            if (cancelled()) return
             Log.w(TAG, "no voice for name=${request.voiceName} lang=$lang")
             callback.error(TextToSpeech.ERROR_SYNTHESIS)
             return
@@ -161,6 +202,7 @@ class VinextVoiceService : TextToSpeechService() {
 
         var started = false
         fun start(sampleRate: Int): Boolean {
+            if (cancelled()) return false
             started = true
             return callback.start(sampleRate, AudioFormat.ENCODING_PCM_16BIT, 1) ==
                 TextToSpeech.SUCCESS
@@ -171,6 +213,7 @@ class VinextVoiceService : TextToSpeechService() {
             override fun write(pcm: ByteArray): Boolean {
                 var offset = 0
                 while (offset < pcm.size) {
+                    if (cancelled()) return false
                     // An even length keeps 16-bit samples whole.
                     val n = minOf(callback.maxBufferSize and 1.inv(), pcm.size - offset)
                     if (callback.audioAvailable(pcm, offset, n) != TextToSpeech.SUCCESS) {
@@ -178,7 +221,7 @@ class VinextVoiceService : TextToSpeechService() {
                     }
                     offset += n
                 }
-                return true
+                return !cancelled()
             }
         }
 
@@ -186,20 +229,25 @@ class VinextVoiceService : TextToSpeechService() {
         val device = DeviceState(this)
         val outcome = engine.speak(
             text, SpeechFx.apply(fx, voice), sink,
-            rate = request.speechRate / 100.0, // 100 = normal
+            // Android defines both values as percentages: 100 = 1.0x and
+            // 145 = 1.45x. SpeechEngine applies them to tempo and playback
+            // rate respectively, without reloading the speaker model.
+            rate = request.speechRate / 100.0,
             pitch = request.pitch / 100.0,
             tier = device.tier,
             adaptive = device.mode == EngineMode.AUTO,
-            stopped = { stopped },
+            stopped = cancelled,
         )
         when (outcome) {
             SpeechEngine.Outcome.DONE -> {
+                if (cancelled()) return
                 // Nothing to read ("***"): a valid, empty utterance.
                 if (!started) start(16_000)
-                callback.done()
+                if (!cancelled()) callback.done()
             }
             SpeechEngine.Outcome.STOPPED -> Unit // the framework closes it
             SpeechEngine.Outcome.MODEL_MISSING -> {
+                if (cancelled()) return
                 Log.w(TAG, "the model of ${voice.id} is not downloaded yet")
                 callback.error(TextToSpeech.ERROR_NOT_INSTALLED_YET)
             }
