@@ -117,6 +117,32 @@ jobs:
           unzip -l "$APK" | grep -E "\.so$" || true
           unzip -l "$APK" | grep -q "lib/arm64-v8a/libvinext_voice_sdk.so" \
             || { echo "::error::libvinext_voice_sdk.so missing from the APK"; exit 1; }
+      - name: Assemble minified release APK with the native core
+        run: gradle -p android assemblePlainRelease -PwithNativeCore --no-daemon 2>&1 | tee native-release.log
+      - name: Verify .so and JNI entry points survive R8 in the release APK
+        run: |
+          APK=android/app/build/outputs/apk/plain/release/app-plain-release.apk
+          test -f "$APK" || { echo "::error::release APK missing at $APK"; exit 1; }
+          unzip -l "$APK" | grep -E "\.so$" || true
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/libvinext_voice_sdk.so" \
+            || { echo "::error::libvinext_voice_sdk.so missing from the minified release APK"; exit 1; }
+          python3 -c '
+          import zipfile, sys
+          apk = zipfile.ZipFile("android/app/build/outputs/apk/plain/release/app-plain-release.apk")
+          dex = b"".join(apk.read(n) for n in apk.namelist() if n.endswith(".dex"))
+          need = [b"Lcom/vinext/voice/NativeVoiceCore;", b"nativeVersion", b"vinext_voice_sdk"]
+          missing = [n.decode() for n in need if n not in dex]
+          if missing:
+              print("::error::JNI markers lost to R8:", missing); sys.exit(1)
+          print("JNI markers intact in release dex:", [n.decode() for n in need])
+          '
+      - name: Upload native-core release APK artifact (unsigned, CI verification build)
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-plain-nativecore-release-unsigned
+          path: android/app/build/outputs/apk/plain/release/app-plain-release.apk
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload native-core APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -199,6 +225,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Install NDK + CMake (native ViNext core, AGP 8.7 defaults)
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "ndk;26.1.10909125 cmake;3.22.1"
 
       - name: "Prepare release keystore & sync GitHub Secrets"
         env:
@@ -370,12 +400,17 @@ jobs:
             echo "KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
 
-      - name: Build signed Release APK
+      - name: Build signed Release APK (with native ViNext core)
         run: |
-          gradle -p android assemblePlainRelease --no-daemon
+          gradle -p android assemblePlainRelease -PwithNativeCore --no-daemon
           APK_PATH="android/app/build/outputs/apk/plain/release/app-plain-release.apk"
           test -f "$APK_PATH" || { echo "::error::Expected APK not found at $APK_PATH"; ls -laR android/app/build/outputs/apk/ || true; exit 1; }
           echo "APK_PATH=$APK_PATH" >> "$GITHUB_ENV"
+          # The published APK must carry the JNI core; a plain build here
+          # would ship a Kotlin-fallback-only app (field log: dlopen failed).
+          unzip -l "$APK_PATH" | grep -E "\.so$" || true
+          unzip -l "$APK_PATH" | grep -q "lib/arm64-v8a/libvinext_voice_sdk.so" \
+            || { echo "::error::libvinext_voice_sdk.so missing from the Release APK (built without -PwithNativeCore?)"; exit 1; }
 
       - name: "Verify signed APK & prepare release file"
         run: |

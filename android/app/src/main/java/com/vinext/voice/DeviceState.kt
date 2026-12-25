@@ -55,17 +55,21 @@ class DeviceState(context: Context) {
     val tier: BatteryPolicy.Tier
         get() = BatteryPolicy.choose(mode, batteryPct, powerSave, strong, hot)
 
+    private fun policyState() = AdaptiveThreading.State(
+        cores = Runtime.getRuntime().availableProcessors(),
+        strong = strong,
+        powerSave = powerSave,
+        hot = hot,
+        batteryPct = batteryPct,
+    )
+
     /** Device policy before the thermal governor narrows it. */
     private fun policyThreads(): Int =
-        if (mode == EngineMode.BATTERY_SAVER) 1 else AdaptiveThreading.threadsFor(
-            AdaptiveThreading.State(
-                cores = Runtime.getRuntime().availableProcessors(),
-                strong = strong,
-                powerSave = powerSave,
-                hot = hot,
-                batteryPct = batteryPct,
-            ),
-        )
+        if (mode == EngineMode.BATTERY_SAVER) 1 else AdaptiveThreading.threadsFor(policyState())
+
+    /** Nano policy before the governor narrows it (see [AdaptiveThreading.nanoThreadsFor]). */
+    private fun nanoPolicyThreads(): Int =
+        if (mode == EngineMode.BATTERY_SAVER) 1 else AdaptiveThreading.nanoThreadsFor(policyState())
 
     /**
      * Re-evaluated for each model load/render; ORT thread pools are fixed
@@ -76,6 +80,18 @@ class DeviceState(context: Context) {
     val cpuThreads: Int
         get() {
             val base = policyThreads()
+            val decision = governorDecision() ?: return base
+            return GovernorPolicy.effectiveThreads(base, decision.threads, decision.throttled)
+        }
+
+    /**
+     * Threads for vieneu-nano sessions: the 2-prime-core cap on 8-core
+     * big.LITTLE phones (see [AdaptiveThreading.nanoThreadsFor]), with
+     * the same governor narrowing as [cpuThreads].
+     */
+    val nanoThreads: Int
+        get() {
+            val base = nanoPolicyThreads()
             val decision = governorDecision() ?: return base
             return GovernorPolicy.effectiveThreads(base, decision.threads, decision.throttled)
         }

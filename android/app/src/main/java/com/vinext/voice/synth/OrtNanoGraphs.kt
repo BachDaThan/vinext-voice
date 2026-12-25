@@ -6,8 +6,12 @@ import ai.onnxruntime.OrtEnvironment
 import java.io.File
 import java.nio.ByteBuffer
 
-/** [NanoGraphs] on ONNX Runtime. These floating-point graphs keep the safe
- *  CPU default; every shape is dynamic. */
+/** [NanoGraphs] on ONNX Runtime. These floating-point graphs opt into
+ *  XNNPACK (arm64 only, see [OrtBackend.providersFor]): nano's small
+ *  convolutions map well onto it, and session creation falls back
+ *  XNNPACK -> NNAPI -> CPU on any Java-level failure ([OrtSupport.create]).
+ *  Desktop JVM parity hosts have no arm64 ABI and stay on CPU.
+ *  Every shape is dynamic. */
 class OrtNanoGraphs(dir: File, threads: Int) : NanoGraphs {
 
     private val env = OrtEnvironment.getEnvironment()
@@ -21,7 +25,9 @@ class OrtNanoGraphs(dir: File, threads: Int) : NanoGraphs {
     init {
         try {
             fun open(name: String) =
-                OrtSupport.createSession(File(dir, name).path, threads).also { opened += it }
+                OrtSupport.createSession(
+                    File(dir, name).path, threads, useXnnpack = true,
+                ).also { opened += it }
             textEncoder = open("text_encoder.onnx")
             durationPredictor = open("duration_predictor.onnx")
             vectorEstimator = open("vector_estimator.onnx")

@@ -114,6 +114,34 @@ Device testing of the native-core build surfaced four issues, all fixed:
    `lib/arm64-v8a/libvinext_voice_sdk.so` is inside the APK. The plain
    flavor's JVM tests are untouched.
 
+## Release-build follow-ups (2026-12-25, from the published release APK)
+
+Installed `ViNext-Voice-release.apk` from GitHub Releases on the Galaxy A71
+confirmed the Bundle/contamination fixes are gone, but exposed three more:
+
+1. **Release APK lacked the native core** — the `release-apk` job built
+   `assemblePlainRelease` without `-PwithNativeCore`, so the published APK
+   still logged `dlopen failed`. The job now installs NDK 26.1.10909125 +
+   CMake 3.22.1, builds with `-PwithNativeCore`, and fails if
+   `lib/arm64-v8a/libvinext_voice_sdk.so` is absent. The PR-time
+   `apk-native-core` job additionally builds the minified release variant
+   and asserts the `.so` plus JNI markers (`NativeVoiceCore`, native method
+   names, loadLibrary string) survive R8 in dex; ProGuard gained generic
+   `-keepclasseswithmembernames { native <methods>; }` covers.
+2. **Comma-free sentences kept whole first chunks** — the nano first-piece
+   splitter only cut at punctuation, so a long comma-free sentence still
+   cost 16–21 s `firstPieceMs`. Clause punctuation is still preferred
+   (35–65 chars); otherwise the lead piece is force-cut at the word
+   boundary nearest 45 chars within 40–55.
+3. **Nano thread oversubscription + no XNNPACK** — nano used the generic
+   cores/2 budget (4 intra-op threads on the A71's 2xA76+6xA55), spilling
+   onto little cores. `AdaptiveThreading.nanoThreadsFor` caps nano at 2
+   threads on 8+ core phones (governor narrowing unchanged), wired via
+   `DeviceState.nanoThreads`. Nano sessions also opt into XNNPACK
+   (`useXnnpack = true`): provider fallback XNNPACK -> NNAPI -> CPU exists,
+   CPU already forces `ALL_OPT`, and desktop JVM parity stays on CPU
+   (no arm64 ABI there). On-device speed still needs device confirmation.
+
 ## Black-Swan mapping
 
 | # | Scenario | Covered by |

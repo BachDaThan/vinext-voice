@@ -260,13 +260,47 @@ class PrefetchEngineTest {
         val first = fake.chunkTexts.first()
         assertTrue(
             "first piece is ${first.length} chars: <$first>",
-            first.length in 40..85,
+            first.length in 40..68,
         )
         assertTrue("first piece keeps the opening clause: <$first>", first.contains("công viên"))
         assertFalse("the tail must not be in the first piece: <$first>", first.contains("quán cà phê"))
         assertTrue(
             "the tail follows in a later chunk: ${fake.chunkTexts}",
             fake.chunkTexts.drop(1).any { it.contains("quán cà phê") },
+        )
+    }
+
+    /**
+     * Field regression (Galaxy A71, release build): sentences without
+     * clause punctuation in the first window kept the WHOLE long chunk,
+     * sending firstPieceMs back to 16-21 s. The lead piece must now be
+     * force-cut at a word boundary within 40..55 chars even with no
+     * comma at all (175-char comma-free sentence below).
+     */
+    @Test(timeout = 60_000)
+    fun nanoCommaFreeLongSentenceFirstPieceIsCutAtWordBoundary() {
+        val engine = engine()
+        val nano = engine.voices().first { it.engine == "vieneu-nano" }
+        val text = "Chúng tôi lên đường từ sáng sớm khi sương còn trắng phủ khắp các " +
+            "con đường nhỏ dẫn lên núi cao và ai cũng hy vọng chuyến đi này sẽ " +
+            "mang lại thật nhiều kỷ niệm đẹp cho cả nhóm."
+        assertTrue("sentence must be long, is ${text.length}", text.length in 160..200)
+        assertFalse("sentence must be comma-free", text.contains(','))
+        val out = Recorder()
+        assertEquals(Outcome.DONE, engine.speak(text, nano, out))
+        assertTrue(fake.chunkTexts.size >= 2)
+        val first = fake.chunkTexts.first()
+        assertTrue(
+            "first piece is ${first.length} chars (must be 40..55): <$first>",
+            first.length in 40..55,
+        )
+        assertTrue(
+            "cut must land on a word boundary in the source text",
+            text[first.length] == ' ',
+        )
+        assertTrue(
+            "the tail must follow in later chunks: ${fake.chunkTexts}",
+            fake.chunkTexts.drop(1).any { it.contains("cho cả nhóm") },
         )
     }
 
