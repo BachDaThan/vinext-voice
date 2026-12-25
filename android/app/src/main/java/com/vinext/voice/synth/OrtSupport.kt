@@ -12,6 +12,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.LongBuffer
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 /** What the ONNX Runtime graphs of all engines share. */
 internal object OrtSupport {
@@ -44,32 +45,43 @@ internal object OrtSupport {
          */
         private val runOptions = OrtSession.RunOptions()
 
-        @Volatile
-        private var activeOptions: OrtSession.RunOptions? = null
+        /** Stable action identity registered with [gate] for every run. */
+        private val terminateAction: () -> Unit = { runOptions.setTerminate(true) }
+
+        /**
+         * The in-flight run's terminate handle, published lock-free so a
+         * Binder thread can abort inference immediately. (Field log,
+         * Galaxy A71: the old @Synchronized terminateActive contended with
+         * run()'s monitor for ~730 ms — the whole in-flight inference —
+         * on every stop/chapter switch.)
+         */
+        private val gate = ActiveRunGate()
 
         @Synchronized
         fun run(inputs: Map<String, OnnxTensorLike>): OrtSession.Result {
             check(!closed) { "ORT session was closed" }
             runOptions.setTerminate(false)
-            activeOptions = runOptions
+            gate.begin(terminateAction)
             try {
                 return delegate.run(inputs, runOptions)
             } finally {
-                activeOptions = null
+                gate.end(terminateAction)
             }
         }
 
-        /** Ask the in-flight native run (if any) to stop at its next check. */
-        @Synchronized
-        fun terminateActive() {
-            activeOptions?.setTerminate(true)
-        }
+        /**
+         * Ask the in-flight native run (if any) to stop at its next check.
+         * Deliberately NOT synchronized: it must never wait for [run]'s
+         * monitor, which the rendering thread holds for the whole
+         * inference. [ActiveRunGate] publishes the action atomically.
+         */
+        fun terminateActive() = gate.terminateNow()
 
         @Synchronized
         override fun close() {
             if (closed) return
             closed = true
-            activeOptions = null
+            gate.end(terminateAction)
             try {
                 delegate.close()
                 runOptions.close()
@@ -246,3 +258,29 @@ internal fun OnnxTensor.toFloats(): FloatArray {
 /** `Result.get(name)` returns an Optional, which Android 5 and 6 do not have. */
 internal fun OrtSession.Result.tensor(name: String): OnnxTensor =
     first { it.key == name }.value as OnnxTensor
+
+/**
+ * Lock-free publication of the terminate action of the currently running
+ * inference. [begin]/[end] are called from inside the run's synchronized
+ * region; [terminateNow] is called from binder/cancel threads and must
+ * return immediately even while a run is in flight — it only reads an
+ * [AtomicReference], never the run monitor.
+ */
+internal class ActiveRunGate {
+    private val active = AtomicReference<(() -> Unit)?>(null)
+
+    /** Publish [action] as the live run's terminate handle. */
+    fun begin(action: () -> Unit) {
+        active.set(action)
+    }
+
+    /** Withdraw [action] if it is still the live one (a newer run may have replaced it). */
+    fun end(action: () -> Unit) {
+        active.compareAndSet(action, null)
+    }
+
+    /** Invoke the live run's terminate action, if any. Never blocks on a run. */
+    fun terminateNow() {
+        active.get()?.invoke()
+    }
+}

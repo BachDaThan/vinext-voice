@@ -446,12 +446,50 @@ class SpeechEngine(
         return basePlanRaw(text, voice)
     }
 
-    private fun basePlanRaw(text: String, voice: SpeechVoice): List<Chunk> =
-        if (voice.engine == KOKORO) {
+    private fun basePlanRaw(text: String, voice: SpeechVoice): List<Chunk> {
+        val chunks = if (voice.engine == KOKORO) {
             IntlPlan.of(text).map { Chunk(it.text, it.gapAfter.seconds, voice) }
         } else {
             SpeechPlan.of(text, pronunciation).map { Chunk(it.text, it.gapAfter.seconds, voice) }
         }
+        return if (voice.engine == NANO) splitFirstPiece(chunks) else chunks
+    }
+
+    /**
+     * Nano renders a whole chunk before its first sample can play, so a
+     * full 140-char first chunk costs seconds of silence on a slow phone
+     * (field log, Galaxy A71: firstPieceMs 3–7 s, TTFA up to 21 s,
+     * AudioTrack underruns between reader sentences). When the first
+     * chunk is long, cut a short lead piece (40–80 chars) at the latest
+     * clause boundary in that window; it speaks almost immediately
+     * while the rest of the sentence keeps rendering behind it. Only
+     * the FIRST chunk of the plan is shortened — later chunks render
+     * during playback and are not on the TTFA path. Turbo/Kokoro emit
+     * pieces while synthesizing and do not need this.
+     */
+    private fun splitFirstPiece(chunks: List<Chunk>): List<Chunk> {
+        val first = chunks.firstOrNull() ?: return chunks
+        if (first.text.length <= FIRST_PIECE_MAX_CHARS) return chunks
+        val at = firstPieceBoundary(first.text) ?: return chunks
+        val head = first.text.substring(0, at).trimEnd()
+        val tail = first.text.substring(at).trimStart()
+        if (head.length < FIRST_PIECE_MIN_CHARS || tail.isEmpty()) return chunks
+        val lead = Chunk(head, GAP_MINOR, first.voice)
+        val rest = Chunk(tail, first.gapAfter, first.voice)
+        return listOf(lead, rest) + chunks.drop(1)
+    }
+
+    /** Latest clause boundary at or before [FIRST_PIECE_MAX_CHARS], head at least [FIRST_PIECE_MIN_CHARS]. */
+    private fun firstPieceBoundary(text: String): Int? {
+        val from = minOf(FIRST_PIECE_MAX_CHARS, text.length)
+        for (i in from downTo FIRST_PIECE_MIN_CHARS) {
+            val c = text[i - 1]
+            val boundary = c == ',' || c == ';' || c == ':' || c == '—' || c == '–' || c == '…' ||
+                (c == '.' && (i == text.length || text[i] == ' '))
+            if (boundary) return i
+        }
+        return null
+    }
 
     /**
      * Chunks for one utterance. With [autoCast] the passage is split into
@@ -1366,6 +1404,10 @@ class SpeechEngine(
 
         /** Above this many chars the native slicer gets first pass. */
         private const val LONG_TEXT_CHARS = 2000
+
+        /** Nano lead-piece window: long enough to sound like a phrase, short enough to start in ~1-2 s. */
+        private const val FIRST_PIECE_MAX_CHARS = 80
+        private const val FIRST_PIECE_MIN_CHARS = 40
 
         private const val GAP_MINOR = 0.30
         private const val GAP_SENTENCE = 0.50

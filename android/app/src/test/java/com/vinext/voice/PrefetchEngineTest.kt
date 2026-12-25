@@ -242,6 +242,42 @@ class PrefetchEngineTest {
         }
     }
 
+    /**
+     * Field regression (Galaxy A71): nano renders a whole chunk before
+     * its first sample, so a long first chunk made firstPieceMs take
+     * 3-7 s per reader sentence. The first chunk is cut at a clause
+     * boundary (40-80 chars) so audio starts right away.
+     */
+    @Test(timeout = 60_000)
+    fun nanoFirstPieceIsShortenedAtClauseBoundary() {
+        val engine = engine()
+        val nano = engine.voices().first { it.engine == "vieneu-nano" }
+        val text = "Chúng ta cùng nhau đi dạo trong công viên vào buổi chiều hôm nay, " +
+            "rồi ghé qua quán cà phê nhỏ ở góc phố để ngồi nghỉ chân một lát."
+        val out = Recorder()
+        assertEquals(Outcome.DONE, engine.speak(text, nano, out))
+        assertTrue(fake.chunkTexts.isNotEmpty())
+        val first = fake.chunkTexts.first()
+        assertTrue(
+            "first piece is ${first.length} chars: <$first>",
+            first.length in 40..85,
+        )
+        assertTrue("first piece keeps the opening clause: <$first>", first.contains("công viên"))
+        assertFalse("the tail must not be in the first piece: <$first>", first.contains("quán cà phê"))
+        assertTrue(
+            "the tail follows in a later chunk: ${fake.chunkTexts}",
+            fake.chunkTexts.drop(1).any { it.contains("quán cà phê") },
+        )
+    }
+
+    @Test(timeout = 60_000)
+    fun nanoShortUtteranceKeepsSingleFirstChunk() {
+        val engine = engine()
+        val nano = engine.voices().first { it.engine == "vieneu-nano" }
+        assertEquals(Outcome.DONE, engine.speak("Xin chào các bạn.", nano, Recorder()))
+        assertEquals(1, fake.chunkTexts.size)
+    }
+
     @Test(timeout = 60_000)
     fun autoCastReadsDialogueWithAnotherVoice() {
         val engine = engine()
