@@ -276,8 +276,12 @@ class ModelStore(
                     }
                     code == 206 && resumable -> {
                         val range = httpConn?.getHeaderField("Content-Range").orEmpty()
-                        val startsAt = range.substringAfter("bytes=").substringBefore('-').toLongOrNull()
-                        if (startsAt != null && startsAt != existing) {
+                        // Standard form is "bytes <start>-<end>/<total>" (a space,
+                        // not '='); tolerate either separator, fail closed on junk
+                        // by treating an unparseable start as a mismatch below.
+                        val startText = range.removePrefix("bytes").trim().removePrefix("=").trim()
+                        val startsAt = startText.substringBefore('-').toLongOrNull()
+                        if (startsAt == null || startsAt != existing) {
                             tmp.delete()
                             if (attempt >= 3) throw StoreException("${file.name}: Content-Range mismatch")
                             continue

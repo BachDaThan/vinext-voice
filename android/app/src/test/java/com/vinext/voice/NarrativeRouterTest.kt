@@ -103,8 +103,13 @@ class NarrativeRouterTest {
     @Test
     fun blankSegmentsAreDropped() {
         val segments = NarrativeRouter().route("Mở đầu. \"\" (  ) kết thúc.")
-        assertTrue(segments.none { it.text.isBlank() })
+        // Blank dialogue/thought segments are dropped; a whitespace-only
+        // NARRATION span is kept so segments still tile the input minus
+        // delimiters (see segmentsTileInputMinusDelimiters).
+        assertTrue(segments.none { it.kind != Kind.NARRATION && it.text.isBlank() })
+        assertTrue(segments.all { it.kind == Kind.NARRATION })
         assertEquals("Mở đầu. ", segments.first().text)
+        assertEquals(" kết thúc.", segments.last().text)
     }
 
     // -------------------------------------------------------------- voiceFor

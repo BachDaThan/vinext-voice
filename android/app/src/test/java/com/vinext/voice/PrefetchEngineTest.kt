@@ -253,7 +253,7 @@ class PrefetchEngineTest {
             engine.speak(text, base, out, tier = com.vinext.voice.BatteryPolicy.Tier.NANO, autoCast = true),
         )
         val dialogueVoices = fake.chunkTexts.zip(fake.voiceIds)
-            .filter { it.first.contains("Ai đó") }
+            .filter { it.first.contains("ai đó", ignoreCase = true) }
             .map { it.second }
             .distinct()
         assertTrue("dialogue rendered by $dialogueVoices", dialogueVoices.isNotEmpty())

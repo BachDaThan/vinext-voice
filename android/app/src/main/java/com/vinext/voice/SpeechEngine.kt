@@ -1029,20 +1029,27 @@ class SpeechEngine(
                 return
             }
             try {
-                val wav = fx.process(Pcm.fromPcm16(toned))
-                fx.flush { emitPieces(it) }
+                var wav = fx.process(Pcm.fromPcm16(toned))
+                val tail = ArrayList<FloatArray>()
+                fx.flush { tail += it }
                 if (!voice.dsp.radio) {
-                    // Match offline colour(): a chunk whose peak would clip
-                    // is rescaled whole (0.891/peak), never clamped per
-                    // sample — the cache must sound like the first render.
+                    // Match offline colour() exactly: a chunk whose peak
+                    // would clip is rescaled whole (0.891/peak in Double),
+                    // never clamped per sample. Recomputing through the
+                    // offline path only in that case keeps the streaming
+                    // processor bit-identical everywhere else (gain 1.0)
+                    // and makes first render == cache render == offline.
                     var peak = 0f
                     for (v in wav) if (v.isFinite() && abs(v) > peak) peak = abs(v)
                     if (peak >= 0.999f) {
-                        val gain = 0.891f / peak
-                        for (i in wav.indices) wav[i] *= gain
+                        // Offline path is length-authoritative: drop the
+                        // streaming tail rather than emit it twice.
+                        wav = voice.dsp.colour(Pcm.fromPcm16(toned), job.sampleRate)
+                        tail.clear()
                     }
                 }
                 emitPieces(wav)
+                for (extra in tail) emitPieces(extra)
             } finally {
                 fx.close()
             }
