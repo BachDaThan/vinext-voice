@@ -121,26 +121,28 @@ jobs:
         run: gradle -p android assemblePlainRelease -PwithNativeCore --no-daemon 2>&1 | tee native-release.log
       - name: Verify .so and JNI entry points survive R8 in the release APK
         run: |
-          APK=android/app/build/outputs/apk/plain/release/app-plain-release.apk
-          test -f "$APK" || { echo "::error::release APK missing at $APK"; exit 1; }
+          # Unsigned CI release APKs get an -unsigned suffix; signed ones do not.
+          APK="$(find android/app/build/outputs/apk/plain/release -name '*.apk' | head -n 1)"
+          { [ -n "$APK" ] && [ -f "$APK" ]; } || { echo "::error::no release APK under android/app/build/outputs/apk/plain/release"; ls -laR android/app/build/outputs/apk/ || true; exit 1; }
+          echo "Checking $APK"
           unzip -l "$APK" | grep -E "\.so$" || true
           unzip -l "$APK" | grep -q "lib/arm64-v8a/libvinext_voice_sdk.so" \
             || { echo "::error::libvinext_voice_sdk.so missing from the minified release APK"; exit 1; }
           python3 -c '
           import zipfile, sys
-          apk = zipfile.ZipFile("android/app/build/outputs/apk/plain/release/app-plain-release.apk")
+          apk = zipfile.ZipFile(sys.argv[1])
           dex = b"".join(apk.read(n) for n in apk.namelist() if n.endswith(".dex"))
           need = [b"Lcom/vinext/voice/NativeVoiceCore;", b"nativeVersion", b"vinext_voice_sdk"]
           missing = [n.decode() for n in need if n not in dex]
           if missing:
               print("::error::JNI markers lost to R8:", missing); sys.exit(1)
           print("JNI markers intact in release dex:", [n.decode() for n in need])
-          '
+          ' "$APK"
       - name: Upload native-core release APK artifact (unsigned, CI verification build)
         uses: actions/upload-artifact@v4
         with:
           name: app-plain-nativecore-release-unsigned
-          path: android/app/build/outputs/apk/plain/release/app-plain-release.apk
+          path: android/app/build/outputs/apk/plain/release/*.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload native-core APK artifact
