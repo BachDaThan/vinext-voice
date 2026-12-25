@@ -79,6 +79,20 @@ class LruArtifactCache(
 
     fun totalBytes(): Long = synchronized(lock) { total }
 
+    /** Evict least-recently-used entries after reading, without touching a
+     *  file that is being written. A zero bound empties the cache, including
+     *  zero-byte entries; a positive bound keeps the most recent entries. */
+    fun trim(maxBytes: Long = 0L) = synchronized(lock) {
+        require(maxBytes >= 0) { "cache bound must not be negative" }
+        val it = sizes.entries.iterator()
+        while (it.hasNext() && (total > maxBytes || (maxBytes == 0L && sizes.isNotEmpty()))) {
+            val eldest = it.next()
+            it.remove()
+            File(dir, eldest.key).delete()
+            total -= eldest.value
+        }
+    }
+
     fun clear() = synchronized(lock) {
         for (name in sizes.keys) File(dir, name).delete()
         sizes.clear()

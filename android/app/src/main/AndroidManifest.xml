@@ -23,7 +23,8 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round">
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/Theme.VinextVoice">
 
         <!-- Control panel: settings shortcut, "try it", gear switch,
              download/delete engine weights and voice packs. -->

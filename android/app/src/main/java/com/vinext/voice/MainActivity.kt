@@ -1,8 +1,8 @@
 package com.vinext.voice
 
 import android.Manifest
-import android.app.Activity
-import android.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.SharedPreferences
@@ -46,7 +46,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * RecyclerView is the only UI library; a ListView cannot tell one changed row
  * from a changed list.
  */
-class MainActivity : Activity() {
+class MainActivity : AppCompatActivity() {
 
     private lateinit var prefs: SharedPreferences
     private lateinit var engine: SpeechEngine
@@ -56,6 +56,7 @@ class MainActivity : Activity() {
 
     private lateinit var tvModeStatus: TextView
     private lateinit var tvTryResult: TextView
+    private lateinit var tvTtfa: TextView
     private lateinit var tvFound: TextView
     private lateinit var tvBackground: TextView
     private lateinit var etTryText: EditText
@@ -82,6 +83,7 @@ class MainActivity : Activity() {
 
         tvModeStatus = findViewById(R.id.tvModeStatus)
         tvTryResult = findViewById(R.id.tvTryResult)
+        tvTtfa = findViewById(R.id.tvTtfa)
         tvFound = findViewById(R.id.tvFound)
         tvBackground = findViewById(R.id.tvBackground)
         etTryText = findViewById(R.id.etTryText)
@@ -108,6 +110,7 @@ class MainActivity : Activity() {
         tvBackgroundOff.setOnClickListener { allowBackground() }
         setupVoiceList()
         setupModeSwitch()
+        setupQuickModes()
         buildModelRows()
     }
 
@@ -181,22 +184,70 @@ class MainActivity : Activity() {
 
     // ----------------------------------------------------- gear switch
 
+    private var syncingModes = false
+
+    private fun setupModeId(mode: EngineMode): Int? = when (mode) {
+        EngineMode.AUTO -> R.id.modeAuto
+        EngineMode.FORCE_TURBO -> R.id.modeTurbo
+        EngineMode.FORCE_NANO -> R.id.modeNano
+        EngineMode.BATTERY_SAVER -> R.id.modeBatterySaver
+    }
+
+    private fun quickModeId(mode: EngineMode): Int? = when (mode) {
+        EngineMode.AUTO -> R.id.quickBalanced
+        EngineMode.FORCE_NANO -> R.id.quickHighSpeed
+        EngineMode.BATTERY_SAVER -> R.id.quickBatterySaver
+        // Quality remains available on Setup; do not mislabel it as Balanced.
+        EngineMode.FORCE_TURBO -> null
+    }
+
+    private fun syncModeViews(mode: EngineMode) {
+        syncingModes = true
+        try {
+            findViewById<RadioGroup>(R.id.rgMode).let { group ->
+                val id = setupModeId(mode)
+                if (id == null) group.clearCheck() else group.check(id)
+            }
+            findViewById<RadioGroup>(R.id.rgQuickMode).let { group ->
+                val id = quickModeId(mode)
+                if (id == null) group.clearCheck() else group.check(id)
+            }
+        } finally {
+            syncingModes = false
+        }
+    }
+
+    private fun selectMode(mode: EngineMode) {
+        if (syncingModes) return
+        prefs.edit().putString(PREF_MODE, mode.prefKey).apply()
+        syncModeViews(mode)
+        refresh()
+    }
+
     private fun setupModeSwitch() {
         val group = findViewById<RadioGroup>(R.id.rgMode)
-        val saved = EngineMode.fromPref(prefs.getString(PREF_MODE, null))
-        when (saved) {
-            EngineMode.AUTO -> group.check(R.id.modeAuto)
-            EngineMode.FORCE_TURBO -> group.check(R.id.modeTurbo)
-            EngineMode.FORCE_NANO -> group.check(R.id.modeNano)
-        }
+        syncModeViews(EngineMode.fromPref(prefs.getString(PREF_MODE, null)))
         group.setOnCheckedChangeListener { _, checkedId ->
+            if (syncingModes) return@setOnCheckedChangeListener
             val mode = when (checkedId) {
                 R.id.modeTurbo -> EngineMode.FORCE_TURBO
                 R.id.modeNano -> EngineMode.FORCE_NANO
+                R.id.modeBatterySaver -> EngineMode.BATTERY_SAVER
                 else -> EngineMode.AUTO
             }
-            prefs.edit().putString(PREF_MODE, mode.prefKey).apply()
-            refresh()
+            selectMode(mode)
+        }
+    }
+
+    private fun setupQuickModes() {
+        findViewById<RadioGroup>(R.id.rgQuickMode).setOnCheckedChangeListener { _, checkedId ->
+            if (syncingModes) return@setOnCheckedChangeListener
+            val mode = when (checkedId) {
+                R.id.quickHighSpeed -> EngineMode.FORCE_NANO
+                R.id.quickBatterySaver -> EngineMode.BATTERY_SAVER
+                else -> EngineMode.AUTO
+            }
+            selectMode(mode)
         }
     }
 
@@ -207,6 +258,7 @@ class MainActivity : Activity() {
                 when {
                     device.mode == EngineMode.FORCE_TURBO -> R.string.mode_status_quality
                     device.mode == EngineMode.FORCE_NANO -> R.string.mode_status_fast
+                    device.mode == EngineMode.BATTERY_SAVER -> R.string.mode_status_battery_saver
                     !device.strong -> R.string.mode_status_auto_weak
                     device.hot -> R.string.mode_status_auto_hot
                     device.tier == BatteryPolicy.Tier.NANO -> R.string.mode_status_auto_saving
@@ -329,6 +381,9 @@ class MainActivity : Activity() {
 
     private var playback: Playback? = null
 
+    @Volatile
+    private var ttfaMeasuring = false
+
     private fun onVoiceTap(card: VoiceCard) {
         val before = playback
         before?.cancel()
@@ -336,14 +391,17 @@ class MainActivity : Activity() {
 
         val run = Playback(card.id)
         playback = run
+        ttfaMeasuring = true
         adapter.mark(card.id)
         tvTryResult.setText(R.string.try_running)
+        tvTtfa.setText(R.string.ttfa_measuring)
         val text = etTryText.text.toString().ifBlank { sample(card) }
         player.execute {
             val message = if (run.stopped.get()) "" else speak(card.voice, text, run)
             runOnUiThread {
                 if (playback !== run) return@runOnUiThread
                 playback = null
+                ttfaMeasuring = false
                 adapter.mark(null)
                 tvTryResult.text = message
             }
@@ -359,7 +417,7 @@ class MainActivity : Activity() {
             val outcome = engine.speak(
                 text, voice, sink,
                 tier = device.tier,
-                adaptive = device.mode == EngineMode.AUTO,
+                adaptive = device.mode.adaptive,
                 stopped = run.stopped::get,
             )
             sink.finish()
@@ -459,6 +517,8 @@ class MainActivity : Activity() {
         val rows: List<RowState>,
         val mode: String,
         val batteryFree: Boolean,
+        val ttfa: Long?,
+        val measuringTtfa: Boolean,
     )
 
     private var shownVersion = -1L
@@ -492,7 +552,10 @@ class MainActivity : Activity() {
         } else {
             engine.voices().map { VoiceCard(it, engine.packOf(it)) }.sortedBy { it.foreign } // Vietnamese first
         }
-        return Snapshot(version, cards, rows.map(::rowState), modeStatus(), ignoresBatteryLimits())
+        return Snapshot(
+            version, cards, rows.map(::rowState), modeStatus(), ignoresBatteryLimits(),
+            engine.lastTtfaMillis(), ttfaMeasuring,
+        )
     }
 
     private fun rowState(row: Row): RowState {
@@ -533,6 +596,11 @@ class MainActivity : Activity() {
         btnAllPacks.isEnabled =
             rows.any { it.pack != null && (it.action == Action.DOWNLOAD || it.action == Action.UPDATE) }
         setText(tvModeStatus, s.mode)
+        setText(
+            tvTtfa,
+            if (s.measuringTtfa) getString(R.string.ttfa_measuring)
+            else s.ttfa?.let { getString(R.string.ttfa_fmt, it) } ?: getString(R.string.ttfa_none),
+        )
         btnBackground.isEnabled = !s.batteryFree
         setText(tvBackground, getString(if (s.batteryFree) R.string.background_allowed else R.string.background_hint))
         if (s.cards != null) {

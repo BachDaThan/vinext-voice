@@ -7,13 +7,19 @@ package com.vinext.voice
  *               battery saver is on, the battery is hot (>= 39 °C), or the phone
  *               is too weak for Turbo: [BatteryPolicy].
  * FORCE_TURBO / FORCE_NANO — the user locks the engine; nothing overrides it.
+ * BATTERY_SAVER — always Nano and one CPU thread, including on a strong phone.
  *
  * [SpeechEngine] uses the other engine when the wanted one is not downloaded.
  */
 enum class EngineMode(val prefKey: String) {
     AUTO("auto"),
     FORCE_TURBO("force_turbo"),
-    FORCE_NANO("force_nano");
+    FORCE_NANO("force_nano"),
+    BATTERY_SAVER("battery_saver");
+
+    /** Automatic fallback is useful in AUTO and Battery Saver, but a manual
+     *  quality/fast choice must not be silently changed by render speed. */
+    val adaptive: Boolean get() = this == AUTO || this == BATTERY_SAVER
 
     companion object {
         fun fromPref(value: String?): EngineMode =

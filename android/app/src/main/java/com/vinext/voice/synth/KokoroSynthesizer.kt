@@ -1,8 +1,6 @@
 package com.vinext.voice.synth
 
 import ai.onnxruntime.OnnxTensor
-import ai.onnxruntime.OrtEnvironment
-import ai.onnxruntime.OrtSession
 import org.json.JSONObject
 import java.io.File
 import java.io.RandomAccessFile
@@ -90,9 +88,8 @@ class KokoroSynthesizer(
 
 private class OrtKokoroGraph(model: File, threads: Int) : KokoroGraph {
 
-    private val session: OrtSession = OrtSupport.options(threads).use {
-        OrtEnvironment.getEnvironment().createSession(model.path, it)
-    }
+    private val session: OrtSupport.Session =
+        OrtSupport.createSession(model.path, threads, quantized = true)
 
     override fun run(ids: LongArray, style: FloatArray, speed: Float): FloatArray =
         OrtSupport.longs(ids, 1, ids.size.toLong()).use { i ->

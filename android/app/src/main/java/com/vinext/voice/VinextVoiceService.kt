@@ -235,7 +235,7 @@ class VinextVoiceService : TextToSpeechService() {
             rate = request.speechRate / 100.0,
             pitch = request.pitch / 100.0,
             tier = device.tier,
-            adaptive = device.mode == EngineMode.AUTO,
+            adaptive = device.mode.adaptive,
             stopped = cancelled,
         )
         when (outcome) {

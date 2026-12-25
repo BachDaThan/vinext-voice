@@ -38,6 +38,20 @@ class DeviceState(context: Context) {
     val tier: BatteryPolicy.Tier
         get() = BatteryPolicy.choose(mode, batteryPct, powerSave, strong, hot)
 
+    /** Re-evaluated for each model load/render; ORT thread pools are fixed
+     *  when a session is created, so SpeechEngine reloads an idle model when
+     *  this value changes. */
+    val cpuThreads: Int
+        get() = if (mode == EngineMode.BATTERY_SAVER) 1 else AdaptiveThreading.threadsFor(
+            AdaptiveThreading.State(
+                cores = Runtime.getRuntime().availableProcessors(),
+                strong = strong,
+                powerSave = powerSave,
+                hot = hot,
+                batteryPct = batteryPct,
+            ),
+        )
+
     companion object {
         const val PREFS_NAME = "vinext_voice"
         const val PREF_MODE = "mode"

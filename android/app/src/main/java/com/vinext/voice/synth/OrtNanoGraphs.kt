@@ -3,31 +3,29 @@ package com.vinext.voice.synth
 import ai.onnxruntime.OnnxJavaType
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
-import ai.onnxruntime.OrtSession
 import java.io.File
 import java.nio.ByteBuffer
 
-/** [NanoGraphs] on ONNX Runtime. CPU only, like the SDK: every shape is dynamic. */
+/** [NanoGraphs] on ONNX Runtime. These floating-point graphs keep the safe
+ *  CPU default; every shape is dynamic. */
 class OrtNanoGraphs(dir: File, threads: Int) : NanoGraphs {
 
     private val env = OrtEnvironment.getEnvironment()
-    private val opened = ArrayList<OrtSession>()
+    private val opened = ArrayList<OrtSupport.Session>()
 
-    private val textEncoder: OrtSession
-    private val durationPredictor: OrtSession
-    private val vectorEstimator: OrtSession
-    private val codecDecoder: OrtSession
+    private val textEncoder: OrtSupport.Session
+    private val durationPredictor: OrtSupport.Session
+    private val vectorEstimator: OrtSupport.Session
+    private val codecDecoder: OrtSupport.Session
 
     init {
         try {
-            OrtSupport.options(threads).use { options ->
-                fun open(name: String) =
-                    env.createSession(File(dir, name).path, options).also { opened += it }
-                textEncoder = open("text_encoder.onnx")
-                durationPredictor = open("duration_predictor.onnx")
-                vectorEstimator = open("vector_estimator.onnx")
-                codecDecoder = open("codec_decoder.onnx")
-            }
+            fun open(name: String) =
+                OrtSupport.createSession(File(dir, name).path, threads).also { opened += it }
+            textEncoder = open("text_encoder.onnx")
+            durationPredictor = open("duration_predictor.onnx")
+            vectorEstimator = open("vector_estimator.onnx")
+            codecDecoder = open("codec_decoder.onnx")
         } catch (t: Throwable) {
             close()
             throw t

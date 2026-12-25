@@ -2,38 +2,26 @@ package com.vinext.voice
 
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
+import ai.onnxruntime.providers.NNAPIFlags
+import java.util.EnumSet
 
-/**
- * ONNX Runtime backend configuration — NNAPI (NPU) with transparent CPU
- * fallback, INT8-ready session setup. Used by
- * synth/OrtNanoGraphs (CPU only); the provider-selection policy is unit-tested
- * TODAY (OrtBackendTest) because it is pure logic.
+/** ONNX Runtime execution-provider policy and session-options factory.
  *
- * Disaster #3 (device without NNAPI/NPU): [select] + [sessionOptions] —
- * NNAPI registration is attempted first; on ANY failure (no NNAPI build,
- * unsupported ops, missing driver) we fall back to plain CPU options.
- * The `addNnapi()` default already enables the NNAPI CPU fallback flag on
- * device side, so a partial-NNAPI graph degrades per-op instead of
- * throwing. Nothing here can crash the app: every failure path returns
- * working CPU options.
+ * CPU is always the last resort. NNAPI is considered only on Android 8.1+
+ * (API 27) ARM devices and only for the quantized graphs for which it is a
+ * reasonable candidate. XNNPACK is available as an explicit opt-in for
+ * floating-point graphs; it is not enabled blindly because it has its own
+ * thread pool and some native failures cannot be caught by Java.
  *
- * INT8: quantized graphs (ViNeu Nano int8, post-training-quantized
- * Kokoro) load unchanged — ORT selects kernels by tensor type, no flags.
- * `setOptimizationLevel(ALL_OPT)` lets ORT fuse/transform the graph once at
- * load (amortized; not in a render loop).
- *
- * License: onnxruntime-android is MIT (LICENSES.md §4).
+ * ARM NEON is used by ONNX Runtime's ARM CPU/XNNPACK kernels; there is no
+ * separate, unsupported "Neon" Java switch to invent here.
  */
 object OrtBackend {
 
-    enum class Provider { NNAPI, CPU }
+    enum class Provider { NNAPI, XNNPACK, CPU }
 
-    /**
-     * Pure provider decision — [nnapiAvailable] comes from the actual
-     * attempt in [sessionOptions] (or a probe), [forceCpu] from debug
-     * settings. NNAPI is preferred when possible (NPU = lower latency and
-     * less battery than spinning the CPU cores).
-     */
+    /** Pure provider decision retained for callers that only need NNAPI vs
+     *  CPU. [sessionOptions] performs the actual registration attempt. */
     fun select(nnapiAvailable: Boolean, forceCpu: Boolean = false): Provider =
         when {
             forceCpu -> Provider.CPU
@@ -46,39 +34,87 @@ object OrtBackend {
         val intraOpThreads: Int,
     )
 
-    /** Default policy for the current device state. */
     fun configFor(forceCpu: Boolean = false, threads: Int = 2): SessionConfig =
-        SessionConfig(select(nnapiAvailable = probeNnapi(), forceCpu = forceCpu),
-                     threads)
+        SessionConfig(select(nnapiAvailable = probeNnapi(), forceCpu = forceCpu), threads)
 
-    /** Cheap probe: can this runtime register NNAPI at all? */
+    /** Cheap probe: can this runtime register NNAPI at all? Never closes the
+     *  process-wide environment, and never lets a missing driver escape. */
     fun probeNnapi(): Boolean = try {
-        OrtEnvironment.getEnvironment() // process-wide singleton — never close it here
-        val opts = OrtSession.SessionOptions()
-        opts.use { it.addNnapi() } // SessionOptions is AutoCloseable
+        OrtEnvironment.getEnvironment()
+        OrtSession.SessionOptions().use { it.addNnapi() }
         true
     } catch (t: Throwable) {
-        // No NNAPI build, unsupported device, missing driver — any of these
-        // is a legitimate "not available", never a crash (disaster #3).
+        if (isFatal(t)) throw t
         false
     }
 
     /**
-     * Build session options for [provider]; if NNAPI setup throws for any
-     * reason we return working CPU options instead (never propagate).
+     * Candidate order for one graph. Quantized graphs start with NNAPI when
+     * supported; floating-point graphs stay on CPU unless [useXnnpack] is
+     * explicitly requested. CPU is always present exactly once at the end.
      */
-    fun sessionOptions(provider: Provider, intraOpThreads: Int = 2): OrtSession.SessionOptions {
-        val opts = OrtSession.SessionOptions()
-        opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
-        opts.setIntraOpNumThreads(intraOpThreads)
-        if (provider == Provider.NNAPI) {
-            try {
-                opts.addNnapi()
-            } catch (t: Throwable) {
-                // disaster #3: silent degrade to the CPU options already set
-                return opts
-            }
-        }
-        return opts
+    fun providersFor(
+        apiLevel: Int,
+        abis: List<String>,
+        quantized: Boolean,
+        useXnnpack: Boolean = false,
+    ): List<Provider> {
+        val arm = abis.any { it.startsWith("arm") }
+        val arm64 = abis.any { it == "arm64-v8a" }
+        val result = ArrayList<Provider>()
+        if (useXnnpack && !quantized && arm64) result += Provider.XNNPACK
+        if (apiLevel >= 27 && arm && (quantized || useXnnpack)) result += Provider.NNAPI
+        result += Provider.CPU
+        return result.distinct()
     }
+
+    private fun cpuOptions(threads: Int): OrtSession.SessionOptions =
+        OrtSession.SessionOptions().apply {
+            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+            setIntraOpNumThreads(threads)
+            // Short inference bursts should not leave workers spinning.
+            addConfigEntry("session.intra_op.allow_spinning", "0")
+        }
+
+    /** Build options for [provider]. Registration failure returns fresh CPU
+     *  options; [OrtSupport.createSession] can then try the next candidate. */
+    fun sessionOptions(
+        provider: Provider,
+        intraOpThreads: Int = 2,
+        fp16: Boolean = false,
+    ): OrtSession.SessionOptions {
+        val threads = intraOpThreads.coerceAtLeast(1)
+        if (provider == Provider.CPU) return cpuOptions(threads)
+        val opts = cpuOptions(threads)
+        return try {
+            when (provider) {
+                Provider.NNAPI -> {
+                    val flags = if (fp16) {
+                        EnumSet.of(NNAPIFlags.USE_FP16)
+                    } else {
+                        EnumSet.noneOf(NNAPIFlags::class.java)
+                    }
+                    opts.addNnapi(flags)
+                }
+                Provider.XNNPACK -> {
+                    // XNNPACK has a separate pool. Keep ORT's pool at one and
+                    // put the adaptive budget in XNNPACK's own option.
+                    opts.setIntraOpNumThreads(1)
+                    opts.addXnnpack(mapOf("intra_op_num_threads" to threads.toString()))
+                }
+                Provider.CPU -> Unit
+            }
+            opts
+        } catch (t: Throwable) {
+            if (isFatal(t)) throw t
+            if (t is InterruptedException) {
+                Thread.currentThread().interrupt()
+                throw t
+            }
+            runCatching { opts.close() }
+            cpuOptions(threads)
+        }
+    }
+
+    private fun isFatal(t: Throwable): Boolean = t is VirtualMachineError || t is ThreadDeath
 }

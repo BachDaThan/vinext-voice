@@ -13,6 +13,15 @@
     <string name="mode_auto">Tự động</string>
     <string name="mode_turbo">Chất lượng</string>
     <string name="mode_nano">Nhanh</string>
+    <string name="mode_battery_saver">Tiết kiệm pin</string>
+    <string name="quick_mode_title">Chế độ nhanh</string>
+    <string name="quick_balanced">Balanced</string>
+    <string name="quick_high_speed">High Speed</string>
+    <string name="quick_battery_saver">Battery Saver</string>
+    <string name="ttfa_none">TTFA: chưa có phép đo</string>
+    <string name="ttfa_fmt">TTFA đầu tiên: %1$d ms (đo thực tế)</string>
+    <string name="ttfa_measuring">TTFA: đang đo…</string>
+    <string name="mode_status_battery_saver">Tiết kiệm pin: luôn dùng Nano và một luồng CPU để giảm nhiệt và tiêu thụ pin.</string>
     <string name="mode_status_auto">Tự động: đọc bằng VieNeu Turbo, tự chuyển sang Nano khi pin dưới 20%, pin nóng từ 39°C, bật tiết kiệm pin hoặc máy không theo kịp.</string>
     <string name="mode_status_auto_hot">Tự động: máy đang nóng nên đọc bằng VieNeu Nano, nguội dưới 37°C sẽ quay lại Turbo.</string>
     <string name="mode_status_auto_saving">Tự động: đang đọc bằng VieNeu Nano để tiết kiệm pin.</string>

@@ -26,11 +26,11 @@ class OrtTurboGraphs(dir: File, threads: Int) : TurboGraphs {
     private val codebooks: Int
     private val emptyCache: OnnxTensor
 
-    private val prefill: OrtSession
-    private val decodeStep: OrtSession
-    private val acoustic: OrtSession
-    private val codec: OrtSession
-    private val matMul: OrtSession
+    private val prefill: OrtSupport.Session
+    private val decodeStep: OrtSupport.Session
+    private val acoustic: OrtSupport.Session
+    private val codec: OrtSupport.Session
+    private val matMul: OrtSupport.Session
 
     private val audioEmbedding: FloatBuffer
     private val audioRows: Int
@@ -57,14 +57,14 @@ class OrtTurboGraphs(dir: File, threads: Int) : TurboGraphs {
                 OrtSupport.floats(FloatArray(0), 1, heads.toLong(), 0, (hidden / heads).toLong()),
             )
 
-            OrtSupport.options(threads).use { options ->
-                fun open(name: String) = keep(env.createSession(File(dir, name).path, options))
-                prefill = open("vieneu_prefill.onnx")
-                decodeStep = open("vieneu_decode_step.onnx")
-                acoustic = open("vieneu_acoustic_cached.onnx")
-                codec = open("moss_audio_tokenizer_decode_step.onnx")
-                matMul = keep(env.createSession(MAT_MUL, options))
-            }
+            fun open(name: String, quantized: Boolean = false) = keep(
+                OrtSupport.createSession(File(dir, name).path, threads, quantized = quantized),
+            )
+            prefill = open("vieneu_prefill.onnx", quantized = true)
+            decodeStep = open("vieneu_decode_step.onnx", quantized = true)
+            acoustic = open("vieneu_acoustic_cached.onnx", quantized = true)
+            codec = open("moss_audio_tokenizer_decode_step.onnx")
+            matMul = keep(OrtSupport.createSession(MAT_MUL, threads))
 
             // 50 MB: mapped from a file instead of living on the Java heap.
             val table = File(dir, "audio_emb.f32")

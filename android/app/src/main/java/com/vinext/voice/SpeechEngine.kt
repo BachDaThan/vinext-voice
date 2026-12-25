@@ -64,9 +64,17 @@ class SpeechEngine(
     private val cache: LruArtifactCache,
     private val idleMillis: Long = IDLE_MILLIS,
     private val packBase: String = EngineCatalog.RAW_BASE,
+    /** Current device policy; production reads battery/heat for every load. */
+    private val threadCount: () -> Int = { 2 },
+    /** Monotonic clock, injectable so TTFA tests do not depend on wall time. */
+    private val clock: () -> Long = { System.nanoTime() },
     /** Called on the render thread before [load] and every chunk. */
     private val prioritize: (engineId: String) -> Unit = {},
-    private val load: (engineId: String, dir: File) -> SpeechModel,
+    /** Optional thread-aware loader; the two-argument loader remains the
+     *  default for tests and embedders. */
+    private val loadWithThreads: ((engineId: String, dir: File, threads: Int) -> SpeechModel)? = null,
+    private val load: (engineId: String, dir: File) -> SpeechModel =
+        { engineId, _ -> error("no model loader for $engineId") },
 ) {
     enum class Outcome { DONE, STOPPED, MODEL_MISSING }
 
@@ -88,8 +96,20 @@ class SpeechEngine(
     private val pendingDownloads: MutableSet<String> =
         Collections.newSetFromMap(ConcurrentHashMap())
     private val modelLock = Any()
+    /** Guarded by [modelLock]. A session's ORT thread pool cannot be changed
+     *  after creation, so remember why it was loaded. */
+    private val loadedThreads = HashMap<String, Int>()
+    /** Number of renders using each loaded session; never close one of these. */
+    private val renderingModels = HashMap<String, Int>()
     private val activeJobs: MutableSet<Job> = Collections.newSetFromMap(ConcurrentHashMap())
     private val pinnedEngines: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap())
+
+    @Volatile
+    private var lastTtfaNanos: Long? = null
+
+    /** Milliseconds from the start of the latest request that produced audio
+     *  to the first successful PCM hand-off. Null until such a request exists. */
+    fun lastTtfaMillis(): Long? = lastTtfaNanos?.let { (it / 1_000_000).coerceAtLeast(0) }
 
     /** Per engine: consecutive chunks that took longer to render than to play. */
     private val slowChunks = ConcurrentHashMap<String, Int>()
@@ -276,6 +296,7 @@ class SpeechEngine(
         adaptive: Boolean = true,
         stopped: () -> Boolean = { false },
     ): Outcome {
+        val requestedAt = clock()
         if (stopped()) return Outcome.STOPPED
         val plan = plan(text, requested)
         if (plan.isEmpty()) return Outcome.DONE
@@ -301,6 +322,15 @@ class SpeechEngine(
         try {
             if (job.cancelled()) return Outcome.STOPPED
             if (!sink.start(sampleRate)) return Outcome.STOPPED
+            var firstAudio = false
+            fun writePcm(pcm: ByteArray): Boolean {
+                val written = sink.write(pcm)
+                if (written && pcm.isNotEmpty() && !firstAudio) {
+                    firstAudio = true
+                    lastTtfaNanos = (clock() - requestedAt).coerceAtLeast(0)
+                }
+                return written
+            }
             var next = 0
             for (i in plan.indices) {
                 if (job.cancelled()) return Outcome.STOPPED
@@ -318,14 +348,14 @@ class SpeechEngine(
                     // QUEUE_FLUSH even when no more PCM is being produced.
                     val pcm = clip.take { job.cancelled() } ?: break
                     silence = Pcm.trailingSilence(pcm, sampleRate)
-                    if (job.cancelled() || !sink.write(pcm)) return Outcome.STOPPED
+                    if (job.cancelled() || !writePcm(pcm)) return Outcome.STOPPED
                 }
                 if (job.cancelled() || !clip.complete) return Outcome.STOPPED
                 // Clips start with a little silence too.
                 val gap = if (i == plan.lastIndex) TAIL_S else plan[i].gapAfter
                 val pause = (gap - silence - Pcm.EDGE_KEEP_S).coerceAtLeast(0.0)
                 if (job.cancelled() ||
-                    !sink.write(ByteArray((pause * sampleRate).toInt() * 2))
+                    !writePcm(ByteArray((pause * sampleRate).toInt() * 2))
                 ) return Outcome.STOPPED
             }
             return Outcome.DONE
@@ -430,48 +460,101 @@ class SpeechEngine(
         }
 
         prioritize(voice.engine)
-        val model = model(voice.engine)
-        val request = SpeechModel.Request(text, voice.entry, job.tempo, light, job.cancelled)
-        val all = ByteArrayOutputStream()
-        val startedAt = System.nanoTime()
-        val done = model.render(request) { wav ->
-            val pcm = Pcm.toPcm16(wav)
-            all.write(pcm)
-            if (!voice.dsp.colours) clip.put(pcm)
-        }
-        if (!done) return false
-        val plain = all.toByteArray()
-        if (voice.dsp.colours) clip.put(coloured(plain)) // reverb and levels need the whole chunk
-        val took = (System.nanoTime() - startedAt) / 1e9
-        if (!light) {
-            val slow = took * job.sampleRate > plain.size / 2 * 0.9
-            slowChunks[voice.engine] = if (slow) (slowChunks[voice.engine] ?: 0) + 1 else 0
-        }
+        val (model, release) = renderingModel(voice.engine, threadCount())
         try {
-            cache.put(key, plain)
-        } catch (e: IOException) {
-            // Storage full: speaking matters more than caching.
+            val request = SpeechModel.Request(text, voice.entry, job.tempo, light, job.cancelled)
+            val all = ByteArrayOutputStream()
+            val startedAt = System.nanoTime()
+            val done = model.render(request) { wav ->
+                val pcm = Pcm.toPcm16(wav)
+                all.write(pcm)
+                if (!voice.dsp.colours) clip.put(pcm)
+            }
+            if (!done) return false
+            val plain = all.toByteArray()
+            if (voice.dsp.colours) clip.put(coloured(plain)) // reverb and levels need the whole chunk
+            val took = (System.nanoTime() - startedAt) / 1e9
+            if (!light) {
+                val slow = took * job.sampleRate > plain.size / 2 * 0.9
+                slowChunks[voice.engine] = if (slow) (slowChunks[voice.engine] ?: 0) + 1 else 0
+            }
+            try {
+                cache.put(key, plain)
+            } catch (e: IOException) {
+                // Storage full: speaking matters more than caching.
+            }
+            return true
+        } finally {
+            release()
         }
-        return true
     }
 
     private fun ByteArrayOutputStream.write(bytes: ByteArray) = write(bytes, 0, bytes.size)
 
     private fun model(engineId: String): SpeechModel = synchronized(modelLock) {
         (store.lruGet(engineId) as? SpeechModel) ?: run {
-            // Keep pinned engines (Nano for system TTS) resident. At most one
-            // additional, unpinned engine is loaded on demand; active sessions
-            // are still protected by ModelStore's IN_USE state.
-            EngineCatalog.ENGINES
-                .filter { it != engineId && it !in pinnedEngines }
-                .forEach(::unload)
-            load(engineId, store.dirFor(engineId)).also { store.touch(engineId, it) { it.close() } }
+            makeRoom(engineId)
+            loadModel(engineId, threadCount())
         }
     }
 
+    /** Load and register a model. Call with [modelLock] held. */
+    private fun loadModel(engineId: String, threads: Int): SpeechModel {
+        val loaded = loadWithThreads?.invoke(engineId, store.dirFor(engineId), threads)
+            ?: load(engineId, store.dirFor(engineId))
+        try {
+            store.touch(engineId, loaded) { loaded.close() }
+            loadedThreads[engineId] = threads.coerceAtLeast(1)
+            return loaded
+        } catch (t: Throwable) {
+            loaded.close()
+            throw t
+        }
+    }
+
+    /** Keep pinned engines resident, but do not keep every unused engine in
+     *  RAM. ModelStore still protects sessions with an active speak lease. */
+    private fun makeRoom(engineId: String) {
+        EngineCatalog.ENGINES
+            .filter { it != engineId && it !in pinnedEngines }
+            .forEach(::unload)
+    }
+
+    /** Acquire a session for one render. If the adaptive thread count changed
+     *  and nobody is using the old session, replace it before this render.
+     *  The returned lease must be released after [SpeechModel.render]. */
+    private fun renderingModel(engineId: String, threads: Int): Pair<SpeechModel, () -> Unit> =
+        synchronized(modelLock) {
+            val wantedThreads = threads.coerceAtLeast(1)
+            var current = store.lruGet(engineId) as? SpeechModel
+            val active = renderingModels[engineId] ?: 0
+            if (current != null && loadedThreads[engineId] != wantedThreads && active == 0) {
+                store.evict(engineId)
+                loadedThreads.remove(engineId)
+                current = null
+            }
+            if (current == null) makeRoom(engineId)
+            val selected = current ?: loadModel(engineId, wantedThreads)
+            renderingModels[engineId] = active + 1
+            val released = AtomicBoolean(false)
+            val release = {
+                if (released.compareAndSet(false, true)) {
+                    synchronized(modelLock) {
+                        val left = (renderingModels[engineId] ?: 1) - 1
+                        if (left > 0) renderingModels[engineId] = left
+                        else renderingModels.remove(engineId)
+                    }
+                }
+            }
+            selected to release
+        }
+
     /** Call with [modelLock] held: then nobody can start using the model. */
     private fun unload(engineId: String) {
-        if (store.state(engineId) != ModelStore.State.IN_USE) store.evict(engineId)
+        if (store.state(engineId) != ModelStore.State.IN_USE) {
+            store.evict(engineId)
+            loadedThreads.remove(engineId)
+        }
     }
 
     /** Free unpinned models unless they are speaking. A pinned Nano stays in
@@ -510,6 +593,9 @@ class SpeechEngine(
         // starts right after this check loads the model again: slower, not wrong.
         if (speakers.get() > 0) return
         unloadIfIdle()
+        // Drop the disk-backed PCM cache after a book too; transient render
+        // buffers can then be reclaimed instead of keeping a large re-read set.
+        cache.trim()
         idleListeners.forEach { it() }
     }
 
@@ -587,13 +673,12 @@ class SpeechEngine(
             fun asset(path: String) = context.assets.open(path).use { it.readBytes() }
             val vietnamese by lazy { SyllableTableG2p.fromAssets(context) }
             val international = IntlG2p(::asset)
-            // Half the cores: on phones that is about the fast half.
-            val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
             return SpeechEngine(
                 registry = VoiceRegistry.fromAssets(context),
                 pronunciation = Pronunciation.fromAssets(context),
                 store = ModelStore(File(context.filesDir, "models")),
                 cache = LruArtifactCache(File(context.cacheDir, "speech"), CACHE_BYTES),
+                threadCount = { DeviceState(context).cpuThreads },
                 prioritize = { engineId ->
                     // The threads ONNX Runtime starts while loading inherit it.
                     Process.setThreadPriority(
@@ -601,7 +686,7 @@ class SpeechEngine(
                         else Process.THREAD_PRIORITY_DEFAULT,
                     )
                 },
-                load = { engineId, dir ->
+                loadWithThreads = { engineId, dir, threads ->
                     when (engineId) {
                         NANO -> NanoModel(
                             NanoSynthesizer.load(dir, threads), vietnamese,
