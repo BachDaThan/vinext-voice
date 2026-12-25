@@ -1,5 +1,6 @@
 package com.vinext.voice.synth
 
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -48,6 +49,16 @@ class PcmTest {
         assertEquals(0, Pcm.leadingSilence(tone(20, 300, 0), rate))
         assertEquals(0.1, Pcm.trailingSilence(Pcm.toPcm16(tone(200, 300, 100)), rate), 1e-9)
         assertEquals(0.6, Pcm.trailingSilence(Pcm.toPcm16(tone(0, 0, 600)), rate), 1e-9)
+    }
+
+    @Test
+    fun conversionCanReuseALargerDestination() {
+        val wav = tone(2, 3, 1)
+        val expected = Pcm.toPcm16(wav)
+        val out = ByteArray(expected.size + 4) { 9 }
+        Pcm.toPcm16(wav, out)
+        assertArrayEquals(expected, out.copyOf(expected.size))
+        assertEquals(9, out.last().toInt())
     }
 
     @Test

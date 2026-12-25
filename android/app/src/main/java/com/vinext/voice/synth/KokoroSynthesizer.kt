@@ -92,10 +92,10 @@ private class OrtKokoroGraph(model: File, threads: Int) : KokoroGraph {
         OrtSupport.createSession(model.path, threads, quantized = true)
 
     override fun run(ids: LongArray, style: FloatArray, speed: Float): FloatArray =
-        OrtSupport.longs(ids, 1, ids.size.toLong()).use { i ->
-            OrtSupport.floats(style, 1, style.size.toLong()).use { s ->
-                OrtSupport.floats(floatArrayOf(speed), 1).use { v ->
-                    session.run(mapOf("input_ids" to i, "style" to s, "speed" to v))
+        OrtSupport.longsReusable(ids, 1, ids.size.toLong()).use { i ->
+            OrtSupport.floatsReusable(style, 1, style.size.toLong()).use { s ->
+                OrtSupport.floatsReusable(floatArrayOf(speed), 1).use { v ->
+                    session.run(mapOf("input_ids" to i.tensor, "style" to s.tensor, "speed" to v.tensor))
                         .use { (it[0] as OnnxTensor).toFloats() }
                 }
             }

@@ -5,15 +5,27 @@ import ai.onnxruntime.OnnxTensorLike
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.os.Build
+import com.vinext.voice.BoundedBufferPool
+import com.vinext.voice.BufferLease
 import com.vinext.voice.OrtBackend
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.LongBuffer
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** What the ONNX Runtime graphs of all engines share. */
 internal object OrtSupport {
 
     private val env: OrtEnvironment get() = OrtEnvironment.getEnvironment()
+
+    /** Direct input storage is reused only after its OnnxTensor is closed. */
+    private val tensorBuffers = BoundedBufferPool<ByteBuffer>(
+        create = { ByteBuffer.allocateDirect(it).order(ByteOrder.nativeOrder()) },
+        capacity = { it.capacity() },
+        maxBuffers = 6,
+        maxBytes = 8L * 1024 * 1024,
+        maxBufferBytes = 4L * 1024 * 1024,
+    )
 
     /** A session and the options that created it. ONNX Runtime Java requires
      *  the options to remain alive until this session is closed. */
@@ -38,6 +50,24 @@ internal object OrtSupport {
                 delegate.close()
             } finally {
                 options.close()
+            }
+        }
+    }
+
+    /** Owns both a native tensor and the direct buffer backing its input. */
+    internal class TensorInput internal constructor(
+        val tensor: OnnxTensor,
+        private val lease: BufferLease<ByteBuffer>,
+    ) : AutoCloseable {
+        private val closed = AtomicBoolean(false)
+
+        override fun close() {
+            if (!closed.compareAndSet(false, true)) return
+            try {
+                tensor.close()
+            } finally {
+                // The buffer becomes reusable only after ORT releases it.
+                lease.close()
             }
         }
     }
@@ -123,6 +153,61 @@ internal object OrtSupport {
 
     fun longs(data: LongArray, vararg shape: Long): OnnxTensor =
         OnnxTensor.createTensor(env, LongBuffer.wrap(data), shape)
+
+    /**
+     * Pooled direct float input. The returned lease must be closed after the
+     * synchronous session run; do not reuse its backing buffer while ORT can
+     * still reference the tensor.
+     */
+    fun floatsReusable(data: FloatArray, vararg shape: Long): TensorInput {
+        val lease = tensorBuffers.acquire(data.size * 4)
+        try {
+            val bytes = lease.value
+            bytes.clear()
+            bytes.limit(lease.size)
+            val buffer = bytes.asFloatBuffer()
+            buffer.put(data)
+            buffer.rewind()
+            return TensorInput(OnnxTensor.createTensor(env, buffer, shape), lease)
+        } catch (t: Throwable) {
+            lease.close()
+            throw t
+        }
+    }
+
+    /** Pooled direct int32 input, with the same ownership rule as floats. */
+    fun intsReusable(data: IntArray, vararg shape: Long): TensorInput {
+        val lease = tensorBuffers.acquire(data.size * 4)
+        try {
+            val bytes = lease.value
+            bytes.clear()
+            bytes.limit(lease.size)
+            val buffer = bytes.asIntBuffer()
+            buffer.put(data)
+            buffer.rewind()
+            return TensorInput(OnnxTensor.createTensor(env, buffer, shape), lease)
+        } catch (t: Throwable) {
+            lease.close()
+            throw t
+        }
+    }
+
+    /** Pooled direct int64 input; unlike LongBuffer.wrap this avoids ORT's copy. */
+    fun longsReusable(data: LongArray, vararg shape: Long): TensorInput {
+        val lease = tensorBuffers.acquire(data.size * 8)
+        try {
+            val bytes = lease.value
+            bytes.clear()
+            bytes.limit(lease.size)
+            val buffer = bytes.asLongBuffer()
+            buffer.put(data)
+            buffer.rewind()
+            return TensorInput(OnnxTensor.createTensor(env, buffer, shape), lease)
+        } catch (t: Throwable) {
+            lease.close()
+            throw t
+        }
+    }
 
     private fun direct(values: Int) =
         ByteBuffer.allocateDirect(values * 4).order(ByteOrder.nativeOrder())
