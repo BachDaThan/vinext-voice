@@ -48,7 +48,7 @@ object AnimeToneColor {
 
     /** RIFF/WAVE PCM16 decoder. Returns (mono PCM16 LE bytes, sampleRate). */
     internal fun decodePcm16Wav(bytes: ByteArray): Pair<ByteArray, Int> {
-        fun tag(at: Int) = bytes.decodeToString(at, at + 4, Charsets.US_ASCII)
+        fun tag(at: Int) = String(bytes, at, 4, Charsets.US_ASCII)
         fun u16(at: Int) = (bytes[at].toInt() and 0xFF) or ((bytes[at + 1].toInt() and 0xFF) shl 8)
         fun u32(at: Int) = (bytes[at].toLong() and 0xFF) or
             ((bytes[at + 1].toLong() and 0xFF) shl 8) or

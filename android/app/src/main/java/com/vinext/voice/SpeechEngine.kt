@@ -1281,7 +1281,7 @@ class SpeechEngine(
         downloadErrors.remove(id)
         try {
             if (id !in pendingDownloads || isCancelled()) return // cancelled while waiting
-            val pack = registry.packs.firstOrNull { id == pack.id }
+            val pack = registry.packs.firstOrNull { it.id == id }
             if (pack != null && outdated(pack)) store.delete(id)
             store.register(
                 if (pack != null) EngineCatalog.packSpec(pack, packBase)
