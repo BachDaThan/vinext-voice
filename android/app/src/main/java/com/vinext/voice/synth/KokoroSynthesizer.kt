@@ -11,6 +11,9 @@ import java.nio.ByteOrder
 fun interface KokoroGraph : AutoCloseable {
     fun run(ids: LongArray, style: FloatArray, speed: Float): FloatArray
 
+    /** Abort the in-flight native run, if any (ORT terminate flag). */
+    fun terminate() {}
+
     override fun close() = Unit
 }
 
@@ -50,6 +53,9 @@ class KokoroSynthesizer(
         }
         out
     }
+
+    /** Ask ONNX Runtime to abandon the current run (QUEUE_FLUSH path). */
+    fun terminate() = graph.terminate()
 
     override fun close() = synchronized(lock) {
         if (!closed) {
@@ -100,6 +106,8 @@ private class OrtKokoroGraph(model: File, threads: Int) : KokoroGraph {
                 }
             }
         }
+
+    override fun terminate() = session.terminateActive()
 
     override fun close() = session.close()
 }

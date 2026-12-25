@@ -18,6 +18,10 @@ class AudioTrackSink(
     private val lowLatencyFeature: Boolean = false,
 ) : SpeechSink {
 
+    /** Optional live PCM levels for the mini-player waveform (preview). */
+    @Volatile
+    var levels: AmplitudeBuckets? = null
+
     private val track = AtomicReference<AudioTrack?>()
     private val cancelled = AtomicBoolean(false)
     private val finishing = AtomicBoolean(false)
@@ -226,6 +230,8 @@ class AudioTrackSink(
     override fun write(pcm: PcmSlice): Boolean {
         if (cancelled.get() || finishing.get() || stopped()) return false
         val t = track.get() ?: return false
+        // Real peaks of what is about to play (zero-alloc ring, see PcmLevels).
+        levels?.offer(pcm.data, pcm.offset, pcm.length)
         return if (upsample2x) writeStretched(t, pcm) else writeData(t, pcm.data, pcm.offset, pcm.length)
     }
 

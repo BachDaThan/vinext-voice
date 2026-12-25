@@ -62,7 +62,7 @@ data class VoiceDsp(
     }
 }
 
-private class Biquad(
+internal class Biquad(
     val b0: Double, val b1: Double, val b2: Double, val a1: Double, val a2: Double,
 ) {
     fun run(x: DoubleArray): DoubleArray {
@@ -78,7 +78,7 @@ private class Biquad(
 }
 
 /** RBJ audio-EQ-cookbook high shelf, S = 1. */
-private fun highShelf(sr: Int, freq: Double, gainDb: Double): Biquad {
+internal fun highShelf(sr: Int, freq: Double, gainDb: Double): Biquad {
     val a = 10.0.pow(gainDb / 40)
     val w = 2 * PI * freq / sr
     val c = cos(w)
@@ -146,7 +146,7 @@ private class Complex(val re: Double, val im: Double) {
 }
 
 /** `scipy.signal.butter(order, [lo, hi], "bandpass", output="sos")` for even orders. */
-private fun butterworthBandpass(order: Int, lo: Double, hi: Double, sr: Int): List<Biquad> {
+internal fun butterworthBandpass(order: Int, lo: Double, hi: Double, sr: Int): List<Biquad> {
     val fs2 = 2.0 * sr
     val wLo = fs2 * tan(PI * lo / sr)
     val wHi = fs2 * tan(PI * hi / sr)

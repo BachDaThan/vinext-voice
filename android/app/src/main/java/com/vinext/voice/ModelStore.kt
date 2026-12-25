@@ -162,6 +162,21 @@ class ModelStore(
      * atomic rename. Blocking — callers run it on a background thread
      * (ModelStoreTest uses file:// URLs; production uses huggingface.co).
      * Progress is cumulative across the package's files.
+     *
+     * HTTP Range resume (Hạng mục 3): a leftover `.part` from a dropped
+     * connection is continued with `Range: bytes=<n>-` instead of fetched
+     * again. The status handling is fail-closed:
+     *  - 206: append, but only when Content-Range starts exactly at `<n>`
+     *    (a lying server deletes the `.part` and the file restarts);
+     *  - 200: the server ignored Range — truncate and take the whole body;
+     *  - 416: the `.part` is unusable — delete it and restart once;
+     *  - anything else: [StoreException], `.part` kept for the next try.
+     * The WHOLE file (resumed prefix included) is SHA-256-verified before
+     * the atomic rename, so one flipped bit in a resumed prefix refuses
+     * the rename and deletes the poisoned `.part`. A connection that drops
+     * mid-stream keeps its `.part` so the next attempt resumes instead of
+     * restarting a 200 MB model — that is the point of the exercise.
+     * file:// URLs (tests) simply download whole-file, as before.
      */
     fun download(id: String, onProgress: ((Long, Long) -> Unit)? = null) {
         val entry = synchronized(lock) {
@@ -191,51 +206,21 @@ class ModelStore(
                     continue // left by a download that broke off later
                 }
                 val tmp = File(dir, "${file.name}.part")
-                val conn = URL(file.url).openConnection()
-                conn.connectTimeout = 15_000
-                conn.readTimeout = 30_000
-                val declared = (conn as? HttpURLConnection)?.contentLength
-                    ?.toLong()?.takeIf { it > 0 } ?: 0L
-                if (listed == 0L) totalDeclared += declared
-                val digest = MessageDigest.getInstance("SHA-256")
-                conn.inputStream.use { input ->
-                    FileOutputStream(tmp).use { out ->
-                        val buf = ByteArray(64 * 1024)
-                        while (true) {
-                            val n = input.read(buf)
-                            if (n < 0) break
-                            out.write(buf, 0, n)
-                            digest.update(buf, 0, n)
-                            totalDone += n
-                            synchronized(lock) {
-                                if (entry.state == State.DELETING) throw CancelledException(id)
-                                entry.done = totalDone
-                                entry.total = maxOf(totalDeclared, totalDone)
-                            }
-                            onProgress?.invoke(
-                                totalDone,
-                                if (totalDeclared > totalDone) totalDeclared else totalDone,
-                            )
-                        }
+                val base = totalDone
+                val (got, declared) = downloadFileResumable(file, tmp, dest) { fileDone ->
+                    val doneNow = base + fileDone
+                    synchronized(lock) {
+                        if (entry.state == State.DELETING) throw CancelledException(id)
+                        entry.done = doneNow
+                        entry.total = maxOf(totalDeclared, doneNow)
                     }
+                    onProgress?.invoke(
+                        doneNow,
+                        if (totalDeclared > doneNow) totalDeclared else doneNow,
+                    )
                 }
-                if (file.size > 0 && tmp.length() != file.size) {
-                    val got = tmp.length()
-                    tmp.delete()
-                    throw StoreException("${file.name}: got $got of ${file.size} bytes")
-                }
-                val actual = digest.digest().joinToString("") { "%02x".format(it) }
-                val expected = file.sha256
-                if (expected != null && !actual.equals(expected, ignoreCase = true)) {
-                    tmp.delete()
-                    throw StoreException("SHA-256 mismatch for ${file.name} (got $actual)")
-                }
-                if (dest.exists()) dest.delete()
-                if (!tmp.renameTo(dest)) {
-                    // cross-device fallback: copy bytes then drop tmp
-                    tmp.copyTo(dest, overwrite = true)
-                    tmp.delete()
-                }
+                if (listed == 0L) totalDeclared += declared
+                totalDone = base + got
             }
             synchronized(lock) {
                 if (entry.state == State.DELETING) throw CancelledException(id)
@@ -253,6 +238,159 @@ class ModelStore(
         } finally {
             settle(id, entry)
         }
+    }
+
+    /**
+     * Download one file into [dest] via [tmp], resuming when possible.
+     * [onFileProgress] receives bytes of THIS file (resumed prefix included).
+     * Returns (bytes in dest, declared size of this file or 0 when unknown).
+     */
+    private fun downloadFileResumable(
+        file: FileSpec,
+        tmp: File,
+        dest: File,
+        onFileProgress: (Long) -> Unit,
+    ): Pair<Long, Long> {
+        // At most one 416-restart and one lying-206 restart; a third strike
+        // is reported instead of looping against a broken server.
+        var attempt = 0
+        while (true) {
+            attempt++
+            val existing = if (tmp.isFile) tmp.length() else 0L
+            val http = file.url.startsWith("http://") || file.url.startsWith("https://")
+            val resumable = http && existing > 0 && file.size > 0 && existing < file.size
+            val conn = URL(file.url).openConnection()
+            conn.connectTimeout = 15_000
+            conn.readTimeout = 30_000
+            val httpConn = conn as? HttpURLConnection
+            if (resumable) conn.setRequestProperty("Range", "bytes=$existing-")
+            httpConn?.instanceFollowRedirects = true
+            val code = httpConn?.responseCode ?: 200
+            try {
+                when {
+                    code == 416 && existing > 0 -> {
+                        // Range not satisfiable: the .part cannot be trusted.
+                        tmp.delete()
+                        if (attempt >= 3) throw StoreException("${file.name}: HTTP 416 repeatedly")
+                        continue
+                    }
+                    code == 206 && resumable -> {
+                        val range = httpConn?.getHeaderField("Content-Range").orEmpty()
+                        // Standard form is "bytes <start>-<end>/<total>" (a space,
+                        // not '='); tolerate either separator, fail closed on junk
+                        // by treating an unparseable start as a mismatch below.
+                        val startText = range.removePrefix("bytes").trim().removePrefix("=").trim()
+                        val startsAt = startText.substringBefore('-').toLongOrNull()
+                        if (startsAt == null || startsAt != existing) {
+                            tmp.delete()
+                            if (attempt >= 3) throw StoreException("${file.name}: Content-Range mismatch")
+                            continue
+                        }
+                        val remaining = httpConn?.contentLength?.toLong()?.takeIf { it > 0 } ?: 0L
+                        val digest = MessageDigest.getInstance("SHA-256")
+                        hashInto(digest, tmp)
+                        var fileDone = existing
+                        onFileProgress(fileDone) // resumed prefix counts at once
+                        conn.inputStream.use { input ->
+                            FileOutputStream(tmp, true).use { out ->
+                                streamBody(input, out, digest) { n ->
+                                    fileDone += n
+                                    onFileProgress(fileDone)
+                                }
+                            }
+                        }
+                        return finishFile(file, tmp, dest, digest) to (existing + remaining)
+                    }
+                    code == 200 -> {
+                        val declared = httpConn?.contentLength?.toLong()?.takeIf { it > 0 } ?: 0L
+                        val digest = MessageDigest.getInstance("SHA-256")
+                        var fileDone = 0L
+                        conn.inputStream.use { input ->
+                            FileOutputStream(tmp).use { out ->
+                                streamBody(input, out, digest) { n ->
+                                    fileDone += n
+                                    onFileProgress(fileDone)
+                                }
+                            }
+                        }
+                        return finishFile(file, tmp, dest, digest) to declared
+                    }
+                    else -> throw StoreException("${file.name}: HTTP $code")
+                }
+            } catch (e: StoreException) {
+                throw e
+            } catch (e: java.io.IOException) {
+                // Mid-stream drop: keep the .part so the next attempt resumes.
+                // (finishFile failures throw StoreException above, never here
+                // with a poisoned tmp: SHA mismatch deletes it there.)
+                throw e
+            } finally {
+                httpConn?.disconnect()
+            }
+        }
+    }
+
+    /** Copy [input] to [out] hashing as we go; [onBytes] after each write. */
+    private fun streamBody(
+        input: java.io.InputStream,
+        out: FileOutputStream,
+        digest: MessageDigest,
+        onBytes: (Long) -> Unit,
+    ) {
+        val buf = ByteArray(64 * 1024)
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            out.write(buf, 0, n)
+            digest.update(buf, 0, n)
+            onBytes(n.toLong())
+        }
+    }
+
+    /** Seed [digest] with the resumed prefix already on disk. */
+    private fun hashInto(digest: MessageDigest, file: File) {
+        val buf = ByteArray(64 * 1024)
+        file.inputStream().use { input ->
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                digest.update(buf, 0, n)
+            }
+        }
+    }
+
+    /**
+     * Verify and rename [tmp] to [dest]. Fail-closed: a short file keeps
+     * its `.part` for resume; a SHA-256 mismatch deletes it (poisoned).
+     * Returns the byte count now in [dest].
+     */
+    private fun finishFile(
+        file: FileSpec,
+        tmp: File,
+        dest: File,
+        digest: MessageDigest,
+    ): Long {
+        if (file.size > 0 && tmp.length() != file.size) {
+            val got = tmp.length()
+            // Shorter than declared: connection dropped early -> resumable.
+            // Longer than declared: the listing lied -> start over cleanly.
+            if (got > file.size) tmp.delete()
+            throw StoreException("${file.name}: got $got of ${file.size} bytes")
+        }
+        val actual = digest.digest().joinToString("") { "%02x".format(it) }
+        val expected = file.sha256
+        if (expected != null && !actual.equals(expected, ignoreCase = true)) {
+            tmp.delete()
+            throw StoreException("SHA-256 mismatch for ${file.name} (got $actual)")
+        }
+        val count = tmp.length()
+        if (dest.exists()) dest.delete()
+        if (!tmp.renameTo(dest)) {
+            // cross-device fallback: copy bytes then drop tmp
+            tmp.copyTo(dest, overwrite = true)
+            tmp.delete()
+        }
+        return count
     }
 
     private fun alreadyThere(file: FileSpec, dest: File): Boolean {

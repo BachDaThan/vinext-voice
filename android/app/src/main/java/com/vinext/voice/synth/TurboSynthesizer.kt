@@ -36,6 +36,9 @@ interface TurboGraphs : AutoCloseable {
 
     /** Decode the next frames, [codes] being frame-major; mono samples. */
     fun decode(codes: IntArray): FloatArray
+
+    /** Abort the in-flight native run, if any (ORT terminate flag). */
+    fun terminate() {}
 }
 
 /** `config.json` and the small tables of `vieneu_v3_heads.npz`. */
@@ -284,6 +287,9 @@ class TurboSynthesizer(
             ((v[it] - mean) * scale * config.normWeight[it] + config.normBias[it]).toFloat()
         }
     }
+
+    /** Ask ONNX Runtime to abandon the current step (QUEUE_FLUSH path). */
+    fun terminate() = graphs.terminate()
 
     override fun close() = synchronized(lock) {
         if (!closed) {

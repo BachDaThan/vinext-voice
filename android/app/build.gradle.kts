@@ -22,6 +22,10 @@ plugins {
 }
 
 val withEspeakNg: Boolean = project.hasProperty("withEspeakNg")
+// ViNext native voice SDK (libvinext_voice_sdk.so): compiled ONLY under
+// -PwithNativeCore, same fail-closed rule as espeak-ng. Without the flag
+// the plain flavor has no externalNativeBuild at all (zero native code).
+val withNativeCore: Boolean = project.hasProperty("withNativeCore")
 val releaseSigningDir = layout.buildDirectory.dir("signing").get().asFile
 
 android {
@@ -94,6 +98,7 @@ android {
         create("plain") {
             dimension = "g2p"
             buildConfigField("boolean", "WITH_ESPEAK", "false")
+            buildConfigField("boolean", "WITH_NATIVE_CORE", withNativeCore.toString())
         }
         if (withEspeakNg) {
             create("espeak") {
@@ -114,6 +119,25 @@ android {
     lint {
         // Calls that phones older than compileSdk do not have.
         checkOnly += "NewApi"
+    }
+
+    if (withNativeCore) {
+        // ViNext voice SDK (MIT, android/app/src/main/cpp). 16 KB page-size
+        // alignment is set in CMake target_link_options. NDK required only
+        // in this mode; the default build never configures it.
+        val nativeCmake = file("src/main/cpp/CMakeLists.txt")
+        check(nativeCmake.isFile) { "missing ${nativeCmake.path} (run with -PwithNativeCore)" }
+        externalNativeBuild {
+            cmake {
+                path = nativeCmake
+                version = "3.22.1"
+            }
+        }
+        defaultConfig {
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            }
+        }
     }
 
     if (withEspeakNg) {
@@ -146,6 +170,10 @@ dependencies {
 
     // The voice list (Apache-2.0): only the visible rows of 1090 exist.
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+
+    // Durable model downloads (Apache-2.0): WorkManager + ModelStore Range
+    // resume. Enqueued only from an explicit download tap.
+    implementation("androidx.work:work-runtime:2.9.1")
 
     // Unit tests only: JUnit4 + a real org.json implementation (the android.jar
     // stubs throw "not mocked" otherwise; the real classes shadow them at test

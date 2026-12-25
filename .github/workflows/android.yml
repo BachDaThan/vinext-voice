@@ -73,6 +73,18 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  native-sdk-host:
+    # ViNext voice SDK (MIT) vendored under android/app/src/main/cpp: build
+    # with -Werror on the host, syntax-check the JNI bridge against the stub
+    # ABI, and run the C harness (FX block-invariance, router kinds,
+    # governor safety). No NDK needed; the Android build stays opt-in via
+    # -PwithNativeCore so the plain flavor keeps zero native code.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host-build and test the native voice SDK
+        run: bash scripts/host_test_voice_sdk.sh
+
   model:
     # The real weights: the Kotlin port must render the same audio as Python.
     # The WAV files it reads aloud are uploaded for listening.

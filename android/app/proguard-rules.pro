@@ -13,3 +13,10 @@
 # Preserve readable line numbers in crash stack traces.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# JNI bridge names must survive R8 (symbols are looked up by class+method).
+-keep class com.vinext.voice.NativeVoiceCore { *; }
+-keep class com.vinext.voice.NativeVoiceCore$NativeFxSession { *; }
+-keep class com.vinext.voice.NativeVoiceCore$NativeGovernor { *; }
+# espeak-ng JNI (espeak flavor only; harmless in plain).
+-keep class com.vinext.voice.g2p.EspeakNgG2p { *; }

@@ -42,69 +42,15 @@
             android:text="@string/tab_setup" />
     </RadioGroup>
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="16dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="16dp"
-        android:text="@string/quick_mode_title"
-        android:textSize="12sp" />
-
-    <RadioGroup
-        android:id="@+id/rgQuickMode"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="4dp">
-
-        <RadioButton
-            android:id="@+id/quickBalanced"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/chip"
-            android:button="@null"
-            android:gravity="center"
-            android:text="@string/quick_balanced"
-            android:textAllCaps="false" />
-
-        <RadioButton
-            android:id="@+id/quickHighSpeed"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/chip"
-            android:button="@null"
-            android:gravity="center"
-            android:text="@string/quick_high_speed"
-            android:textAllCaps="false" />
-
-        <RadioButton
-            android:id="@+id/quickBatterySaver"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/chip"
-            android:button="@null"
-            android:gravity="center"
-            android:text="@string/quick_battery_saver"
-            android:textAllCaps="false" />
-    </RadioGroup>
-
-    <LinearLayout
+    <FrameLayout
         android:id="@+id/pageVoices"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_weight="1">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:orientation="vertical"
         android:paddingStart="16dp"
         android:paddingEnd="16dp">
@@ -123,73 +69,30 @@
             android:layout_height="wrap_content"
             android:textSize="12sp" />
 
-        <TextView
-            android:id="@+id/tvTtfa"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="24dp"
-            android:text="@string/ttfa_none"
-            android:textSize="12sp" />
-
-        <EditText
-            android:id="@+id/etSearch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/search_hint"
-            android:imeOptions="actionDone|flagNoExtractUi"
-            android:inputType="textFilter"
-            android:maxLines="1" />
-
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:id="@+id/llChips"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp" />
-        </HorizontalScrollView>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/btnRegion"
-                style="?android:attr/buttonStyleSmall"
+            <EditText
+                android:id="@+id/etSearch"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/filter_region"
-                android:textAllCaps="false" />
+                android:hint="@string/search_hint"
+                android:imeOptions="actionDone|flagNoExtractUi"
+                android:inputType="textFilter"
+                android:maxLines="1" />
 
             <Button
-                android:id="@+id/btnStyle"
+                android:id="@+id/btnFilter"
                 style="?android:attr/buttonStyleSmall"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/filter_style"
-                android:textAllCaps="false" />
-
-            <Button
-                android:id="@+id/btnPack"
-                style="?android:attr/buttonStyleSmall"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/filter_pack"
+                android:layout_marginStart="8dp"
+                android:text="@string/filter_button"
                 android:textAllCaps="false" />
         </LinearLayout>
 
@@ -216,6 +119,10 @@
             android:layout_weight="1"
             android:scrollbars="vertical" />
     </LinearLayout>
+
+    <include layout="@layout/layout_mini_player" />
+
+    </FrameLayout>
 
     <ScrollView
         android:id="@+id/pageSetup"
@@ -317,6 +224,118 @@
 
             <TextView
                 android:id="@+id/tvModeStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="12sp" />
+
+            <!-- Chế độ nhanh (đã thu gọn khỏi trang Giọng: Hạng mục 2) -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/quick_mode_title"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:text="@string/quick_mode_hint" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="16dp"
+                android:text="@string/quick_mode_title"
+                android:textSize="12sp" />
+
+            <RadioGroup
+                android:id="@+id/rgQuickMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="4dp">
+
+                <RadioButton
+                    android:id="@+id/quickBalanced"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/chip"
+                    android:button="@null"
+                    android:gravity="center"
+                    android:text="@string/quick_balanced"
+                    android:textAllCaps="false" />
+
+                <RadioButton
+                    android:id="@+id/quickHighSpeed"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/chip"
+                    android:button="@null"
+                    android:gravity="center"
+                    android:text="@string/quick_high_speed"
+                    android:textAllCaps="false" />
+
+                <RadioButton
+                    android:id="@+id/quickBatterySaver"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/chip"
+                    android:button="@null"
+                    android:gravity="center"
+                    android:text="@string/quick_battery_saver"
+                    android:textAllCaps="false" />
+            </RadioGroup>
+
+            <!-- Tự động phân vai + màu giọng anime -->
+            <CheckBox
+                android:id="@+id/chkAutoCast"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/autocast_title" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/autocast_hint"
+                android:textSize="12sp" />
+
+            <CheckBox
+                android:id="@+id/chkToneColor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/tone_color_title" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tone_color_hint"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnToneClip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tone_color_pick" />
+
+            <TextView
+                android:id="@+id/tvToneClipStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textSize="12sp" />
