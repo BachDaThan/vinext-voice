@@ -18,6 +18,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.math.ln
@@ -108,6 +109,7 @@ class SpeechEngineTest {
         threadCount: () -> Int = { 2 },
         clock: () -> Long = { System.nanoTime() },
         loadWithThreads: ((String, File, Int) -> SpeechModel)? = null,
+        diagnostics: (String) -> Unit = {},
     ) = SpeechEngine(
         registry = registry,
         pronunciation = Pronunciation(emptyMap()),
@@ -116,6 +118,7 @@ class SpeechEngineTest {
         threadCount = threadCount,
         clock = clock,
         loadWithThreads = loadWithThreads,
+        diagnostics = diagnostics,
     ) { id, _ ->
         loads++
         when (id) {
@@ -223,6 +226,60 @@ class SpeechEngineTest {
         e.unpin("vieneu-nano")
         e.unloadIfIdle()
         assertTrue("unpin releases Nano on idle", graphs.closed)
+    }
+
+    @Test
+    fun previewRetentionAvoidsReloadAndHonoursItsOwner() {
+        val e = engine().also("vieneu-turbo")
+        assertEquals(0, loads)
+        val oldLease = e.retainPreview("vieneu-turbo")
+        val currentLease = e.retainPreview("vieneu-turbo")
+        assertEquals("retention does not warm or load a model", 0, loads)
+
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào preview.", e.defaultVoice, Recorder(), tier = Tier.TURBO, adaptive = false),
+        )
+        assertEquals(1, loads)
+        oldLease.close() // an older Activity must not release the current lease
+        e.unloadIfIdle()
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào preview lần hai.", e.defaultVoice, Recorder(), tier = Tier.TURBO, adaptive = false),
+        )
+        assertEquals("the current preview lease kept Turbo resident", 1, loads)
+
+        currentLease.close()
+        e.unloadIfIdle()
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào preview lần ba.", e.defaultVoice, Recorder(), tier = Tier.TURBO, adaptive = false),
+        )
+        assertEquals("release returns Turbo to on-demand loading", 2, loads)
+        currentLease.close() // closing a lease twice is harmless
+    }
+
+    @Test
+    fun previewRetentionSurvivesLoadingAnotherEngine() {
+        val e = engine().also("vieneu-turbo").also("kokoro")
+        val retention = e.retainPreview("vieneu-turbo")
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào preview.", e.defaultVoice, Recorder(), tier = Tier.TURBO, adaptive = false),
+        )
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Hello from another engine.", e.resolve(null, "en-US")!!, Recorder()),
+        )
+        assertEquals(2, loads)
+        e.unloadIfIdle()
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào preview lần hai.", e.defaultVoice, Recorder(), tier = Tier.TURBO, adaptive = false),
+        )
+        assertEquals("loading Kokoro did not evict the preview Turbo", 2, loads)
+        retention.close()
+        e.unloadIfIdle()
     }
 
     @Test
@@ -376,6 +433,15 @@ class SpeechEngineTest {
         e.speak(text, e.defaultVoice, Recorder(), rate = 4.0)
         assertEquals("vieneu-nano", e.voiceFor(e.defaultVoice, Tier.TURBO, adaptive = true)!!.engine)
         assertEquals("the user insists", "vieneu-turbo", e.voiceFor(e.defaultVoice, Tier.TURBO, adaptive = false)!!.engine)
+        var selected: String? = null
+        assertEquals(
+            Outcome.DONE,
+            e.speak(
+                text, e.defaultVoice, Recorder(), rate = 4.0, adaptive = true,
+                onEngineSelected = { selected = it },
+            ),
+        )
+        assertEquals("the adaptive callback reports Nano too", "vieneu-nano", selected)
     }
 
     @Test
@@ -449,6 +515,19 @@ class SpeechEngineTest {
     }
 
     @Test
+    fun phaseDiagnosticsCoverLoadRenderDspAndFirstPcm() {
+        val messages = Collections.synchronizedList(ArrayList<String>())
+        val e = engine(diagnostics = { messages += it }).also("vieneu-turbo")
+        val coloured = SpeechFx.apply(setOf(SpeechFx.REVERB), e.defaultVoice)
+        assertEquals(Outcome.DONE, e.speak("Xin chào", coloured, Recorder()))
+        assertTrue(messages.toString(), messages.any { it == "load vieneu-turbo start" })
+        assertTrue(messages.toString(), messages.any { "model=vieneu-turbo readyMs=" in it })
+        assertTrue(messages.toString(), messages.any { "renderMs=" in it })
+        assertTrue(messages.toString(), messages.any { "dspMs=" in it })
+        assertTrue(messages.toString(), messages.any { "audio firstPcm ttfaMs=" in it })
+    }
+
+    @Test
     fun changedThreadPolicyReloadsBetweenRenders() {
         var threads = 1
         val loaded = ArrayList<Int>()
@@ -511,6 +590,29 @@ class SpeechEngineTest {
         assertEquals(90 + 1000, e.voices().size)
         assertEquals("ids are unique", 1090, e.voices().map { it.id }.toSet().size)
         assertTrue(registry.packs.none(e::outdated))
+    }
+
+    @Test
+    fun engineSelectionCallbackReportsNanoForTurboPackFallback() {
+        val e = readyEngine()
+        install(
+            e.store, "pack_system", "pack_system.json",
+            """{"voices":[
+              {"id":"sys_turbo","name":"Turbo pack","lang":"vi","gender":"male",
+               "engine":"vieneu-turbo","base_voice":"Hải Đăng","dsp":{"pitch_st":-3}}]}""",
+        )
+        val packed = e.resolve("sys_turbo", "vi")!!
+        val out = Recorder()
+        var selected: String? = null
+        assertEquals(
+            Outcome.DONE,
+            e.speak(
+                "Xin chào", packed, out, tier = Tier.TURBO, adaptive = false,
+                onEngineSelected = { selected = it },
+            ),
+        )
+        assertEquals("the missing Turbo pack falls back to the installed Nano", "vieneu-nano", selected)
+        assertEquals("the pack's DSP colour is retained", 20_182, out.sampleRate)
     }
 
     @Test

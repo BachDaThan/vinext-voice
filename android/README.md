@@ -44,16 +44,22 @@ cách apps dùng Google TTS. `android.intent.action.TTS_SERVICE` +
 đang phát (giới hạn lookahead, không preload cả chương); Turbo phát ngay từ những
 khung đầu của đoạn, còn Nano/Kokoro emit PCM theo lát 100 ms sau khi decoder trả
 về. Đoạn đã đọc nằm trong cache LRU 64 MB; sau 30 giây im lặng, cache được trim
-và các model chưa ghim được đóng, trong khi một render đang chạy vẫn được bảo vệ.
-Service giữ Nano sau lần nạp đầu để đổi giọng không reload; Turbo/Kokoro vẫn load
-theo nhu cầu. `QUEUE_FLUSH` hủy request theo generation và dừng hand-off PCM ngay.
-Chưa tải gói thì service trả `ERROR_NOT_INSTALLED_YET`.
+và các model không có pin service hoặc lease preview được đóng, trong khi một
+render đang chạy vẫn được bảo vệ. Service giữ Nano sau lần nạp đầu để đổi giọng
+không reload. Màn preview giữ tối đa một engine được chọn thực tế sau fallback, không tải trước model;
+callback báo engine cuối cùng nên một voice pack Turbo fallback sang Nano sẽ giữ Nano,
+không giữ engine Turbo chưa có. Lease được release khi Activity đóng và idle policy
+tiếp tục quản lý RAM.
+Turbo/Kokoro khác vẫn load theo nhu cầu. `QUEUE_FLUSH` hủy request theo generation
+và dừng hand-off PCM ngay. Chưa tải gói thì service trả `ERROR_NOT_INSTALLED_YET`.
 
 **TTFA** là milliseconds từ lúc `SpeechEngine.speak` nhận yêu cầu đến lần PCM
 đầu tiên được `SpeechSink.write` chấp nhận; cache hit cũng được đo, không có giá
 trị giả định. Màn chính hiển thị giá trị thực tế gần nhất hoặc “chưa có phép đo”.
-Chưa có phép đo TTFA, nhiệt, pin hoặc chất lượng nào trên điện thoại thật trong
-pass này.
+Logcat tag `VinextVoiceTTFA` tách thời gian load/reuse model, render, DSP whole-
+chunk và first-PCM; audio có brightness/reverb/radio vẫn phải đợi toàn chunk vì
+normalization không an toàn để stream sớm. Chưa có phép đo TTFA, nhiệt, pin hoặc
+chất lượng nào trên điện thoại thật trong pass này.
 
 ## Ý tưởng tối ưu kiểu mobile game (chỉ native Android)
 
@@ -68,6 +74,10 @@ pass này.
   renderer nền cho engine đã ghim và đã tải. PCM emit bị bỏ, không phát âm thanh
   và không ghi cache; model lease được release sau warm-up. Request
   thật hoặc `cancelAll()` hủy warm-up chờ.
+* **Preview retention**: chỉ engine của voice preview vừa dùng được giữ tối đa
+  một lease, độc lập với pin Nano của service. Nó không preload/warm-up và được
+  release khi Activity đóng; model store lease và render đang chạy vẫn được bảo
+  vệ. Không tăng idle timeout toàn cục.
 * **Low-latency AudioTrack**: preview dùng `PERFORMANCE_MODE_LOW_LATENCY` chỉ
   từ API 26, khi device feature cho phép, policy máy mạnh và sample rate khớp
   native output. Builder/mode/play thất bại sẽ fallback về track mặc định;
@@ -164,7 +174,8 @@ gradle -p android testPlainDebugUnitTest
 * `SynthVectorsTest` — cắt lặng, hiệu ứng giọng so với Python; file giọng.
 * `SpeechEngineTest` — từ yêu cầu đến PCM với mạng giả: tốc độ, cao độ, dừng
   giữa chừng, `cancelAll()` khi renderer bị chặn, pin Nano khi đổi giọng/engine,
-  xóa gói khi đang đọc, mở lại app, gói giọng, máy chậm.
+  preview retention và owner lease, engine thực tế sau fallback của gói Turbo,
+  log phase load/render/DSP/first-PCM, xóa gói khi đang đọc, mở lại app, gói giọng, máy chậm.
 * `SpeechModelTest` — PCM được emit theo lát không mất mẫu và tôn trọng cancellation.
 * `TurboSynthesizerTest`, `KokoroSynthesizerTest`, `TimeStretchTest`,
   `IntlPlanTest` — mạng giả: phát từng phần, dừng, đọc lại câu ngắn bị thừa từ.

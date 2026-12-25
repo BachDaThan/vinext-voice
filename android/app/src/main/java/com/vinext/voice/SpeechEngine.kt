@@ -2,6 +2,7 @@ package com.vinext.voice
 
 import android.content.Context
 import android.os.Process
+import android.util.Log
 import com.vinext.voice.BatteryPolicy.Tier
 import com.vinext.voice.EngineCatalog.KOKORO
 import com.vinext.voice.EngineCatalog.NANO
@@ -98,6 +99,8 @@ class SpeechEngine(
     /** Optional thread-aware loader; the two-argument loader remains the
      *  default for tests and embedders. */
     private val loadWithThreads: ((engineId: String, dir: File, threads: Int) -> SpeechModel)? = null,
+    /** Phase diagnostics are installed by the Android factory; tests stay headless. */
+    private val diagnostics: (String) -> Unit = {},
     private val load: (engineId: String, dir: File) -> SpeechModel =
         { engineId, _ -> error("no model loader for $engineId") },
 ) {
@@ -129,6 +132,12 @@ class SpeechEngine(
     private val activeJobs: MutableSet<Job> = Collections.newSetFromMap(ConcurrentHashMap())
     private val pinnedEngines: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap())
 
+    /** At most one preview engine is retained by the visible control panel.
+     *  The owner token makes an old Activity unable to release a newer one. */
+    private val previewLock = Any()
+    private var previewOwner: Any? = null
+    private var previewEngine: String? = null
+
     /** PCM handed to a sink is borrowed only for the synchronous write. */
     private val pcmBuffers = BoundedBufferPool<ByteArray>(
         create = { ByteArray(it) },
@@ -147,6 +156,8 @@ class SpeechEngine(
      *  successful PCM hand-off. Cleared when a new request starts; null until
      *  that request has produced audio. */
     fun lastTtfaMillis(): Long? = lastTtfaNanos?.let { (it / 1_000_000).coerceAtLeast(0) }
+
+    private fun diagnostic(message: String) = diagnostics(message)
 
     /** Per engine: consecutive chunks that took longer to render than to play. */
     private val slowChunks = ConcurrentHashMap<String, Int>()
@@ -220,6 +231,50 @@ class SpeechEngine(
     fun unpin(engineId: String) {
         if (pinnedEngines.remove(engineId)) warmUpGeneration.incrementAndGet()
     }
+
+    /**
+     * Retain only the engine used by the visible preview until the returned
+     * lease is closed. This does not load or warm a missing model, and it is
+     * independent of the service's pins. The owner token prevents an old
+     * Activity from releasing a newer Activity's lease.
+     */
+    fun retainPreview(engineId: String): AutoCloseable {
+        if (engineId !in EngineCatalog.ENGINES) return AutoCloseable { }
+        val owner = Any()
+        val previous = synchronized(previewLock) {
+            val old = previewEngine
+            previewOwner = owner
+            previewEngine = engineId
+            old
+        }
+        if (previous != null && previous != engineId) releasePreviewModel(previous)
+        return AutoCloseable {
+            val released = synchronized(previewLock) {
+                if (previewOwner === owner) {
+                    previewOwner = null
+                    previewEngine = null
+                    true
+                } else false
+            }
+            if (released) {
+                // Let the normal idle policy close it after active requests
+                // drain; an immediate background eviction can race a reload.
+                restartIdleTimer(idleMillis)
+            }
+        }
+    }
+
+    /** Close an old preview model off the UI thread, never one still leased. */
+    private fun releasePreviewModel(engineId: String) {
+        background.execute {
+            synchronized(modelLock) {
+                if (!isResident(engineId)) unload(engineId)
+            }
+        }
+    }
+
+    private fun isResident(engineId: String): Boolean =
+        engineId in pinnedEngines || synchronized(previewLock) { previewEngine == engineId }
 
     /**
      * Read the packs now, so that the first request finds every voice in the
@@ -368,11 +423,14 @@ class SpeechEngine(
         pitch: Double = 1.0,
         tier: Tier = Tier.TURBO,
         adaptive: Boolean = true,
+        /** Called with the engine actually selected after fallback policy. */
+        onEngineSelected: (String) -> Unit = {},
         stopped: () -> Boolean = { false },
     ): Outcome {
         val requestId = ttfaGeneration.incrementAndGet()
         val requestedAt = clock()
         lastTtfaNanos = null
+        diagnostic("request $requestId start engine=${requested.engine}")
         if (stopped()) return Outcome.STOPPED
         val plan = plan(text, requested)
         if (plan.isEmpty()) return Outcome.DONE
@@ -380,6 +438,7 @@ class SpeechEngine(
         do { // again when the engine was removed just now: the other one may do
             voice = voiceFor(requested, tier, adaptive) ?: return Outcome.MODEL_MISSING
         } while (!store.acquire(voice.engine))
+        diagnostic("request $requestId voice=${voice.engine} tier=$tier adaptive=$adaptive")
         speakers.incrementAndGet()
 
         // Pitch = play the samples faster. The model is asked for speech that
@@ -387,7 +446,7 @@ class SpeechEngine(
         val shift = (pitch * 2.0.pow(voice.dsp.pitchSemitones / 12)).coerceIn(0.5, 2.0)
         val sampleRate = (SAMPLE_RATES.getValue(voice.engine) * shift).roundToInt()
         val tempo = (rate * voice.dsp.speed).coerceIn(0.25, 4.0) / shift
-        val job = Job(voice, tempo, sampleRate, tier, adaptive, stopped)
+        val job = Job(requestId, voice, tempo, sampleRate, tier, adaptive, stopped)
         activeJobs += job
         val cleanup = {
             store.release(voice.engine)
@@ -398,6 +457,10 @@ class SpeechEngine(
         val clips = ArrayList<Clip>()
         try {
             if (job.cancelled()) return Outcome.STOPPED
+            // Inside the guarded region: a preview callback cannot leak the
+            // ModelStore lease if it fails. It receives the post-fallback engine.
+            onEngineSelected(voice.engine)
+            if (job.cancelled()) return Outcome.STOPPED
             if (!sink.start(sampleRate)) return Outcome.STOPPED
             var firstAudio = false
             fun writeSlice(data: ByteArray, size: Int): Boolean {
@@ -405,7 +468,9 @@ class SpeechEngine(
                 if (written && size > 0 && !firstAudio) {
                     firstAudio = true
                     if (requestId == ttfaGeneration.get()) {
-                        lastTtfaNanos = (clock() - requestedAt).coerceAtLeast(0)
+                        val ttfa = (clock() - requestedAt).coerceAtLeast(0)
+                        lastTtfaNanos = ttfa
+                        diagnostic("request $requestId audio firstPcm ttfaMs=${ttfa / 1_000_000}")
                     }
                 }
                 return written
@@ -509,6 +574,7 @@ class SpeechEngine(
     }
 
     private class Job(
+        val requestId: Long,
         val voice: SpeechVoice,
         val tempo: Double,
         val sampleRate: Int,
@@ -636,13 +702,14 @@ class SpeechEngine(
         val key = listOf(
             "plain", voice.engine, voice.entry.voice, voice.entry.lang, job.tempo, job.sampleRate, light, text,
         ).joinToString("|")
-        fun coloured(pcm: ByteArray) =
-            Pcm.toPcm16(voice.dsp.colour(Pcm.fromPcm16(pcm), job.sampleRate))
-        fun putPooled(pcm: ByteArray) {
-            val lease = pcmBuffers.acquire(pcm.size)
+        /** Whole-chunk DSP, written straight into an owned pooled PCM buffer.
+         *  This removes a full temporary array and copy without changing samples. */
+        fun putColoured(pcm: ByteArray) {
+            val wav = voice.dsp.colour(Pcm.fromPcm16(pcm), job.sampleRate)
+            val lease = pcmBuffers.acquire(wav.size * 2)
             var resolved = false
             try {
-                pcm.copyInto(lease.value)
+                Pcm.toPcm16(wav, lease.value)
                 clip.put(lease)
                 resolved = true
             } finally {
@@ -650,17 +717,31 @@ class SpeechEngine(
             }
         }
         cache.get(key)?.let {
-            clip.put(if (voice.dsp.colours) coloured(it) else it)
+            diagnostic("request ${job.requestId} cache=${voice.engine}")
+            if (voice.dsp.colours) putColoured(it) else clip.put(it)
             return true
         }
 
+        val modelStartedAt = System.nanoTime()
         prioritize(voice.engine)
         val (model, release) = renderingModel(voice.engine, threadCount())
+        diagnostic(
+            "request ${job.requestId} model=${voice.engine} " +
+                "readyMs=${(System.nanoTime() - modelStartedAt) / 1_000_000}",
+        )
         try {
             val request = SpeechModel.Request(text, voice.entry, job.tempo, light, job.cancelled)
             val all = ByteArrayOutputStream()
             val startedAt = System.nanoTime()
+            var firstPieceAt: Long? = null
             val done = model.render(request) { wav ->
+                if (firstPieceAt == null) {
+                    val firstAt = System.nanoTime()
+                    firstPieceAt = firstAt
+                    diagnostic(
+                        "request ${job.requestId} firstPieceMs=${(firstAt - startedAt) / 1_000_000}",
+                    )
+                }
                 val lease = pcmBuffers.acquire(wav.size * 2)
                 var resolved = false
                 try {
@@ -676,11 +757,20 @@ class SpeechEngine(
                     if (!resolved) lease.close()
                 }
             }
+            diagnostic(
+                "request ${job.requestId} renderMs=${(System.nanoTime() - startedAt) / 1_000_000}",
+            )
             if (!done) return false
             val plain = all.toByteArray()
-            // Reverb and levels need the whole chunk; only this path copies
-            // into a second pooled array.
-            if (voice.dsp.colours) putPooled(coloured(plain))
+            // Reverb and levels need the whole chunk. Do not stream these
+            // samples early; putColoured only removes the final PCM copy.
+            val dspStartedAt = System.nanoTime()
+            if (voice.dsp.colours) putColoured(plain)
+            if (voice.dsp.colours) {
+                diagnostic(
+                    "request ${job.requestId} dspMs=${(System.nanoTime() - dspStartedAt) / 1_000_000}",
+                )
+            }
             val took = (System.nanoTime() - startedAt) / 1e9
             if (!light) {
                 val slow = took * job.sampleRate > plain.size / 2 * 0.9
@@ -711,11 +801,11 @@ class SpeechEngine(
         }
     }
 
-    /** Keep pinned engines resident, but do not keep every unused engine in
-     *  RAM. ModelStore still protects sessions with an active speak lease. */
+    /** Keep pinned and preview engines resident, but do not keep every unused
+     *  engine in RAM. ModelStore still protects active speak leases. */
     private fun makeRoom(engineId: String) {
         EngineCatalog.ENGINES
-            .filter { it != engineId && it !in pinnedEngines }
+            .filter { it != engineId && !isResident(it) }
             .forEach(::unload)
     }
 
@@ -733,7 +823,18 @@ class SpeechEngine(
                 current = null
             }
             if (current == null) makeRoom(engineId)
-            val selected = current ?: loadModel(engineId, wantedThreads)
+            val selected = current ?: run {
+                val loadStartedAt = System.nanoTime()
+                diagnostic("load $engineId start")
+                try {
+                    loadModel(engineId, wantedThreads)
+                } finally {
+                    diagnostic(
+                        "load $engineId endMs=${(System.nanoTime() - loadStartedAt) / 1_000_000}",
+                    )
+                }
+            }
+            diagnostic("model $engineId ${if (current == null) "loaded" else "reused"}")
             renderingModels[engineId] = active + 1
             val released = AtomicBoolean(false)
             val release = {
@@ -756,11 +857,10 @@ class SpeechEngine(
         }
     }
 
-    /** Free unpinned models unless they are speaking. A pinned Nano stays in
-     *  RAM so changing speaker or returning from another engine does not
-     *  reload its ONNX graphs. */
+    /** Free models without a service pin or preview lease unless they are
+     *  speaking. Active renders and model-store leases remain protected. */
     fun unloadIfIdle() = synchronized(modelLock) {
-        EngineCatalog.ENGINES.filter { it !in pinnedEngines }.forEach(::unload)
+        EngineCatalog.ENGINES.filter { !isResident(it) }.forEach(::unload)
     }
 
     // --------------------------------------------------------------- silence
@@ -862,6 +962,8 @@ class SpeechEngine(
 
         private const val CACHE_BYTES = 64L * 1024 * 1024 // 11 to 22 minutes
 
+        private const val TAG = "VinextVoiceTTFA"
+
         @Volatile
         private var instance: SpeechEngine? = null
 
@@ -879,6 +981,7 @@ class SpeechEngine(
                 store = ModelStore(File(context.filesDir, "models")),
                 cache = LruArtifactCache(File(context.cacheDir, "speech"), CACHE_BYTES),
                 threadCount = { DeviceState(context).cpuThreads },
+                diagnostics = { Log.d(TAG, it) },
                 prioritize = { engineId ->
                     // The threads ONNX Runtime starts while loading inherit it.
                     Process.setThreadPriority(
