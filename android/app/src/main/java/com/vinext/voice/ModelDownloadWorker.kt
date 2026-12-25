@@ -86,7 +86,7 @@ class ModelDownloadWorker(
     }
 
     private fun notifyProgress(notificationId: Int, id: String, done: Long, total: Long) {
-        val manager = applicationContext.getSystemService(NotificationManager::class.java) ?: return
+        val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         manager.notify(notificationId, buildNotification(applicationContext, id, done, total))
     }
 
@@ -102,8 +102,8 @@ class ModelDownloadWorker(
 
         fun buildNotification(context: Context, id: String, done: Long, total: Long): Notification {
             if (Build.VERSION.SDK_INT >= 26) {
-                val manager = context.getSystemService(NotificationManager::class.java)
-                manager.createNotificationChannel(
+                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                manager?.createNotificationChannel(
                     NotificationChannel(
                         CHANNEL,
                         context.getString(R.string.channel_downloads),
@@ -136,7 +136,7 @@ class ModelDownloadWorker(
         /** Drop the progress notification (called when work finishes). */
         fun cancelNotification(context: Context, id: String) {
             try {
-                context.getSystemService(NotificationManager::class.java)
+                (context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)
                     ?.cancel(notificationIdFor(id))
             } catch (_: Throwable) {
             }
