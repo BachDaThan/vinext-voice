@@ -67,8 +67,9 @@ interface SpeechSink {
      * method makes a temporary exact-length copy for compatibility.
      */
     fun write(pcm: PcmSlice): Boolean =
-        if (pcm.offset == 0 && pcm.length == pcm.data.size) write(pcm.data)
-        else write(pcm.data.copyOfRange(pcm.offset, pcm.offset + pcm.length))
+        // A legacy sink may retain the array. Never give it a pooled array,
+        // even when the requested slice happens to cover the whole buffer.
+        write(pcm.data.copyOfRange(pcm.offset, pcm.offset + pcm.length))
 }
 
 /**
@@ -580,11 +581,11 @@ class SpeechEngine(
         var complete = false
             private set
 
-        fun put(pcm: ByteArray) = pieces.put(PcmPiece(pcm))
-        fun put(lease: BufferLease<ByteArray>) = pieces.put(PcmPiece(lease))
+        fun put(pcm: ByteArray) = pieces.add(PcmPiece(pcm))
+        fun put(lease: BufferLease<ByteArray>) = pieces.add(PcmPiece(lease))
 
         /** Run [render], which returns false when cancelled. */
-        fun fill(render: () -> Boolean) = pieces.put(
+        fun fill(render: () -> Boolean) = pieces.add(
             try {
                 render()
             } catch (t: Throwable) {

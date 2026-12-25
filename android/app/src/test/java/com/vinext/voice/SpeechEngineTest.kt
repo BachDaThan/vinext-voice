@@ -399,6 +399,22 @@ class SpeechEngineTest {
     }
 
     @Test
+    fun legacySinkGetsAnIndependentPcmCopy() {
+        val source = byteArrayOf(1, 2, 3, 4)
+        var retained: ByteArray? = null
+        val sink = object : SpeechSink {
+            override fun start(sampleRate: Int) = true
+            override fun write(pcm: ByteArray): Boolean {
+                retained = pcm
+                return true
+            }
+        }
+        sink.write(PcmSlice(source))
+        assertTrue(retained !== source)
+        assertArrayEquals(source, retained!!)
+    }
+
+    @Test
     fun pcmHandoffReusesABufferAfterTheSinkReturns() {
         val e = readyEngine()
         val identities = ArrayList<ByteArray>()

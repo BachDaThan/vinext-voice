@@ -71,10 +71,12 @@ class AudioTrackSink(
             Build.VERSION.SDK_INT, lowLatencyAllowed, lowLatencyFeature, chosenRate, nativeRate,
         )
         var lowLatency = false
-        val lowLatencyTrack = if (wantsLowLatency) {
-            buildLowLatencyTrack(chosenRate, rawMin, safeBytes, framesPerBuffer).also {
-                lowLatency = it != null
-            }
+        val lowLatencyTrack = if (Build.VERSION.SDK_INT >= 26) {
+            if (wantsLowLatency) {
+                buildLowLatencyTrack(chosenRate, rawMin, safeBytes, framesPerBuffer).also {
+                    lowLatency = it != null
+                }
+            } else null
         } else null
         val audioTrack = lowLatencyTrack ?: createDefaultTrack(chosenRate, safeBytes) ?: return false
         this.lowLatencyTrack = lowLatency
@@ -263,7 +265,7 @@ class AudioTrackSink(
                 at += n
                 written += n / 2
             }
-            guardUnderruns(t)
+            if (Build.VERSION.SDK_INT >= 26) guardUnderruns(t)
             return true
         } catch (_: IllegalStateException) {
             // cancel() releases the track concurrently with a blocked write.
@@ -272,6 +274,7 @@ class AudioTrackSink(
     }
 
     /** Increase only the effective buffer after an underrun; never shrink it again. */
+    @RequiresApi(26)
     private fun guardUnderruns(t: AudioTrack) {
         if (!lowLatencyTrack) return
         try {

@@ -61,7 +61,9 @@ pass này.
   phần đệm 2x của preview và direct input buffer của ONNX Runtime. Một buffer
   chỉ được trả về pool sau khi owner đóng lease; tensor input được trả sau khi
   `OnnxTensor.close()`. Bộ nhớ idle bị chặn theo số buffer và byte, nên không
-  tạo một heap/native pool không giới hạn.
+  tạo một heap/native pool không giới hạn. Sink cũ chỉ triển khai
+  `write(ByteArray)` nhận một bản copy; chỉ sink hỗ trợ `PcmSlice` mới dùng
+  buffer borrow trong lần ghi đồng bộ.
 * **Silent warm-up**: `SpeechEngine.warmUp()` chạy một inference rất ngắn trên
   renderer nền cho engine đã ghim và đã tải. PCM emit bị bỏ, không phát âm thanh
   và không ghi cache; model lease được release sau warm-up. Request
