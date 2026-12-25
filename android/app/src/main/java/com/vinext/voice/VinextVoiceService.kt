@@ -258,15 +258,16 @@ class VinextVoiceService : TextToSpeechService() {
         } else {
             request.text.orEmpty()
         }
-        val params = HashMap<String, String>()
-        try {
-            request.params?.let { bundle ->
-                for (key in bundle.keySet()) {
-                    bundle.getString(key)?.let { params[key] = it }
-                }
-            }
+        // The framework parks non-String values in this Bundle (Integer
+        // rate/pitch, an AudioAttributes object...): bundle.getString()
+        // would log a ClassCastException per key on every utterance.
+        // Read values type-checked instead (see stringParams).
+        val params = try {
+            request.params?.let { bundle -> stringParams(bundle.keySet()) { bundle.get(it) } }
+                ?: emptyMap()
         } catch (_: Throwable) {
             // A hostile Bundle must not take synthesis down with it.
+            emptyMap()
         }
         return Snapshot(
             text = text,
@@ -453,4 +454,36 @@ class VinextVoiceService : TextToSpeechService() {
             "vi" to "vn", "ja" to "jp", "zh" to "cn", "hi" to "in", "es" to "es", "fr" to "fr", "it" to "it",
         )
     }
+}
+
+/**
+ * Copy the String-valued entries of a synthesis-params Bundle.
+ *
+ * Framework bundles mix types: `rate`/`pitch` arrive as [Integer], the
+ * request's `audioAttributes` as an AudioAttributes object. Calling
+ * `getString` on those logs a ClassCastException per key (observed on
+ * Galaxy A71 logcat for every utterance), so values are read with the
+ * type-checked `get`: Strings pass through, Numbers render decimal,
+ * anything else (AudioAttributes and friends) is skipped — none of our
+ * consumers ([SpeechFx.of], the autocast toggle) read non-text params.
+ *
+ * [get] is the bundle read itself, injected so the conversion is
+ * unit-testable without an Android Bundle.
+ */
+internal fun stringParams(keys: Collection<String>, get: (String) -> Any?): Map<String, String> {
+    val out = HashMap<String, String>()
+    for (key in keys) {
+        val value = try {
+            get(key)
+        } catch (_: Throwable) {
+            null
+        } ?: continue
+        val text = when (value) {
+            is String -> value
+            is Number -> value.toString()
+            else -> continue
+        }
+        out[key] = text
+    }
+    return out
 }

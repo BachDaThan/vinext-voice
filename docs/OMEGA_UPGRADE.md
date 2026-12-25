@@ -91,6 +91,29 @@ expected — this sandbox has no JDK):**
   behaviour across OEMs, Doze/background reading.
 * 16 KB page-size execution on a compatible device/emulator image.
 
+## Field fixes from Galaxy A71 logcat (2026-12-25)
+
+Device testing of the native-core build surfaced four issues, all fixed:
+
+1. **Bundle param spam** — `bundle.getString()` logged a ClassCastException
+   per key per utterance (`rate`/`pitch` are Integers, `audioAttributes` an
+   AudioAttributes object). `VinextVoiceService` now reads params
+   type-checked via `bundle.get()` (`stringParams`): Strings pass, Numbers
+   render decimal, everything else is skipped.
+2. **728 ms monitor contention on stop** — `OrtSupport.Session.terminateActive`
+   was `@Synchronized` on the same monitor `run()` holds for the whole
+   inference, so a Binder-thread cancel waited for the in-flight run. The
+   terminate action is now published through a lock-free `ActiveRunGate`
+   (AtomicReference); `terminateActive()` no longer touches the run monitor.
+3. **Slow first piece for nano** — nano synthesizes a whole chunk before its
+   first sample, so a 140-char first chunk cost 3–7 s (`firstPieceMs`) and
+   21 s TTFA with AudioTrack underruns on per-sentence reader requests. The
+   first chunk is now cut at a clause boundary into a 40–80-char lead piece.
+4. **CI device-trial APK lacked the native core** — new `apk-native-core`
+   job builds with `-PwithNativeCore` + NDK/CMake and fails unless
+   `lib/arm64-v8a/libvinext_voice_sdk.so` is inside the APK. The plain
+   flavor's JVM tests are untouched.
+
 ## Black-Swan mapping
 
 | # | Scenario | Covered by |
