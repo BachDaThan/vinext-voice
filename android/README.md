@@ -32,8 +32,11 @@ cách apps dùng Google TTS. `android.intent.action.TTS_SERVICE` +
 `VinextVoiceService` → `SpeechEngine` → cắt đoạn (`SpeechPlan` cho tiếng Việt,
 `IntlPlan` cho Kokoro) → G2P → `TurboSynthesizer` / `NanoSynthesizer` /
 `KokoroSynthesizer` → `VoiceDsp` → PCM. Hai đoạn kế tiếp được tạo sẵn trong lúc
-đang phát; Turbo phát ngay từ những khung đầu của đoạn. Đoạn đã đọc nằm trong cache
-64 MB. Mỗi lúc chỉ một engine ở trong RAM. Chưa tải gói thì service trả
+đang phát (giới hạn lookahead, không preload cả chương); Turbo phát ngay từ những
+khung đầu của đoạn, còn Nano/Kokoro emit PCM theo lát 100 ms sau khi decoder trả
+về. Đoạn đã đọc nằm trong cache 64 MB. Service giữ Nano sau lần nạp đầu để đổi
+giọng không reload; Turbo/Kokoro vẫn load theo nhu cầu. `QUEUE_FLUSH` hủy request
+theo generation và dừng hand-off PCM ngay. Chưa tải gói thì service trả
 `ERROR_NOT_INSTALLED_YET`.
 
 ## Build
@@ -101,7 +104,9 @@ gradle -p android testPlainDebugUnitTest
 * `ViNormalizerTest`, `SpeechPlanTest` — chuẩn hóa so với sea-g2p, cắt đoạn.
 * `SynthVectorsTest` — cắt lặng, hiệu ứng giọng so với Python; file giọng.
 * `SpeechEngineTest` — từ yêu cầu đến PCM với mạng giả: tốc độ, cao độ, dừng
-  giữa chừng, xóa gói khi đang đọc, mở lại app, gói giọng, máy chậm.
+  giữa chừng, `cancelAll()` khi renderer bị chặn, pin Nano khi đổi giọng/engine,
+  xóa gói khi đang đọc, mở lại app, gói giọng, máy chậm.
+* `SpeechModelTest` — PCM được emit theo lát không mất mẫu và tôn trọng cancellation.
 * `TurboSynthesizerTest`, `KokoroSynthesizerTest`, `TimeStretchTest`,
   `IntlPlanTest` — mạng giả: phát từng phần, dừng, đọc lại câu ngắn bị thừa từ.
 * `EnglishG2pTest`, `AsianG2pTest`, `RuleG2pTest`, `IntlG2pFuzzTest` — phiên âm;

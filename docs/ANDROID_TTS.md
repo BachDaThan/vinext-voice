@@ -71,15 +71,15 @@ Key classes (Kotlin):
 | `EngineRouter` | 1:1 port of `router/router.py` — same scoring table, same `fold()`; verified by sharing test vectors with the Python tests |
 | `Chunker` | 1:1 port of `scripts/vi_text.py` (same 240 limit, same sentence rules) |
 | `SynthPipeline` | per-engine session: load ONNX → infer chunk → decode → write `AudioTimestamp`/PCM into `SynthesisCallback` |
-| `ModelStore` | app-private storage for downloaded weights; LRU cache, **one engine resident at a time** |
+| `ModelStore` | app-private storage for downloaded weights; LRU cache. The system service pins Nano after its first load; other engines remain on demand |
 
 ### Voice metadata mapping (registry → platform)
 
 | Registry | Platform |
 |---|---|
-| `lang` (`vi`, `en-US`, `ja`, …) | `Locale.forLanguageTag(lang)` |
-| `id` | voice name (stable across updates — never rename) |
-| `gender` | feature string `"female"` / `"male"` (TTS features are stringly-typed) |
+| `lang` (`vi`, `en-US`, `ja`, …) | `Locale.forLanguageTag(lang)`; Vietnamese is exposed as `vi-VN` |
+| `id` | stable alias accepted by synthesis; the Android-visible name also contains engine, gender and age when known |
+| `gender` | feature string `"female"` / `"male"` (TTS features are stringly-typed), plus `Nam`/`Nữ` in the visible name |
 | `age` (phase 2) | feature string (`"age_child"`, …) or `Voice` age group via features |
 | `license` | shown in the app's attribution screen (pull from LICENSES.md) |
 
@@ -92,7 +92,14 @@ Key classes (Kotlin):
    rate via `AudioTrack`/SoX-lite or report 24/48 kHz as supported rates.
 4. 0.30 s silence inserted between chunks (same as `scripts/synth_vi.py`).
 5. Callback receives partial audio as it is produced → apps get streaming
-   (vBook starts playing before the chapter finishes).
+   (vBook starts playing before the chapter finishes). Turbo emits while the
+   autoregressive model runs; Nano/Kokoro emit decoded PCM in 100 ms pieces.
+   Nano still needs its flow latent complete before decoding, so a streaming
+   decoder would be required for true latent-level TTFA reduction.
+6. The renderer keeps only two chunks ahead. `QUEUE_FLUSH`/`onStop()` cancels
+   the active generation and stops further callback writes without waiting for
+   native inference. Standard System TTS does not expose the reader's next
+   utterance; cross-utterance prefetch needs a ViNext Dub-specific param/API.
 
 ## Memory & performance budget (8 GB phone)
 
@@ -103,9 +110,11 @@ Key classes (Kotlin):
 | Kokoro-82M | < 200 MB class (82 M params + voices) | fast multilingual default |
 
 Rules:
-- **Load-on-demand, one engine resident** — `ModelStore` keeps a single active
-  engine; switching voice families evicts the previous one (LRU).
-- No model in RAM while TTS is idle (`onDone` → schedule unload after ~30 s).
+- **Pinned lightweight fallback** — the system service keeps Nano resident
+  after its first load, so changing speaker or returning from another engine
+  does not reload Nano. Other engines load on demand; unpin on service destroy.
+- Unpinned models are unloaded after about 30 s of silence (`onDone` → idle
+  timer). A pinned Nano is the deliberate RAM trade-off for lower TTFA.
 - ONNX Runtime Mobile with NNAPI/CoreML delegates where available; CPU int8
   as the guaranteed path.
 - All inference off the binder thread: worker `Executor` +
@@ -140,7 +149,7 @@ New Kotlin modules (all unit-tested in CI):
 | `Pronunciation.kt` + `assets/pronunciation.json` | Term expansion before G2P (HP → "hát pê"…), longest-first, case-insensitive, word-boundary lookarounds — byte-synced with `voices/pronunciation_dict.json`, parity vectors from the generator. |
 | `LanguageSegmenter.kt` | Auto code-switching: kana→ja, CJK→zh (ja if kana), VN→vi, ASCII→EN/VN-signal, else inherit — (lang, chunk) sequence == Python `split_languages`. |
 | `EngineMode.kt` + `BatteryPolicy` | Quality tier, or the light tier at <20 % battery, battery-saver or a battery of 39 °C and more (until it is below 37 °C, `HeatGuard`); manual choice always honoured. Quality is VieNeu Turbo, light is VieNeu Nano. Auto also takes Nano on a weak phone (32-bit, under 6 cores or about 4 GB of memory), and after two chunks that were slower than playback. |
-| `SpeechEngine.kt` + `LruArtifactCache.kt` | One instance per process. Renders 2 chunks ahead of playback; disk LRU of PCM so re-reads cost 0 render. Replaces `StreamingCoordinator`, and `UtteranceBuffer`: the framework closes a request as soon as `onSynthesizeText` returns, so audio cannot be delivered later from a timer. Queued lines are already gapless because the framework synthesizes the next one while the previous plays. |
+| `SpeechEngine.kt` + `LruArtifactCache.kt` | One instance per process. Renders 2 chunks ahead of playback with bounded lookahead; disk LRU of PCM so re-reads cost 0 render. Request-scoped cancellation stops queued hand-offs on flush; pinned Nano avoids reloads. The framework closes a request as soon as `onSynthesizeText` returns, so audio cannot be delivered later from a timer. |
 | `ModelStore.kt` + `EngineCatalog.kt` | Multi-file HF packages with real sizes from the HF tree API, SHA-256 verify, safe delete-while-in-use (waits for the last `release()`), in-memory LRU with close-on-evict, LicenseGuard. |
 | `OrtBackend.kt` | NNAPI preferred, CPU fallback without crash (disaster #3), INT8 graphs load with no special flags; `onnxruntime-android` (MIT) from Maven. |
 | `MainActivity.kt` | Two pages: the voices (search, chips, tap to hear) and the setup (TTS settings, background permission, gear switch, downloads of the three engines and the 14 voice packs). |
@@ -151,7 +160,8 @@ New Kotlin modules (all unit-tested in CI):
 ## Reading with the screen off
 
 `ReadingState` puts the service in the foreground (`mediaPlayback`) from the
-first sentence until 30 s of silence, when the models leave memory too.
+first sentence until 30 s of silence. Unpinned models then leave memory; the
+service-pinned Nano remains resident until the service is destroyed.
 
 **On Android 12+ this needs the battery exemption** (button "Cho phép đọc nền").
 A TTS engine is bound by the system on behalf of the reader, so a reader on the
@@ -167,6 +177,10 @@ sentences; screen off, unplugged, battery saver, forced deep Doze):
 | Foreground refused, forced Doze | still read, wake lock **disabled** | same |
 | App memory while reading / 36 s after the end | about 610 / 63 MB | about 610 / 67 MB |
 
+These are the pre-pin baseline measurements. With the new system-TTS pin,
+Nano's resident footprint remains after the idle timer instead of returning to
+the baseline.
+
 What this does not show: an emulator's processor never sleeps, so a disabled
 wake lock costs nothing there. On a phone it can stop the voice between two
 sentences. Battery managers that phone makers add are not covered either.
@@ -180,7 +194,7 @@ val tts = TextToSpeech(context, { status -> /* wait for SUCCESS */ }, "com.vinex
 
 fun say(text: String, voiceId: String, fx: String?, file: File, id: String) {
     val params = Bundle()
-    params.putString("voiceName", voiceId)       // an id from tts.voices, e.g. "vieneu-turbo:Hải Đăng"
+    params.putString("voiceName", voiceId)       // a name from tts.voices; old ids are aliases too
     if (fx != null) params.putString("fx", fx)   // "reverb", "radio", "bright" or "reverb,bright"
     tts.synthesizeToFile(text, params, file, id) // or tts.speak(text, QUEUE_ADD, params, id)
 }
@@ -195,11 +209,15 @@ fun say(text: String, voiceId: String, fx: String?, file: File, id: String) {
   API; `tts.setVoice(voice)` before the line does the same.
 * All voices are in a hash map in memory, read when the service starts. The audio is cached
   without its effect, so another effect on a sentence of the last minutes needs no
-  model. A new sentence with an effect starts to sound only when its first chunk
-  is complete.
-* One engine is in memory at a time. Characters of one engine follow each other
-  without loading anything; going from Turbo to Nano or Kokoro loads a model. For
-  a dialogue, take voices of one engine, or render one engine's lines first.
+  model. Plain PCM starts in pieces; a sentence with reverb/radio colouring
+  still waits for its first chunk to complete because those filters need context.
+* The service pins Nano after its first load. Characters of the same engine
+  follow each other without loading anything; returning to Nano from Turbo or
+  Kokoro also reuses it. Other engines still load on demand, so this trades a
+  bounded amount of RAM for lower voice-switch latency.
+* `speechRate` and `pitch` use Android's percent scale (100 = normal, 145 =
+  1.45x). They are applied to tempo and playback rate without reloading the
+  speaker model.
 * Call `tts.voices` once and keep the list: Android copies all 1090 voices each
   time (89 ms on the Android 15 emulator, 578 ms on Android 14), and `tts.voice`
   does that too.

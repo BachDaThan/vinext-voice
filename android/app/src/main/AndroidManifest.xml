@@ -21,7 +21,9 @@
          the system does); the engine itself does not request the permission. -->
     <application
         android:allowBackup="false"
-        android:label="ViNext Voice">
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round">
 
         <!-- Control panel: settings shortcut, "try it", gear switch,
              download/delete engine weights and voice packs. -->

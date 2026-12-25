@@ -58,5 +58,9 @@ class VoiceRegistryTest {
         val features = sample.features()
         assertTrue("gender feature expected", "gender_female" in features)
         assertEquals("vi", sample.locale.language)
+        assertEquals("VN", sample.locale.country)
+        assertTrue(sample.platformName.contains("vieneu"))
+        assertTrue(sample.platformName.contains(if (sample.gender == "female") "Nữ" else "Nam"))
+        assertTrue(sample.copy(age = "child").platformName.contains("Trẻ em"))
     }
 }

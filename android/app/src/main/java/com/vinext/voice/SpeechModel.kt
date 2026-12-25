@@ -30,6 +30,31 @@ interface SpeechModel : AutoCloseable {
     fun render(request: Request, emit: (FloatArray) -> Unit): Boolean
 }
 
+/** Emit decoded PCM in small pieces so a callback can start playing while the
+ *  rest of the chunk is still being copied/queued. The sample rate of both
+ *  Nano and Kokoro is 24 kHz; 100 ms keeps the first piece short without
+ *  creating thousands of Binder calls. */
+internal fun emitChunked(
+    wav: FloatArray,
+    cancelled: () -> Boolean,
+    emit: (FloatArray) -> Unit,
+): Boolean {
+    val pieceSamples = 2_400
+    if (wav.isEmpty()) {
+        if (cancelled()) return false
+        emit(wav)
+        return true
+    }
+    var offset = 0
+    while (offset < wav.size) {
+        if (cancelled()) return false
+        val end = minOf(offset + pieceSamples, wav.size)
+        emit(wav.copyOfRange(offset, end))
+        offset = end
+    }
+    return true
+}
+
 class NanoModel(
     private val synthesizer: NanoSynthesizer,
     private val g2p: G2p,
@@ -43,8 +68,10 @@ class NanoModel(
             if (request.light) NanoSynthesizer.Quality.FAST else NanoSynthesizer.Quality.HIGH,
             request.cancelled,
         ) ?: return false
-        emit(wav)
-        return true
+        // The flow matcher must finish its latent before Nano's decoder can
+        // produce samples. Once decoded, do not hold the whole PCM chunk back
+        // from the callback; true latent streaming needs a streaming decoder.
+        return emitChunked(wav, request.cancelled, emit)
     }
 
     override fun close() = synthesizer.close()
@@ -88,8 +115,8 @@ class KokoroModel(
     override fun render(request: SpeechModel.Request, emit: (FloatArray) -> Unit): Boolean {
         val phonemes = g2pFor(request.voice.lang).convert(request.text)
         if (request.cancelled()) return false
-        emit(synthesizer.synthesize(phonemes, request.voice.voice, request.tempo))
-        return true
+        val wav = synthesizer.synthesize(phonemes, request.voice.voice, request.tempo)
+        return emitChunked(wav, request.cancelled, emit)
     }
 
     override fun close() = synthesizer.close()

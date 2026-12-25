@@ -36,6 +36,7 @@ import kotlin.math.roundToInt
 class SpeechVoice(val entry: RegistryVoice, val dsp: VoiceDsp) {
     val id: String get() = entry.id
     val engine: String get() = entry.engine
+    val platformName: String get() = entry.platformName
 }
 
 /** Where rendered audio goes. Both calls return false to stop the speech. */
@@ -87,6 +88,8 @@ class SpeechEngine(
     private val pendingDownloads: MutableSet<String> =
         Collections.newSetFromMap(ConcurrentHashMap())
     private val modelLock = Any()
+    private val activeJobs: MutableSet<Job> = Collections.newSetFromMap(ConcurrentHashMap())
+    private val pinnedEngines: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap())
 
     /** Per engine: consecutive chunks that took longer to render than to play. */
     private val slowChunks = ConcurrentHashMap<String, Int>()
@@ -127,6 +130,7 @@ class SpeechEngine(
     private class Voices(val version: Long, packs: Map<String, List<SpeechVoice>>, presets: List<SpeechVoice>) {
         val all: List<SpeechVoice> = presets + packs.values.flatten()
         val byId: Map<String, SpeechVoice> = all.associateBy { it.id }
+        val byPlatformName: Map<String, SpeechVoice> = all.associateBy { it.platformName }
         val packOf: Map<String, String> =
             packs.flatMap { (pack, voices) -> voices.map { it.id to pack } }.toMap()
         val packSizes: Map<String, Int> = packs.mapValues { it.value.size }
@@ -148,17 +152,45 @@ class SpeechEngine(
         }
     }
 
+    /** Pin an engine for as long as the system TTS service needs it. Pinning
+     *  does not load a missing model; an already downloaded model is warmed
+     *  by [warmUp], and the first synthesis loads it on demand otherwise. */
+    fun pin(engineId: String) {
+        if (engineId in EngineCatalog.ENGINES) pinnedEngines += engineId
+    }
+
+    /** Release a pin; the normal idle policy can unload the engine again. */
+    fun unpin(engineId: String) {
+        pinnedEngines -= engineId
+    }
+
     /**
      * Read the packs now, so that the first request finds every voice in the
      * hash map already. Later ones come from there too: changing the character
-     * between two sentences is one lookup.
+     * between two sentences is one lookup. A pinned, downloaded engine is
+     * warmed too, avoiding its first-load latency on the first utterance.
      */
-    fun warmUp() = background.execute { known() }
+    fun warmUp() = background.execute {
+        known()
+        pinnedEngines.forEach { id ->
+            if (ready(id)) {
+                try {
+                    model(id)
+                } catch (_: Exception) {
+                    // A broken/missing model is reported by the next speak().
+                }
+            }
+        }
+    }
 
     /** The preset voices, then those of every downloaded pack. */
     fun voices(): List<SpeechVoice> = known().all
 
-    fun voice(id: String?): SpeechVoice? = known().byId[id]
+    fun voice(id: String?): SpeechVoice? = known().let {
+        // Old ids remain valid for clients which cached them before the
+        // Android-visible, descriptive name was introduced.
+        it.byId[id] ?: it.byPlatformName[id]
+    }
 
     /** The pack a voice came with, null for a preset voice. */
     fun packOf(voice: SpeechVoice): RegistryPack? =
@@ -244,6 +276,7 @@ class SpeechEngine(
         adaptive: Boolean = true,
         stopped: () -> Boolean = { false },
     ): Outcome {
+        if (stopped()) return Outcome.STOPPED
         val plan = plan(text, requested)
         if (plan.isEmpty()) return Outcome.DONE
         var voice: SpeechVoice
@@ -257,13 +290,20 @@ class SpeechEngine(
         val shift = (pitch * 2.0.pow(voice.dsp.pitchSemitones / 12)).coerceIn(0.5, 2.0)
         val sampleRate = (SAMPLE_RATES.getValue(voice.engine) * shift).roundToInt()
         val tempo = (rate * voice.dsp.speed).coerceIn(0.25, 4.0) / shift
-        val abort = AtomicBoolean(false)
-        val job = Job(voice, tempo, sampleRate, tier, adaptive) { abort.get() || stopped() }
+        val job = Job(voice, tempo, sampleRate, tier, adaptive, stopped)
+        activeJobs += job
+        val cleanup = {
+            store.release(voice.engine)
+            speakers.decrementAndGet()
+            restartIdleTimer(idleMillis)
+        }
         val queue = ArrayDeque<Clip>()
         try {
+            if (job.cancelled()) return Outcome.STOPPED
             if (!sink.start(sampleRate)) return Outcome.STOPPED
             var next = 0
             for (i in plan.indices) {
+                if (job.cancelled()) return Outcome.STOPPED
                 while (next < plan.size && next <= i + LOOKAHEAD) {
                     val clip = Clip()
                     val chunk = plan[next++].text
@@ -273,26 +313,48 @@ class SpeechEngine(
                 val clip = queue.removeFirst()
                 var silence = 0.0
                 while (true) {
-                    val pcm = clip.take() ?: break
+                    // Do not wait forever for a renderer which is cancelled or
+                    // stuck in a native inference call. The next poll notices
+                    // QUEUE_FLUSH even when no more PCM is being produced.
+                    val pcm = clip.take { job.cancelled() } ?: break
                     silence = Pcm.trailingSilence(pcm, sampleRate)
-                    if (!sink.write(pcm)) return Outcome.STOPPED
+                    if (job.cancelled() || !sink.write(pcm)) return Outcome.STOPPED
                 }
-                if (!clip.complete) return Outcome.STOPPED
+                if (job.cancelled() || !clip.complete) return Outcome.STOPPED
                 // Clips start with a little silence too.
                 val gap = if (i == plan.lastIndex) TAIL_S else plan[i].gapAfter
                 val pause = (gap - silence - Pcm.EDGE_KEEP_S).coerceAtLeast(0.0)
-                if (!sink.write(ByteArray((pause * sampleRate).toInt() * 2))) return Outcome.STOPPED
+                if (job.cancelled() ||
+                    !sink.write(ByteArray((pause * sampleRate).toInt() * 2))
+                ) return Outcome.STOPPED
             }
             return Outcome.DONE
         } finally {
-            // Queued jobs now return at once. The model may be closed as soon as
-            // it is released, so wait for the one that is still running.
-            abort.set(true)
-            synchronized(job) {}
-            store.release(voice.engine)
-            speakers.decrementAndGet()
-            restartIdleTimer(idleMillis)
+            val wasCancelled = job.cancelled()
+            job.abort.set(true)
+            activeJobs -= job
+            if (wasCancelled) {
+                // Do not make QUEUE_FLUSH wait for a native inference call.
+                // Keep the ModelStore lease until the renderer really leaves
+                // the model, then release it on a background thread.
+                background.execute {
+                    synchronized(job) {}
+                    cleanup()
+                }
+            } else {
+                // Normal completion and sink failures retain the original
+                // synchronous cleanup semantics (including delete-after-speak).
+                synchronized(job) {}
+                cleanup()
+            }
         }
+    }
+
+    /** Stop all active synthesis and playback hand-offs without waiting for
+     *  ONNX Runtime. The owning request still releases its model after the
+     *  renderer has actually left the model lock. */
+    fun cancelAll() {
+        activeJobs.forEach { it.abort.set(true) }
     }
 
     private class Job(
@@ -301,8 +363,11 @@ class SpeechEngine(
         val sampleRate: Int,
         val tier: Tier,
         val adaptive: Boolean,
-        val cancelled: () -> Boolean,
-    )
+        externalCancelled: () -> Boolean,
+    ) {
+        val abort = AtomicBoolean(false)
+        val cancelled: () -> Boolean = { abort.get() || externalCancelled() }
+    }
 
     /** The audio of one chunk on its way from the renderer to the speaker. */
     private class Clip {
@@ -323,13 +388,26 @@ class SpeechEngine(
             },
         )
 
-        /** Next piece, or null at the end. Throws what the renderer threw. */
-        fun take(): ByteArray? = when (val piece = pieces.take()) {
-            is ByteArray -> piece
-            is Throwable -> throw piece
-            else -> {
-                complete = piece == true
-                null
+        /** Next piece, or null at the end/cancellation. Throws what the
+         *  renderer threw. Polling keeps a cancelled request from sleeping
+         *  forever behind a native renderer. */
+        fun take(cancelled: () -> Boolean): ByteArray? {
+            while (true) {
+                if (cancelled()) return null
+                val piece = try {
+                    pieces.poll(10, TimeUnit.MILLISECONDS)
+                } catch (ie: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    return null
+                } ?: continue
+                return when (piece) {
+                    is ByteArray -> piece
+                    is Throwable -> throw piece
+                    else -> {
+                        complete = piece == true
+                        null
+                    }
+                }
             }
         }
     }
@@ -381,8 +459,12 @@ class SpeechEngine(
 
     private fun model(engineId: String): SpeechModel = synchronized(modelLock) {
         (store.lruGet(engineId) as? SpeechModel) ?: run {
-            // One engine in memory at a time, unless two are speaking.
-            EngineCatalog.ENGINES.filter { it != engineId }.forEach(::unload)
+            // Keep pinned engines (Nano for system TTS) resident. At most one
+            // additional, unpinned engine is loaded on demand; active sessions
+            // are still protected by ModelStore's IN_USE state.
+            EngineCatalog.ENGINES
+                .filter { it != engineId && it !in pinnedEngines }
+                .forEach(::unload)
             load(engineId, store.dirFor(engineId)).also { store.touch(engineId, it) { it.close() } }
         }
     }
@@ -392,8 +474,12 @@ class SpeechEngine(
         if (store.state(engineId) != ModelStore.State.IN_USE) store.evict(engineId)
     }
 
-    /** Free the models' memory unless they are speaking; they reload on demand. */
-    fun unloadIfIdle() = synchronized(modelLock) { EngineCatalog.ENGINES.forEach(::unload) }
+    /** Free unpinned models unless they are speaking. A pinned Nano stays in
+     *  RAM so changing speaker or returning from another engine does not
+     *  reload its ONNX graphs. */
+    fun unloadIfIdle() = synchronized(modelLock) {
+        EngineCatalog.ENGINES.filter { it !in pinnedEngines }.forEach(::unload)
+    }
 
     // --------------------------------------------------------------- silence
 
