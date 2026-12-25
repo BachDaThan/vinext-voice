@@ -424,19 +424,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Retain the post-fallback engine only while this preview is current. */
+    /** Retain the post-fallback engine only while this preview is current.
+     *  Lease creation stays inside the lock so a stale callback cannot
+     *  overwrite a newer preview's owner before it is rejected. */
     private fun retainPreview(run: Playback, engineId: String) {
-        val next = engine.retainPreview(engineId)
         var previous: AutoCloseable? = null
         var accepted = false
         synchronized(previewLock) {
             if (playback === run && !run.stopped.get()) {
+                val next = engine.retainPreview(engineId)
                 previous = previewRetention
                 previewRetention = next
                 accepted = true
             }
         }
-        if (accepted) previous?.close() else next.close()
+        if (accepted) previous?.close()
     }
 
     /** Runs on [player]; returns what to tell the user. */
