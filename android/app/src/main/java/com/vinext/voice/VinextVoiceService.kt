@@ -210,13 +210,18 @@ class VinextVoiceService : TextToSpeechService() {
         val sink = object : SpeechSink {
             override fun start(sampleRate: Int) = start(sampleRate)
 
-            override fun write(pcm: ByteArray): Boolean {
+            override fun write(pcm: ByteArray): Boolean = write(PcmSlice(pcm))
+
+            override fun write(pcm: PcmSlice): Boolean {
                 var offset = 0
-                while (offset < pcm.size) {
+                while (offset < pcm.length) {
                     if (cancelled()) return false
-                    // An even length keeps 16-bit samples whole.
-                    val n = minOf(callback.maxBufferSize and 1.inv(), pcm.size - offset)
-                    if (callback.audioAvailable(pcm, offset, n) != TextToSpeech.SUCCESS) {
+                    // An even length keeps 16-bit samples whole. The callback
+                    // copies synchronously; the pooled array is released after
+                    // this method returns.
+                    val n = minOf(callback.maxBufferSize and 1.inv(), pcm.length - offset)
+                    if (n <= 0) return false
+                    if (callback.audioAvailable(pcm.data, pcm.offset + offset, n) != TextToSpeech.SUCCESS) {
                         return false
                     }
                     offset += n

@@ -135,15 +135,15 @@ class OrtTurboGraphs(dir: File, threads: Int) : TurboGraphs {
     }
 
     override fun audioLogits(codebook: Int, hidden: FloatArray): FloatArray =
-        OrtSupport.floats(hidden, hidden.size.toLong(), 1).use { x ->
-            matMul.run(mapOf("a" to audioTables[codebook], "x" to x)).use { it.floats(0) }
+        OrtSupport.floatsReusable(hidden, hidden.size.toLong(), 1).use { x ->
+            matMul.run(mapOf("a" to audioTables[codebook], "x" to x.tensor)).use { it.floats(0) }
         }
 
     // ---------------------------------------------------------- backbone
 
     override fun prefill(embeddings: FloatArray, rows: Int): FloatArray {
-        val out = OrtSupport.floats(embeddings, 1, rows.toLong(), hidden.toLong()).use {
-            prefill.run(mapOf("inputs_embeds" to it))
+        val out = OrtSupport.floatsReusable(embeddings, 1, rows.toLong(), hidden.toLong()).use {
+            prefill.run(mapOf("inputs_embeds" to it.tensor))
         }
         backbone?.close()
         backbone = out
@@ -153,9 +153,9 @@ class OrtTurboGraphs(dir: File, threads: Int) : TurboGraphs {
 
     override fun step(embedding: FloatArray, position: Int): FloatArray {
         val past = checkNotNull(backbone) { "step before prefill" }
-        val out = OrtSupport.floats(embedding, 1, 1, hidden.toLong()).use { x ->
-            OrtSupport.longs(longArrayOf(position.toLong()), 1, 1).use { p ->
-                val feed = hashMapOf("inputs_embeds" to x, "position_ids" to p)
+        val out = OrtSupport.floatsReusable(embedding, 1, 1, hidden.toLong()).use { x ->
+            OrtSupport.longsReusable(longArrayOf(position.toLong()), 1, 1).use { p ->
+                val feed = hashMapOf("inputs_embeds" to x.tensor, "position_ids" to p.tensor)
                 for (i in 0 until layers) {
                     feed["past_k_$i"] = past[1 + i] as OnnxTensor
                     feed["past_v_$i"] = past[1 + layers + i] as OnnxTensor
@@ -182,10 +182,13 @@ class OrtTurboGraphs(dir: File, threads: Int) : TurboGraphs {
 
     private fun frameStep(x: FloatArray, positions: LongArray, k: OnnxTensor, v: OnnxTensor): FloatArray {
         val rows = positions.size.toLong()
-        val out = OrtSupport.floats(x, 1, rows, hidden.toLong()).use { xTensor ->
-            OrtSupport.longs(positions, 1, rows).use { p ->
+        val out = OrtSupport.floatsReusable(x, 1, rows, hidden.toLong()).use { xInput ->
+            OrtSupport.longsReusable(positions, 1, rows).use { p ->
                 acoustic.run(
-                    mapOf("token_emb" to xTensor, "position_ids" to p, "past_k_0" to k, "past_v_0" to v),
+                    mapOf(
+                        "token_emb" to xInput.tensor, "position_ids" to p.tensor,
+                        "past_k_0" to k, "past_v_0" to v,
+                    ),
                 )
             }
         }
@@ -204,9 +207,9 @@ class OrtTurboGraphs(dir: File, threads: Int) : TurboGraphs {
     override fun decode(codes: IntArray): FloatArray {
         val frames = codes.size / codebooks
         val past = decoded
-        val out = OrtSupport.ints(codes, 1, frames.toLong(), codebooks.toLong()).use { c ->
-            OrtSupport.ints(intArrayOf(frames), 1).use { n ->
-                val feed = hashMapOf("audio_codes" to c, "audio_code_lengths" to n)
+        val out = OrtSupport.intsReusable(codes, 1, frames.toLong(), codebooks.toLong()).use { c ->
+            OrtSupport.intsReusable(intArrayOf(frames), 1).use { n ->
+                val feed = hashMapOf("audio_codes" to c.tensor, "audio_code_lengths" to n.tensor)
                 for (s in codecStates) {
                     feed[s.input] =
                         if (past == null) codecStart.getValue(s.input) else past.tensor(s.output)

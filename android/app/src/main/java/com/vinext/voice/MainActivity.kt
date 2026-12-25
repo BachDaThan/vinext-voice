@@ -2,9 +2,11 @@ package com.vinext.voice
 
 import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -410,7 +412,12 @@ class MainActivity : AppCompatActivity() {
     /** Runs on [player]; returns what to tell the user. */
     private fun speak(voice: SpeechVoice, text: String, run: Playback): String {
         val device = DeviceState(this)
-        val sink = AudioTrackSink(run.stopped::get)
+        val sink = AudioTrackSink(
+            run.stopped::get,
+            audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager,
+            lowLatencyAllowed = device.strong && !device.powerSave && !device.hot,
+            lowLatencyFeature = packageManager.hasSystemFeature(PackageManager.FEATURE_AUDIO_LOW_LATENCY),
+        )
         run.sink = sink
         return try {
             val outcome = engine.speak(

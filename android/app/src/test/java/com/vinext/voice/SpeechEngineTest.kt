@@ -379,6 +379,49 @@ class SpeechEngineTest {
     }
 
     @Test
+    fun pinnedWarmUpRunsSilentInferenceAndReleasesItsLease() {
+        val e = readyEngine()
+        e.pin("vieneu-nano")
+        val stepped = CountDownLatch(1)
+        graphs.onStep = { stepped.countDown() }
+        e.warmUp()
+        assertTrue("warm-up did not render", stepped.await(5, TimeUnit.SECONDS))
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+        while (e.store.state("vieneu-nano") == ModelStore.State.IN_USE &&
+            System.nanoTime() < deadline
+        ) Thread.sleep(10)
+        assertEquals(ModelStore.State.READY, e.store.state("vieneu-nano"))
+        assertEquals(1, graphs.spoken.size)
+        assertEquals(1, loads)
+        e.unpin("vieneu-nano")
+        e.unloadIfIdle()
+        assertTrue(graphs.closed)
+    }
+
+    @Test
+    fun pcmHandoffReusesABufferAfterTheSinkReturns() {
+        val e = readyEngine()
+        val identities = ArrayList<ByteArray>()
+        val sink = object : SpeechSink {
+            override fun start(sampleRate: Int) = true
+            override fun write(pcm: ByteArray): Boolean = write(PcmSlice(pcm))
+            override fun write(pcm: PcmSlice): Boolean {
+                assertTrue(pcm.length <= pcm.data.size)
+                identities += pcm.data
+                return true
+            }
+        }
+        assertEquals(
+            Outcome.DONE,
+            e.speak(text, e.defaultVoice, sink, tier = Tier.NANO),
+        )
+        assertTrue("expected several PCM writes", identities.size > 1)
+        val counts = java.util.IdentityHashMap<ByteArray, Int>()
+        identities.forEach { counts[it] = (counts[it] ?: 0) + 1 }
+        assertTrue("the released array was not reused", counts.values.any { it > 1 })
+    }
+
+    @Test
     fun ttfaMeasuresTheFirstSuccessfulPcmHandoff() {
         val times = ArrayDeque(listOf(1_000_000L, 3_500_000L))
         val e = engine(clock = { times.removeFirst() }).also("vieneu-nano")

@@ -41,6 +41,15 @@ CPU by default. XNNPACK is an explicit opt-in, not a blind default, and NNAPI
 FP16 is off by default. No new latency, thermal, battery, or voice-quality claim
 is made without an on-device measurement.
 
+The native-Android optimization pass also applies the transferable parts of
+mobile-game practice without Unity: bounded ownership-aware PCM and ORT input
+buffer pools, a short silent post-load warm-up on the renderer, and a verified
+low-latency `AudioTrack` path with conservative device/rate checks and a safe
+fallback. Unity's DSP mixer/static SoundPool model is not forced onto streaming
+TTS. These are structural optimizations, not measured device-performance
+claims; chunking, foreground-service behavior, voices, downloads, settings,
+and engine fallback remain intact.
+
 ## Why a system TTS engine (and not a vBook plugin)
 
 - vBook's plugin surface (`vbookext.me/api/plugin.json`) could not be verified

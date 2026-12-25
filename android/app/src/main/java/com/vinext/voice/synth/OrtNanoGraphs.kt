@@ -86,11 +86,11 @@ class OrtNanoGraphs(dir: File, threads: Int) : NanoGraphs {
         cond: NanoGraphs.Conditioning,
     ): FloatArray {
         val c = cond as Cond
-        return latent(x, frames).use { xTensor ->
-            OrtSupport.floats(floatArrayOf(t), 1).use { tTensor ->
+        return latent(x, frames).use { xInput ->
+            OrtSupport.floatsReusable(floatArrayOf(t), 1).use { tInput ->
                 vectorEstimator.run(
                     mapOf(
-                        "x" to xTensor, "t" to tTensor, "ctx" to c.context,
+                        "x" to xInput.tensor, "t" to tInput.tensor, "ctx" to c.context,
                         "ctx_mask" to c.mask, "spk" to c.speaker, "style" to c.style,
                     ),
                 ).use { (it[0] as OnnxTensor).toFloats() }
@@ -99,8 +99,8 @@ class OrtNanoGraphs(dir: File, threads: Int) : NanoGraphs {
     }
 
     override fun decode(x: FloatArray, frames: Int): FloatArray =
-        latent(x, frames).use { xTensor ->
-            codecDecoder.run(mapOf("x" to xTensor)).use { (it[0] as OnnxTensor).toFloats() }
+        latent(x, frames).use { xInput ->
+            codecDecoder.run(mapOf("x" to xInput.tensor)).use { (it[0] as OnnxTensor).toFloats() }
         }
 
     override fun close() {
@@ -109,7 +109,7 @@ class OrtNanoGraphs(dir: File, threads: Int) : NanoGraphs {
     }
 
     private fun latent(x: FloatArray, frames: Int) =
-        OrtSupport.floats(x, 1, NanoSynthesizer.LATENT_DIM.toLong(), frames.toLong())
+        OrtSupport.floatsReusable(x, 1, NanoSynthesizer.LATENT_DIM.toLong(), frames.toLong())
 
     private companion object {
         const val STYLE_ROWS = 50L

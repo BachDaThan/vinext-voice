@@ -40,12 +40,34 @@ class SpeechVoice(val entry: RegistryVoice, val dsp: VoiceDsp) {
     val platformName: String get() = entry.platformName
 }
 
-/** Where rendered audio goes. Both calls return false to stop the speech. */
+/** A bounded view of a PCM buffer. [length] is in bytes, not samples. */
+class PcmSlice(
+    val data: ByteArray,
+    val offset: Int = 0,
+    val length: Int = data.size,
+) {
+    init {
+        require(offset >= 0 && length >= 0 && offset <= data.size && length <= data.size - offset) {
+            "PCM slice is outside its buffer"
+        }
+    }
+}
+
+/** Where rendered audio goes. Write calls return false to stop the speech. */
 interface SpeechSink {
     fun start(sampleRate: Int): Boolean
 
     /** 16-bit mono PCM; may block while the player is full. */
     fun write(pcm: ByteArray): Boolean
+
+    /**
+     * Write a slice without requiring the sink to own or retain its array.
+     * Existing sinks can keep implementing [write(ByteArray)]; the default
+     * method makes a temporary exact-length copy for compatibility.
+     */
+    fun write(pcm: PcmSlice): Boolean =
+        if (pcm.offset == 0 && pcm.length == pcm.data.size) write(pcm.data)
+        else write(pcm.data.copyOfRange(pcm.offset, pcm.offset + pcm.length))
 }
 
 /**
@@ -105,9 +127,19 @@ class SpeechEngine(
     private val activeJobs: MutableSet<Job> = Collections.newSetFromMap(ConcurrentHashMap())
     private val pinnedEngines: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap())
 
+    /** PCM handed to a sink is borrowed only for the synchronous write. */
+    private val pcmBuffers = BoundedBufferPool<ByteArray>(
+        create = { ByteArray(it) },
+        capacity = { it.size },
+        maxBuffers = 8,
+        maxBytes = 8L * 1024 * 1024,
+        maxBufferBytes = 1024 * 1024,
+    )
+
     @Volatile
     private var lastTtfaNanos: Long? = null
     private val ttfaGeneration = AtomicLong(0)
+    private val warmUpGeneration = AtomicLong(0)
 
     /** Milliseconds from the start of the latest request to its first
      *  successful PCM hand-off. Cleared when a new request starts; null until
@@ -184,7 +216,7 @@ class SpeechEngine(
 
     /** Release a pin; the normal idle policy can unload the engine again. */
     fun unpin(engineId: String) {
-        pinnedEngines -= engineId
+        if (pinnedEngines.remove(engineId)) warmUpGeneration.incrementAndGet()
     }
 
     /**
@@ -193,16 +225,53 @@ class SpeechEngine(
      * between two sentences is one lookup. A pinned, downloaded engine is
      * warmed too, avoiding its first-load latency on the first utterance.
      */
-    fun warmUp() = background.execute {
-        known()
-        pinnedEngines.forEach { id ->
-            if (ready(id)) {
-                try {
-                    model(id)
-                } catch (_: Exception) {
-                    // A broken/missing model is reported by the next speak().
+    fun warmUp() {
+        val generation = warmUpGeneration.incrementAndGet()
+        background.execute {
+            known()
+            pinnedEngines.toList().forEach { id ->
+                if (generation != warmUpGeneration.get() || id !in pinnedEngines || !ready(id)) {
+                    return@forEach
                 }
+                // Use the same renderer as real chunks. A warm-up must never
+                // race another inference on a session or delay a new request
+                // behind a second renderer.
+                renderer.execute { warmUpOnRenderer(id, generation) }
             }
+        }
+    }
+
+    private fun warmUpNeeded(engineId: String, generation: Long) =
+        generation == warmUpGeneration.get() && engineId in pinnedEngines && speakers.get() == 0
+
+    /** Run a tiny, silent inference after the pinned model has loaded. */
+    private fun warmUpOnRenderer(engineId: String, generation: Long) {
+        if (!warmUpNeeded(engineId, generation) || !store.acquire(engineId)) return
+        var releaseModel: (() -> Unit)? = null
+        try {
+            if (!warmUpNeeded(engineId, generation)) return
+            val voice = presetVoices.firstOrNull { it.engine == engineId } ?: return
+            prioritize(engineId)
+            val (model, release) = renderingModel(engineId, threadCount())
+            releaseModel = release
+            if (!warmUpNeeded(engineId, generation)) return
+            val request = SpeechModel.Request(
+                text = if (engineId == KOKORO) "Hello." else "Xin chào các bạn.",
+                voice = voice.entry,
+                tempo = 1.0,
+                light = true,
+                cancelled = { !warmUpNeeded(engineId, generation) },
+            )
+            // Deliberately discard every emitted array: this warms ORT and
+            // its tensor input pools without creating an audible utterance or
+            // a disk-cache entry.
+            model.render(request) { }
+        } catch (_: Exception) {
+            // A broken/missing model is reported by the next real speak().
+        } finally {
+            releaseModel?.invoke()
+            store.release(engineId)
+            restartIdleTimer(idleMillis)
         }
     }
 
@@ -324,13 +393,14 @@ class SpeechEngine(
             restartIdleTimer(idleMillis)
         }
         val queue = ArrayDeque<Clip>()
+        val clips = ArrayList<Clip>()
         try {
             if (job.cancelled()) return Outcome.STOPPED
             if (!sink.start(sampleRate)) return Outcome.STOPPED
             var firstAudio = false
-            fun writePcm(pcm: ByteArray): Boolean {
-                val written = sink.write(pcm)
-                if (written && pcm.isNotEmpty() && !firstAudio) {
+            fun writeSlice(data: ByteArray, size: Int): Boolean {
+                val written = sink.write(PcmSlice(data, 0, size))
+                if (written && size > 0 && !firstAudio) {
                     firstAudio = true
                     if (requestId == ttfaGeneration.get()) {
                         lastTtfaNanos = (clock() - requestedAt).coerceAtLeast(0)
@@ -338,14 +408,45 @@ class SpeechEngine(
                 }
                 return written
             }
+            fun writePiece(piece: PcmPiece): Boolean {
+                try {
+                    return writeSlice(piece.data, piece.size)
+                } finally {
+                    // A sink must not retain the array after write returns.
+                    piece.close()
+                }
+            }
+            fun writeSilence(frames: Int): Boolean {
+                val lease = pcmBuffers.acquire(frames * 2)
+                try {
+                    lease.value.fill(0, 0, lease.size)
+                } catch (t: Throwable) {
+                    lease.close()
+                    throw t
+                }
+                return writePiece(PcmPiece(lease))
+            }
             var next = 0
             for (i in plan.indices) {
                 if (job.cancelled()) return Outcome.STOPPED
                 while (next < plan.size && next <= i + LOOKAHEAD) {
                     val clip = Clip()
                     val chunk = plan[next++].text
-                    renderer.execute { synchronized(job) { clip.fill { render(chunk, job, clip) } } }
+                    clips += clip
                     queue.addLast(clip)
+                    job.rendererScheduled()
+                    try {
+                        renderer.execute {
+                            try {
+                                synchronized(job) { clip.fill { render(chunk, job, clip) } }
+                            } finally {
+                                job.rendererFinished()
+                            }
+                        }
+                    } catch (t: Throwable) {
+                        job.rendererFinished()
+                        throw t
+                    }
                 }
                 val clip = queue.removeFirst()
                 var silence = 0.0
@@ -354,16 +455,24 @@ class SpeechEngine(
                     // stuck in a native inference call. The next poll notices
                     // QUEUE_FLUSH even when no more PCM is being produced.
                     val pcm = clip.take { job.cancelled() } ?: break
-                    silence = Pcm.trailingSilence(pcm, sampleRate)
-                    if (job.cancelled() || !writePcm(pcm)) return Outcome.STOPPED
+                    var handedOff = false
+                    try {
+                        silence = Pcm.trailingSilence(pcm.data, sampleRate, pcm.size)
+                        if (job.cancelled()) return Outcome.STOPPED
+                        val written = writePiece(pcm)
+                        handedOff = true
+                        if (!written) return Outcome.STOPPED
+                    } finally {
+                        if (!handedOff) pcm.close()
+                    }
                 }
                 if (job.cancelled() || !clip.complete) return Outcome.STOPPED
                 // Clips start with a little silence too.
                 val gap = if (i == plan.lastIndex) TAIL_S else plan[i].gapAfter
                 val pause = (gap - silence - Pcm.EDGE_KEEP_S).coerceAtLeast(0.0)
-                if (job.cancelled() ||
-                    !writePcm(ByteArray((pause * sampleRate).toInt() * 2))
-                ) return Outcome.STOPPED
+                if (job.cancelled() || !writeSilence((pause * sampleRate).toInt())) {
+                    return Outcome.STOPPED
+                }
             }
             return Outcome.DONE
         } finally {
@@ -372,16 +481,18 @@ class SpeechEngine(
             activeJobs -= job
             if (wasCancelled) {
                 // Do not make QUEUE_FLUSH wait for a native inference call.
-                // Keep the ModelStore lease until the renderer really leaves
-                // the model, then release it on a background thread.
+                // Keep the ModelStore lease until this request's renderer has
+                // really left the model, then return queued PCM leases.
                 background.execute {
-                    synchronized(job) {}
+                    job.awaitRenderer()
+                    clips.forEach { it.close() }
                     cleanup()
                 }
             } else {
                 // Normal completion and sink failures retain the original
                 // synchronous cleanup semantics (including delete-after-speak).
-                synchronized(job) {}
+                job.awaitRenderer()
+                clips.forEach { it.close() }
                 cleanup()
             }
         }
@@ -391,6 +502,7 @@ class SpeechEngine(
      *  ONNX Runtime. The owning request still releases its model after the
      *  renderer has actually left the model lock. */
     fun cancelAll() {
+        warmUpGeneration.incrementAndGet()
         activeJobs.forEach { it.abort.set(true) }
     }
 
@@ -404,6 +516,46 @@ class SpeechEngine(
     ) {
         val abort = AtomicBoolean(false)
         val cancelled: () -> Boolean = { abort.get() || externalCancelled() }
+        private val pendingRenderers = AtomicInteger(0)
+
+        fun rendererScheduled() {
+            pendingRenderers.incrementAndGet()
+        }
+
+        fun rendererFinished() {
+            if (pendingRenderers.decrementAndGet() == 0) {
+                synchronized(this) { notifyAll() }
+            }
+        }
+
+        /** Wait only for this request's tasks, without losing interruption. */
+        fun awaitRenderer() {
+            var interrupted = false
+            synchronized(this) {
+                while (pendingRenderers.get() > 0) {
+                    try {
+                        wait()
+                    } catch (_: InterruptedException) {
+                        interrupted = true
+                    }
+                }
+            }
+            if (interrupted) Thread.currentThread().interrupt()
+        }
+    }
+
+    /** Owns a PCM array until the consumer closes this piece. */
+    private class PcmPiece(
+        val data: ByteArray,
+        val size: Int,
+        private val lease: BufferLease<ByteArray>? = null,
+    ) : AutoCloseable {
+        constructor(pcm: ByteArray) : this(pcm, pcm.size)
+        constructor(lease: BufferLease<ByteArray>) : this(lease.value, lease.size, lease)
+
+        override fun close() {
+            lease?.close()
+        }
     }
 
     /** The audio of one chunk on its way from the renderer to the speaker. */
@@ -414,7 +566,8 @@ class SpeechEngine(
         var complete = false
             private set
 
-        fun put(pcm: ByteArray) = pieces.put(pcm)
+        fun put(pcm: ByteArray) = pieces.put(PcmPiece(pcm))
+        fun put(lease: BufferLease<ByteArray>) = pieces.put(PcmPiece(lease))
 
         /** Run [render], which returns false when cancelled. */
         fun fill(render: () -> Boolean) = pieces.put(
@@ -428,7 +581,7 @@ class SpeechEngine(
         /** Next piece, or null at the end/cancellation. Throws what the
          *  renderer threw. Polling keeps a cancelled request from sleeping
          *  forever behind a native renderer. */
-        fun take(cancelled: () -> Boolean): ByteArray? {
+        fun take(cancelled: () -> Boolean): PcmPiece? {
             while (true) {
                 if (cancelled()) return null
                 val piece = try {
@@ -438,13 +591,22 @@ class SpeechEngine(
                     return null
                 } ?: continue
                 return when (piece) {
-                    is ByteArray -> piece
+                    is PcmPiece -> piece
                     is Throwable -> throw piece
-                    else -> {
-                        complete = piece == true
+                    is Boolean -> {
+                        complete = piece
                         null
                     }
+                    else -> error("unknown clip piece")
                 }
+            }
+        }
+
+        /** Return queued leases after the renderer has quiesced. */
+        fun close() {
+            while (true) {
+                val piece = pieces.poll() ?: return
+                if (piece is PcmPiece) piece.close()
             }
         }
     }
@@ -461,6 +623,17 @@ class SpeechEngine(
         ).joinToString("|")
         fun coloured(pcm: ByteArray) =
             Pcm.toPcm16(voice.dsp.colour(Pcm.fromPcm16(pcm), job.sampleRate))
+        fun putPooled(pcm: ByteArray) {
+            val lease = pcmBuffers.acquire(pcm.size)
+            var resolved = false
+            try {
+                pcm.copyInto(lease.value)
+                clip.put(lease)
+                resolved = true
+            } finally {
+                if (!resolved) lease.close()
+            }
+        }
         cache.get(key)?.let {
             clip.put(if (voice.dsp.colours) coloured(it) else it)
             return true
@@ -473,13 +646,26 @@ class SpeechEngine(
             val all = ByteArrayOutputStream()
             val startedAt = System.nanoTime()
             val done = model.render(request) { wav ->
-                val pcm = Pcm.toPcm16(wav)
-                all.write(pcm)
-                if (!voice.dsp.colours) clip.put(pcm)
+                val lease = pcmBuffers.acquire(wav.size * 2)
+                var resolved = false
+                try {
+                    Pcm.toPcm16(wav, lease.value)
+                    all.write(lease.value, 0, lease.size)
+                    if (voice.dsp.colours) {
+                        lease.close()
+                    } else {
+                        clip.put(lease)
+                    }
+                    resolved = true
+                } finally {
+                    if (!resolved) lease.close()
+                }
             }
             if (!done) return false
             val plain = all.toByteArray()
-            if (voice.dsp.colours) clip.put(coloured(plain)) // reverb and levels need the whole chunk
+            // Reverb and levels need the whole chunk; only this path copies
+            // into a second pooled array.
+            if (voice.dsp.colours) putPooled(coloured(plain))
             val took = (System.nanoTime() - startedAt) / 1e9
             if (!light) {
                 val slow = took * job.sampleRate > plain.size / 2 * 0.9
@@ -493,15 +679,6 @@ class SpeechEngine(
             return true
         } finally {
             release()
-        }
-    }
-
-    private fun ByteArrayOutputStream.write(bytes: ByteArray) = write(bytes, 0, bytes.size)
-
-    private fun model(engineId: String): SpeechModel = synchronized(modelLock) {
-        (store.lruGet(engineId) as? SpeechModel) ?: run {
-            makeRoom(engineId)
-            loadModel(engineId, threadCount())
         }
     }
 
@@ -603,6 +780,7 @@ class SpeechEngine(
         // Drop the disk-backed PCM cache after a book too; transient render
         // buffers can then be reclaimed instead of keeping a large re-read set.
         cache.trim()
+        pcmBuffers.clear()
         idleListeners.forEach { it() }
     }
 

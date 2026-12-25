@@ -57,10 +57,11 @@ object Pcm {
         return null
     }
 
-    /** Seconds of silence at the end of 16-bit [pcm]. */
-    fun trailingSilence(pcm: ByteArray, sampleRate: Int): Double {
+    /** Seconds of silence at the end of 16-bit [pcm], optionally within [length] bytes. */
+    fun trailingSilence(pcm: ByteArray, sampleRate: Int, length: Int = pcm.size): Double {
+        require(length >= 0 && length <= pcm.size) { "PCM length is outside its buffer" }
         val win = maxOf(1, (WINDOW_S * sampleRate).toInt())
-        var end = pcm.size / 2
+        var end = length / 2
         while (end >= win) {
             var sum = 0.0
             for (i in end - win until end) {
@@ -69,18 +70,24 @@ object Pcm {
             if (sum / win > SILENCE * 32767) break
             end -= win
         }
-        return (pcm.size / 2 - end).toDouble() / sampleRate
+        return (length / 2 - end).toDouble() / sampleRate
     }
 
     /** 16-bit little-endian PCM; what is no number becomes silence. */
     fun toPcm16(wav: FloatArray): ByteArray {
         val out = ByteArray(wav.size * 2)
+        toPcm16(wav, out)
+        return out
+    }
+
+    /** Convert into caller-owned storage, allowing a bounded PCM pool to reuse it. */
+    fun toPcm16(wav: FloatArray, out: ByteArray) {
+        require(out.size >= wav.size * 2) { "PCM destination is too small" }
         for (i in wav.indices) {
             val s = if (wav[i].isNaN()) 0 else (wav[i].coerceIn(-1f, 1f) * 32767f).roundToInt()
             out[2 * i] = s.toByte()
             out[2 * i + 1] = (s shr 8).toByte()
         }
-        return out
     }
 
     /** The reverse of [toPcm16]. */

@@ -55,6 +55,32 @@ trị giả định. Màn chính hiển thị giá trị thực tế gần nhấ
 Chưa có phép đo TTFA, nhiệt, pin hoặc chất lượng nào trên điện thoại thật trong
 pass này.
 
+## Ý tưởng tối ưu kiểu mobile game (chỉ native Android)
+
+* **Object pooling**: `BufferPool.kt` cung cấp lease có giới hạn cho PCM hand-off,
+  phần đệm 2x của preview và direct input buffer của ONNX Runtime. Một buffer
+  chỉ được trả về pool sau khi owner đóng lease; tensor input được trả sau khi
+  `OnnxTensor.close()`. Bộ nhớ idle bị chặn theo số buffer và byte, nên không
+  tạo một heap/native pool không giới hạn.
+* **Silent warm-up**: `SpeechEngine.warmUp()` chạy một inference rất ngắn trên
+  renderer nền cho engine đã ghim và đã tải. PCM emit bị bỏ, không phát âm thanh
+  và không ghi cache; model lease được release sau warm-up. Request
+  thật hoặc `cancelAll()` hủy warm-up chờ.
+* **Low-latency AudioTrack**: preview dùng `PERFORMANCE_MODE_LOW_LATENCY` chỉ
+  từ API 26, khi device feature cho phép, policy máy mạnh và sample rate khớp
+  native output. Builder/mode/play thất bại sẽ fallback về track mặc định;
+  buffer khởi tạo đủ lớn, sau đó được thu gọn theo HAL và tăng lại khi có
+  underrun. Máy yếu, nóng hoặc power-save giữ đường an toàn. System TTS vẫn
+  dùng `SynthesisCallback`, không ép AudioTrack lên callback của Android.
+* **Khái niệm Unity không chuyển trực tiếp**: DSP ring-buffer/mixer và
+  SoundPool/static sound không phù hợp với luồng TTS dài; Android AudioTrack
+  hoặc system callback đã sở hữu mixing. Lifecycle/object reuse và trade-off
+  latency–ổn định là phần phù hợp, trong khi model lease, chunking, download,
+  voices, settings và engine fallback vẫn giữ nguyên.
+
+Đây là tối ưu structural, chưa phải kết quả benchmark. Cần đo TTFA, underrun,
+thermal/pin và chất lượng âm trên từng device trước khi tuyên bố cải thiện.
+
 ## Acceleration and quantization
 
 * Turbo đã tải backbone từ `onnx_int8/`; Kokoro dùng `model_uint8.onnx`. Đây là
