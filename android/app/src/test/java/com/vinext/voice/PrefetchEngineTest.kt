@@ -82,7 +82,7 @@ class PrefetchEngineTest {
     }
 
     private val fake = FakeModel()
-    private val artifactCache = LruArtifactCache(File(tmp.root, "cache"), 50_000_000)
+    private val artifactCache by lazy { LruArtifactCache(File(tmp.root, "cache"), 50_000_000) }
 
     private fun engine(): SpeechEngine {
         val store = ModelStore(File(tmp.root, "models"))

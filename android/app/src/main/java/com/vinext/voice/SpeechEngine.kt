@@ -13,7 +13,6 @@ import com.vinext.voice.synth.KokoroSynthesizer
 import com.vinext.voice.synth.NanoSynthesizer
 import com.vinext.voice.synth.NanoVoices
 import com.vinext.voice.synth.Pcm
-import com.vinext.voice.synth.StreamingFxProcessor
 import com.vinext.voice.synth.StreamingVoiceFx
 import com.vinext.voice.synth.TurboSynthesizer
 import com.vinext.voice.synth.TurboVoices
@@ -34,6 +33,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.locks.ReentrantLock
+import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -546,6 +546,12 @@ class SpeechEngine(
                 return Outcome.DONE
             }
         }
+        if (!(autoCast && voice.id == requested.id)) {
+            // Plain speech: every chunk is spoken by the post-fallback voice
+            // (plan() ran with the requested one, which may be another
+            // engine entirely). Auto-cast keeps its per-segment voices.
+            plan = plan.map { Chunk(it.text, it.gapAfter, voice) }
+        }
         diagnostic("request $requestId voice=${voice.engine} tier=$tier adaptive=$adaptive")
         speakers.incrementAndGet()
 
@@ -1023,8 +1029,20 @@ class SpeechEngine(
                 return
             }
             try {
-                emitPieces(fx.process(Pcm.fromPcm16(toned)))
+                val wav = fx.process(Pcm.fromPcm16(toned))
                 fx.flush { emitPieces(it) }
+                if (!voice.dsp.radio) {
+                    // Match offline colour(): a chunk whose peak would clip
+                    // is rescaled whole (0.891/peak), never clamped per
+                    // sample — the cache must sound like the first render.
+                    var peak = 0f
+                    for (v in wav) if (v.isFinite() && abs(v) > peak) peak = abs(v)
+                    if (peak >= 0.999f) {
+                        val gain = 0.891f / peak
+                        for (i in wav.indices) wav[i] *= gain
+                    }
+                }
+                emitPieces(wav)
             } finally {
                 fx.close()
             }
@@ -1046,13 +1064,6 @@ class SpeechEngine(
             "request ${job.requestId} model=${voice.engine} " +
                 "readyMs=${(System.nanoTime() - modelStartedAt) / 1_000_000}",
         )
-        // Streaming colour: each decoded piece is coloured and handed to
-        // the sink immediately (state carried across pieces), instead of
-        // buffering the whole chunk for offline DSP. Only the tone-color
-        // path buffers, because its STFT envelope transfer is whole-chunk.
-        val fx: StreamingFxProcessor? =
-            if (voice.dsp.colours && toneRef == null) StreamingVoiceFx.create(voice.dsp, job.sampleRate) else null
-        var dspStartedAt: Long? = null
         try {
             val request = SpeechModel.Request(text, voice.entry, tempo, light, job.cancelled)
             val all = ByteArrayOutputStream()
@@ -1066,24 +1077,9 @@ class SpeechEngine(
                         "request ${job.requestId} firstPieceMs=${(firstAt - startedAt) / 1_000_000}",
                     )
                 }
-                if (fx != null) {
-                    // Cache keeps the PLAIN audio; colour streams out now.
-                    all.write(Pcm.toPcm16(wav))
-                    if (dspStartedAt == null) dspStartedAt = System.nanoTime()
-                    val coloured = fx.process(wav)
-                    if (coloured.isNotEmpty()) {
-                        val lease = pcmBuffers.acquire(coloured.size * 2)
-                        var resolved = false
-                        try {
-                            Pcm.toPcm16(coloured, lease.value)
-                            clip.put(lease)
-                            resolved = true
-                        } finally {
-                            if (!resolved) lease.close()
-                        }
-                    }
-                } else if (toneRef != null) {
-                    // Whole-chunk tone transfer below; keep plain for cache.
+                if (voice.dsp.colours || toneRef != null) {
+                    // Keep the plain PCM for the cache; colour is applied to
+                    // the whole chunk below (see putColouredStreamed).
                     all.write(Pcm.toPcm16(wav))
                 } else {
                     val lease = pcmBuffers.acquire(wav.size * 2)
@@ -1103,25 +1099,11 @@ class SpeechEngine(
             )
             if (!done) return false
             val plain = all.toByteArray()
-            if (fx != null) {
-                fx.flush { tail ->
-                    val lease = pcmBuffers.acquire(tail.size * 2)
-                    var resolved = false
-                    try {
-                        Pcm.toPcm16(tail, lease.value)
-                        clip.put(lease)
-                        resolved = true
-                    } finally {
-                        if (!resolved) lease.close()
-                    }
-                }
-            } else if (toneRef != null || voice.dsp.colours) {
-                if (dspStartedAt == null) dspStartedAt = System.nanoTime()
+            if (toneRef != null || voice.dsp.colours) {
+                val dspAt = System.nanoTime()
                 putColouredStreamed(plain)
-            }
-            if (voice.dsp.colours || toneRef != null) {
                 diagnostic(
-                    "request ${job.requestId} dspMs=${(System.nanoTime() - (dspStartedAt ?: startedAt)) / 1_000_000}",
+                    "request ${job.requestId} dspMs=${(System.nanoTime() - dspAt) / 1_000_000}",
                 )
             }
             val took = (System.nanoTime() - startedAt) / 1e9
@@ -1136,7 +1118,6 @@ class SpeechEngine(
             }
             return true
         } finally {
-            fx?.close()
             release()
         }
     }

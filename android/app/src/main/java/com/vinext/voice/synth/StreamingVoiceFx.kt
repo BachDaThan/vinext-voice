@@ -47,8 +47,8 @@ internal class StreamingBiquad(private val b: Biquad) {
     private var z1 = 0.0
     private var z2 = 0.0
 
-    fun processInPlace(x: DoubleArray) {
-        for (i in x.indices) {
+    fun processInPlace(x: DoubleArray, count: Int = x.size) {
+        for (i in 0 until count) {
             val input = if (x[i].isFinite()) x[i] else 0.0
             val y = b.b0 * input + z1
             z1 = b.b1 * input - b.a1 * y + z2
@@ -98,20 +98,20 @@ internal class StreamingReverb(sampleRate: Int, private val mix: Double) {
         passes = doubleArrayOf(5.0, 1.7).map { AllPass(delay(it)) }
     }
 
-    fun processInPlace(x: DoubleArray) {
-        if (dry.size < x.size) dry = DoubleArray(x.size)
-        if (wet.size < x.size) wet = DoubleArray(x.size)
-        x.copyInto(dry, 0, 0, x.size)
-        wet.fill(0.0, 0, x.size)
+    fun processInPlace(x: DoubleArray, count: Int = x.size) {
+        if (dry.size < count) dry = DoubleArray(count)
+        if (wet.size < count) wet = DoubleArray(count)
+        x.copyInto(dry, 0, 0, count)
+        wet.fill(0.0, 0, count)
         for (comb in combs) {
-            for (i in x.indices) {
+            for (i in 0 until count) {
                 val y = finite(x[i] + comb.gain * comb.history.read())
                 comb.history.write(y)
                 wet[i] += y / 4
             }
         }
         for (pass in passes) {
-            for (i in x.indices) {
+            for (i in 0 until count) {
                 val win = wet[i]
                 val y = finite(-ALLPASS_GAIN * win + pass.inputHistory.read() +
                     ALLPASS_GAIN * pass.outputHistory.read())
@@ -120,7 +120,7 @@ internal class StreamingReverb(sampleRate: Int, private val mix: Double) {
                 wet[i] = y
             }
         }
-        for (i in x.indices) {
+        for (i in 0 until count) {
             x[i] = finite((1 - mix) * dry[i] + mix * wet[i])
         }
     }
@@ -154,19 +154,16 @@ internal class KotlinStreamingFx(dsp: VoiceDsp, sampleRate: Int) : StreamingFxPr
             val v = samples[i]
             work[i] = if (v.isFinite()) v.toDouble() else 0.0
         }
-        shelf?.processInPlace(work)
-        reverb?.processInPlace(work)
+        // Stages only process this piece's samples: `work` may be larger
+        // (kept from a longer earlier piece) and its stale tail must not
+        // advance the filter state. No per-sample clamp here — the engine
+        // applies the offline peak gain to the finished chunk instead.
+        shelf?.processInPlace(work, samples.size)
+        reverb?.processInPlace(work, samples.size)
         if (radioSections.isNotEmpty()) {
-            for (section in radioSections) section.processInPlace(work)
+            for (section in radioSections) section.processInPlace(work, samples.size)
             for (i in samples.indices) {
                 work[i] = tanh(work[i] * DRIVE) / DRIVE_NORM * RADIO_CEILING
-            }
-        } else {
-            // Offline colour() rescales only when the chunk peak would clip;
-            // streaming clamps per sample instead (affects clipped peaks only).
-            for (i in samples.indices) {
-                val v = work[i]
-                if (v > CLAMP) work[i] = CLAMP else if (v < -CLAMP) work[i] = -CLAMP
             }
         }
         for (i in samples.indices) samples[i] = work[i].toFloat()
@@ -177,7 +174,6 @@ internal class KotlinStreamingFx(dsp: VoiceDsp, sampleRate: Int) : StreamingFxPr
         const val DRIVE = 1.8
         val DRIVE_NORM = tanh(DRIVE)
         const val RADIO_CEILING = 0.89
-        const val CLAMP = 0.999
     }
 }
 
