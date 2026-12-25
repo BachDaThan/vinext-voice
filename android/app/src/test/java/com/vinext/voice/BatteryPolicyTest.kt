@@ -37,6 +37,9 @@ class BatteryPolicyTest {
     fun aGearTheUserChoseStays() {
         assertEquals(Tier.TURBO, tier(EngineMode.FORCE_TURBO, hot = true))
         assertEquals(Tier.NANO, tier(EngineMode.FORCE_NANO, hot = false))
+        assertEquals(Tier.NANO, tier(EngineMode.BATTERY_SAVER, hot = false))
+        assertTrue(EngineMode.BATTERY_SAVER.adaptive)
+        assertFalse(EngineMode.FORCE_TURBO.adaptive)
     }
 
     @Test

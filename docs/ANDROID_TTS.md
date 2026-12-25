@@ -31,6 +31,16 @@ The `android/` tree in this repo is a working engine — build/usage in
 - CI (`.github/workflows/android.yml`): Python parity tests + plain-flavor
   JUnit/assemble on every push (the compile gate for the Kotlin side).
 
+## Current optimization pass
+
+The current branch adds adaptive CPU threading, a measured first-PCM TTFA
+readout, idle PCM-cache trimming, Material 3 DayNight UI, and Balanced / High
+Speed / Battery Saver quick controls without removing the old modes. Quantized
+Turbo/Kokoro graphs can try NNAPI with CPU fallback; floating-point graphs keep
+CPU by default. XNNPACK is an explicit opt-in, not a blind default, and NNAPI
+FP16 is off by default. No new latency, thermal, battery, or voice-quality claim
+is made without an on-device measurement.
+
 ## Why a system TTS engine (and not a vBook plugin)
 
 - vBook's plugin surface (`vbookext.me/api/plugin.json`) could not be verified
@@ -105,18 +115,21 @@ Key classes (Kotlin):
 
 | Engine | Footprint (int8 ONNX, est.) | Strategy |
 |---|---|---|
-| VieNeu Turbo + MOSS codec | several hundred MB class (graphs + codec + KV cache) | resident only while its voices are active |
-| VieNeu Nano | ~280 MB class (per HF card) | weak-CPU / battery-saver option |
-| Kokoro-82M | < 200 MB class (82 M params + voices) | fast multilingual default |
+| VieNeu Turbo + MOSS codec | several hundred MB class (graphs + codec + KV cache) | resident only while its voices are active; Turbo backbone uses the existing INT8 assets |
+| VieNeu Nano | ~280 MB class (per HF card) | weak-CPU / battery-saver option; shipped graphs are not verified as INT8 |
+| Kokoro-82M | < 200 MB class (82 M params + voices) | `model_uint8.onnx` is the shipped quantized asset |
 
 Rules:
 - **Pinned lightweight fallback** — the system service keeps Nano resident
   after its first load, so changing speaker or returning from another engine
   does not reload Nano. Other engines load on demand; unpin on service destroy.
 - Unpinned models are unloaded after about 30 s of silence (`onDone` → idle
-  timer). A pinned Nano is the deliberate RAM trade-off for lower TTFA.
-- ONNX Runtime Mobile with NNAPI/CoreML delegates where available; CPU int8
-  as the guaranteed path.
+  timer), and the 64 MB PCM LRU is trimmed at the same idle point. A pinned Nano
+  is the deliberate RAM trade-off for lower voice-switch latency; an active
+  render is never closed for cleanup.
+- ONNX Runtime Mobile uses CPU as the guaranteed path. Quantized Turbo/Kokoro
+  graphs may try NNAPI on API 27+ ARM with fallback; XNNPACK is opt-in and FP16
+  is not enabled without parity/performance measurements.
 - All inference off the binder thread: worker `Executor` +
   `SynthesisCallback.done()` / `stop()` honored for fast app-side cancel.
 
@@ -149,10 +162,10 @@ New Kotlin modules (all unit-tested in CI):
 | `Pronunciation.kt` + `assets/pronunciation.json` | Term expansion before G2P (HP → "hát pê"…), longest-first, case-insensitive, word-boundary lookarounds — byte-synced with `voices/pronunciation_dict.json`, parity vectors from the generator. |
 | `LanguageSegmenter.kt` | Auto code-switching: kana→ja, CJK→zh (ja if kana), VN→vi, ASCII→EN/VN-signal, else inherit — (lang, chunk) sequence == Python `split_languages`. |
 | `EngineMode.kt` + `BatteryPolicy` | Quality tier, or the light tier at <20 % battery, battery-saver or a battery of 39 °C and more (until it is below 37 °C, `HeatGuard`); manual choice always honoured. Quality is VieNeu Turbo, light is VieNeu Nano. Auto also takes Nano on a weak phone (32-bit, under 6 cores or about 4 GB of memory), and after two chunks that were slower than playback. |
-| `SpeechEngine.kt` + `LruArtifactCache.kt` | One instance per process. Renders 2 chunks ahead of playback with bounded lookahead; disk LRU of PCM so re-reads cost 0 render. Request-scoped cancellation stops queued hand-offs on flush; pinned Nano avoids reloads. The framework closes a request as soon as `onSynthesizeText` returns, so audio cannot be delivered later from a timer. |
+| `SpeechEngine.kt` + `LruArtifactCache.kt` | One instance per process. Renders 2 chunks ahead of playback with bounded lookahead; disk LRU of PCM so re-reads cost 0 render. Idle cleanup trims the LRU and closes unpinned models without closing an active render. TTFA is measured to the first successful PCM hand-off. Request-scoped cancellation stops queued hand-offs on flush; pinned Nano avoids reloads. The framework closes a request as soon as `onSynthesizeText` returns, so audio cannot be delivered later from a timer. |
 | `ModelStore.kt` + `EngineCatalog.kt` | Multi-file HF packages with real sizes from the HF tree API, SHA-256 verify, safe delete-while-in-use (waits for the last `release()`), in-memory LRU with close-on-evict, LicenseGuard. |
-| `OrtBackend.kt` | NNAPI preferred, CPU fallback without crash (disaster #3), INT8 graphs load with no special flags; `onnxruntime-android` (MIT) from Maven. |
-| `MainActivity.kt` | Two pages: the voices (search, chips, tap to hear) and the setup (TTS settings, background permission, gear switch, downloads of the three engines and the 14 voice packs). |
+| `OrtBackend.kt` + `synth/OrtSupport.kt` | Quantized graphs try NNAPI on supported ARM/API levels with CPU fallback (disaster #3); session options stay alive until session close. XNNPACK is explicit opt-in, FP16 defaults off. `onnxruntime-android` (MIT) from Maven. |
+| `MainActivity.kt` | Two pages plus always-visible quick modes: the voices (search, chips, tap to hear, measured TTFA) and the setup (TTS settings, background permission, old gear switch plus Battery Saver, downloads of the three engines and the 14 voice packs). Material 3 DayNight supplies light/dark color roles. |
 | `VoiceCatalog.kt` + `VoiceListAdapter.kt` | Search without accents and filters over 1090 voices; `RecyclerView` keeps only the visible rows. |
 | `SpeechFx.kt` | `reverb` / `radio` / `bright` for one utterance, asked for by the calling app. |
 | `ReadingState.kt` | Foreground service, notification and wake lock while reading. |
@@ -160,8 +173,10 @@ New Kotlin modules (all unit-tested in CI):
 ## Reading with the screen off
 
 `ReadingState` puts the service in the foreground (`mediaPlayback`) from the
-first sentence until 30 s of silence. Unpinned models then leave memory; the
-service-pinned Nano remains resident until the service is destroyed.
+first sentence until 30 s of silence. Unpinned models and the PCM LRU then leave
+memory/disk; the service-pinned Nano remains resident until the service is
+destroyed, unless an adaptive thread-policy change safely replaces it between
+renders.
 
 **On Android 12+ this needs the battery exemption** (button "Cho phép đọc nền").
 A TTS engine is bound by the system on behalf of the reader, so a reader on the

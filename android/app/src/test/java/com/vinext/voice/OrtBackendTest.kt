@@ -49,6 +49,42 @@ class OrtBackendTest {
     }
 
     @Test
+    fun acceleratedCandidatesAlwaysEndAtCpu() {
+        assertEquals(
+            listOf(OrtBackend.Provider.NNAPI, OrtBackend.Provider.CPU),
+            OrtBackend.providersFor(27, listOf("arm64-v8a"), quantized = true),
+        )
+        assertEquals(
+            listOf(OrtBackend.Provider.CPU),
+            OrtBackend.providersFor(26, listOf("arm64-v8a"), quantized = true),
+        )
+        assertEquals(
+            listOf(OrtBackend.Provider.CPU),
+            OrtBackend.providersFor(35, listOf("x86_64"), quantized = true),
+        )
+        assertEquals(
+            listOf(OrtBackend.Provider.CPU),
+            OrtBackend.providersFor(35, listOf("arm64-v8a"), quantized = false),
+        )
+    }
+
+    @Test
+    fun xnnpackIsAnExplicitFloatGraphOptIn() {
+        assertEquals(
+            listOf(OrtBackend.Provider.XNNPACK, OrtBackend.Provider.NNAPI, OrtBackend.Provider.CPU),
+            OrtBackend.providersFor(35, listOf("arm64-v8a"), quantized = false, useXnnpack = true),
+        )
+        assertEquals(
+            listOf(OrtBackend.Provider.XNNPACK, OrtBackend.Provider.CPU),
+            OrtBackend.providersFor(26, listOf("arm64-v8a"), quantized = false, useXnnpack = true),
+        )
+        assertEquals(
+            listOf(OrtBackend.Provider.NNAPI, OrtBackend.Provider.CPU),
+            OrtBackend.providersFor(35, listOf("arm64-v8a"), quantized = true, useXnnpack = true),
+        )
+    }
+
+    @Test
     fun configForNeverThrows() {
         val cfg = OrtBackend.configFor(forceCpu = true)
         assertEquals(OrtBackend.Provider.CPU, cfg.provider)

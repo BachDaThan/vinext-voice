@@ -11,7 +11,9 @@ cách apps dùng Google TTS. `android.intent.action.TTS_SERVICE` +
 | VieNeu Turbo: tiếng Việt 48 kHz, 25 giọng gốc + 582 biến tấu (tải khoảng 210 MB) | ✅ so với SDK Python trên trọng số thật (job CI `model`) |
 | VieNeu Nano: tiếng Việt 24 kHz, 11 giọng gốc + 262 biến tấu | ✅ như trên |
 | Kokoro: 8 ngôn ngữ, 24 kHz, 54 giọng gốc + 156 biến tấu (khoảng 205 MB) | ✅ như trên |
-| Chế độ Tự động / Chất lượng / Nhanh | ✅ xem dưới |
+| Chế độ Tự động / Chất lượng / Nhanh / Tiết kiệm pin + quick-mode trên màn chính | ✅ xem dưới |
+| Material 3 DayNight và TTFA đo từ PCM đầu tiên | ✅ giao diện và phép đo; chưa có chuẩn latency trên máy thật |
+| Adaptive CPU threading và idle cache cleanup | ✅ chính sách/test; chưa đo nhiệt, pin trên máy thật |
 | Đọc số, ngày, giờ, tiền, đơn vị, viết tắt | ✅ tiếng Việt so với sea-g2p; ngôn ngữ khác nằm trong G2P của ngôn ngữ đó |
 | Danh sách 1090 giọng: tìm không dấu, chip lọc, vùng / phong cách / gói | ✅ xem dưới |
 | Đọc khi tắt màn hình | ✅ trên máy ảo Android 14 và 15; máy thật chưa thử |
@@ -21,9 +23,16 @@ cách apps dùng Google TTS. `android.intent.action.TTS_SERVICE` +
 ## Chế độ
 
 * **Chất lượng**: luôn Turbo. **Nhanh**: luôn Nano, 8 bước.
+* **Balanced** trên màn chính tương ứng **Tự động**. **High Speed** tương ứng
+  **Nhanh**. **Battery Saver** là lựa chọn mới: ưu tiên Nano và một luồng CPU
+  (vẫn giữ fallback engine cũ nếu Nano chưa tải).
+  Ba nút nhanh ghi cùng preference với Setup; các chế độ cũ vẫn còn đó.
 * **Tự động**: Turbo; chuyển sang Nano khi pin dưới 20%, pin nóng từ 39°C
   (nguội dưới 37°C mới quay lại Turbo), bật tiết kiệm pin, máy yếu (32-bit, dưới
   6 nhân, RAM dưới khoảng 4 GB) hoặc hai đoạn liên tiếp tạo chậm hơn tốc độ đọc. Nano vẫn chậm thì giảm còn 8 bước.
+* Threading được tính lại khi nạp/render: máy mạnh dùng tối đa một nửa số nhân
+  (tối đa 4), còn pin yếu, tiết kiệm pin, nóng hoặc máy yếu dùng 1. ORT không
+  đổi thread pool giữa chừng; session cũ chỉ được thay khi không còn render.
 * Engine cần dùng chưa tải thì engine tiếng Việt còn lại đọc thay, ưu tiên giọng
   trùng tên. Kokoro không bị ảnh hưởng bởi chế độ.
 
@@ -34,10 +43,32 @@ cách apps dùng Google TTS. `android.intent.action.TTS_SERVICE` +
 `KokoroSynthesizer` → `VoiceDsp` → PCM. Hai đoạn kế tiếp được tạo sẵn trong lúc
 đang phát (giới hạn lookahead, không preload cả chương); Turbo phát ngay từ những
 khung đầu của đoạn, còn Nano/Kokoro emit PCM theo lát 100 ms sau khi decoder trả
-về. Đoạn đã đọc nằm trong cache 64 MB. Service giữ Nano sau lần nạp đầu để đổi
-giọng không reload; Turbo/Kokoro vẫn load theo nhu cầu. `QUEUE_FLUSH` hủy request
-theo generation và dừng hand-off PCM ngay. Chưa tải gói thì service trả
-`ERROR_NOT_INSTALLED_YET`.
+về. Đoạn đã đọc nằm trong cache LRU 64 MB; sau 30 giây im lặng, cache được trim
+và các model chưa ghim được đóng, trong khi một render đang chạy vẫn được bảo vệ.
+Service giữ Nano sau lần nạp đầu để đổi giọng không reload; Turbo/Kokoro vẫn load
+theo nhu cầu. `QUEUE_FLUSH` hủy request theo generation và dừng hand-off PCM ngay.
+Chưa tải gói thì service trả `ERROR_NOT_INSTALLED_YET`.
+
+**TTFA** là milliseconds từ lúc `SpeechEngine.speak` nhận yêu cầu đến lần PCM
+đầu tiên được `SpeechSink.write` chấp nhận; cache hit cũng được đo, không có giá
+trị giả định. Màn chính hiển thị giá trị thực tế gần nhất hoặc “chưa có phép đo”.
+Chưa có phép đo TTFA, nhiệt, pin hoặc chất lượng nào trên điện thoại thật trong
+pass này.
+
+## Acceleration and quantization
+
+* Turbo đã tải backbone từ `onnx_int8/`; Kokoro dùng `model_uint8.onnx`. Đây là
+  asset có sẵn, không phải một cờ runtime tự “bật INT8”.
+* Trên Android 8.1+ (API 27) ARM, các graph quantized của Turbo/Kokoro thử NNAPI
+  trước rồi fallback CPU nếu đăng ký hoặc tạo session thất bại. Graph float của
+  Nano/codec giữ CPU mặc định. NNAPI fallback theo operator vẫn có thể chậm hơn
+  CPU tối ưu; cần benchmark từng model.
+* `addXnnpack` và NNAPI FP16 đều có trong API Java 1.20.0, nhưng XNNPACK chỉ là
+  opt-in cho graph float và FP16 mặc định tắt để không đổi chất lượng giọng.
+  XNNPACK có thread pool riêng; cấu hình ORT/XNNPACK phải được đo cùng nhau.
+  ARM NEON được ORT sử dụng bên trong CPU/XNNPACK, không có cờ Java riêng.
+* Chưa thêm asset FP16 cho Nano/Kokoro vì chưa có bản parity được kiểm chứng.
+  Không suy ra cải thiện latency, nhiệt hoặc chất lượng từ việc bật provider.
 
 ## Build
 
@@ -119,11 +150,14 @@ gradle -p android testPlainDebugUnitTest
   **disaster #4 Kotlin** (LicenseGuard chặn CC-BY-NC trước khi ghi disk) +
   download `file://` thật + SHA-256 + LRU close-on-evict.
 * `BatteryPolicyTest` — pin nóng: ngưỡng 39°C / 37°C, cảm biến hỏng, một đêm quanh 39°C.
+* `AdaptiveThreadingTest` — giới hạn CPU theo phần cứng/pin/nhiệt; `SpeechEngineTest`
+  cũng kiểm tra TTFA bằng clock giả và reload thread giữa hai render.
 * `SpeechFxTest` — tham số `fx`, cache khi đổi hiệu ứng, 1090 giọng thay phiên.
 * `BlackSwanTest` — tìm trên 1090 giọng, tải và xóa gói dồn dập trong khi đọc và khi
   bộ đếm 30 giây đang chạy, cập nhật gói cũ, 1000 seed với tín hiệu bất thường.
 * `OrtBackendTest` — **disaster #3** (thiếu NNAPI/NPU → probe trả `false`,
-  không ném lỗi; select(): NNAPI > CPU, `forceCpu` thắng tất cả).
+  không ném lỗi; select(): NNAPI > CPU, `forceCpu` thắng tất cả) và thứ tự
+  candidate NNAPI/XNNPACK/CPU luôn kết thúc bằng CPU fallback.
 * `OmegaStreamingTest` — cache đĩa, chế độ pin, danh sách file tải về.
 * `PronunciationVectorsTest` + `LangSegVectorsTest` — Kotlin == Python trên
   vectors sinh từ `gen_android_assets.py` (pronunciation + code-switch).

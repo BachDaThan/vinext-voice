@@ -139,6 +139,11 @@ dependencies {
     // the default flavor still contains ZERO hand-built native code.
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
 
+    // Material 3 day/night control panel. AppCompat keeps the existing
+    // Activity-based voice list and dialogs working on API 21+.
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.android.material:material:1.12.0")
+
     // The voice list (Apache-2.0): only the visible rows of 1090 exist.
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 

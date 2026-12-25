@@ -27,7 +27,7 @@ object BatteryPolicy {
     ): Tier =
         when (mode) {
             EngineMode.FORCE_TURBO -> Tier.TURBO
-            EngineMode.FORCE_NANO -> Tier.NANO
+            EngineMode.FORCE_NANO, EngineMode.BATTERY_SAVER -> Tier.NANO
             EngineMode.AUTO -> {
                 val lowBattery = batteryPct != null && batteryPct < LOW_BATTERY_PCT
                 if (lowBattery || powerSave || hot || !strong) Tier.NANO else Tier.TURBO

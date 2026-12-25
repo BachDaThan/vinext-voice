@@ -39,6 +39,21 @@ class OmegaStreamingTest {
     }
 
     @Test
+    fun idleTrimEvictsLeastRecentlyUsedEntries() {
+        val cache = LruArtifactCache(File(tmp.root, "trim"), 1024)
+        cache.put("old", ByteArray(100) { 1 })
+        cache.put("new", ByteArray(100) { 2 })
+        assertTrue(cache.get("old") != null) // make new the least recent entry
+        cache.trim(100)
+        assertNull(cache.get("new"))
+        assertTrue(cache.get("old") != null)
+        assertEquals(100L, cache.totalBytes())
+        cache.trim()
+        assertEquals(0, cache.size())
+        assertEquals(0L, cache.totalBytes())
+    }
+
+    @Test
     fun cacheCountsFilesOfEarlierRuns() {
         val dir = File(tmp.root, "c3")
         LruArtifactCache(dir, maxBytes = 300).put("a", ByteArray(200) { 7 })
@@ -96,7 +111,9 @@ class OmegaStreamingTest {
         assertEquals(EngineMode.AUTO, EngineMode.fromPref(null))
         assertEquals(EngineMode.FORCE_TURBO, EngineMode.fromPref("force_turbo"))
         assertEquals(EngineMode.FORCE_NANO, EngineMode.fromPref("force_nano"))
+        assertEquals(EngineMode.BATTERY_SAVER, EngineMode.fromPref("battery_saver"))
         assertEquals("force_nano", EngineMode.FORCE_NANO.prefKey)
+        assertEquals("battery_saver", EngineMode.BATTERY_SAVER.prefKey)
     }
 
     // -------------------------------------------------- HF tree fixture

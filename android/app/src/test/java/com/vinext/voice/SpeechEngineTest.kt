@@ -103,11 +103,19 @@ class SpeechEngineTest {
     private val requests = ArrayList<SpeechModel.Request>()
     private var renderMillis = 0L
 
-    private fun engine(store: ModelStore = ModelStore(File(tmp.root, "models"))) = SpeechEngine(
+    private fun engine(
+        store: ModelStore = ModelStore(File(tmp.root, "models")),
+        threadCount: () -> Int = { 2 },
+        clock: () -> Long = { System.nanoTime() },
+        loadWithThreads: ((String, File, Int) -> SpeechModel)? = null,
+    ) = SpeechEngine(
         registry = registry,
         pronunciation = Pronunciation(emptyMap()),
         store = store,
         cache = LruArtifactCache(File(tmp.root, "cache"), 50_000_000),
+        threadCount = threadCount,
+        clock = clock,
+        loadWithThreads = loadWithThreads,
     ) { id, _ ->
         loads++
         when (id) {
@@ -368,6 +376,37 @@ class SpeechEngineTest {
         e.speak(text, e.defaultVoice, Recorder(), rate = 4.0)
         assertEquals("vieneu-nano", e.voiceFor(e.defaultVoice, Tier.TURBO, adaptive = true)!!.engine)
         assertEquals("the user insists", "vieneu-turbo", e.voiceFor(e.defaultVoice, Tier.TURBO, adaptive = false)!!.engine)
+    }
+
+    @Test
+    fun ttfaMeasuresTheFirstSuccessfulPcmHandoff() {
+        val times = ArrayDeque(listOf(1_000_000L, 3_500_000L))
+        val e = engine(clock = { times.removeFirst() }).also("vieneu-nano")
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào.", e.defaultVoice, Recorder(), tier = Tier.NANO),
+        )
+        assertEquals(2L, e.lastTtfaMillis())
+    }
+
+    @Test
+    fun changedThreadPolicyReloadsBetweenRenders() {
+        var threads = 1
+        val loaded = ArrayList<Int>()
+        val e = engine(
+            threadCount = { threads },
+            loadWithThreads = { _, _, count ->
+                loaded += count
+                FakeModel(24_000)
+            },
+        ).also("vieneu-nano")
+        assertEquals(Outcome.DONE, e.speak("Xin chào.", e.defaultVoice, Recorder(), tier = Tier.NANO))
+        threads = 2
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào lần hai.", e.defaultVoice, Recorder(), tier = Tier.NANO),
+        )
+        assertEquals(listOf(1, 2), loaded)
     }
 
     @Test
