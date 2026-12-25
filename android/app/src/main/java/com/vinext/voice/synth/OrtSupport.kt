@@ -1,7 +1,7 @@
 package com.vinext.voice.synth
 
 import ai.onnxruntime.OnnxTensor
-import ai.onnxruntime.OnnxValue
+import ai.onnxruntime.OnnxTensorLike
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.os.Build
@@ -24,7 +24,7 @@ internal object OrtSupport {
         @Volatile
         private var closed = false
 
-        fun run(inputs: Map<String, OnnxValue>): OrtSession.Result {
+        fun run(inputs: Map<String, OnnxTensorLike>): OrtSession.Result {
             check(!closed) { "ORT session was closed" }
             return delegate.run(inputs)
         }
