@@ -26,6 +26,9 @@ interface NanoGraphs : AutoCloseable {
     fun velocity(x: FloatArray, frames: Int, t: Float, cond: Conditioning): FloatArray
 
     fun decode(x: FloatArray, frames: Int): FloatArray
+
+    /** Abort the in-flight native run, if any (ORT terminate flag). */
+    fun terminate() {}
 }
 
 /** `config.json` + `constants.npz` of the Nano model repository. */
@@ -142,6 +145,9 @@ class NanoSynthesizer(
         val u = it.toDouble() / q.steps
         u + q.sway * (cos(PI / 2 * u) - 1 + u)
     }
+
+    /** Ask ONNX Runtime to abandon the current step (QUEUE_FLUSH path). */
+    fun terminate() = graphs.terminate()
 
     override fun close() = synchronized(lock) {
         if (!closed) {

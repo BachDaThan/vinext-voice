@@ -10,16 +10,30 @@ import android.speech.tts.Voice
 import android.util.Log
 import java.util.Locale
 import java.util.MissingResourceException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 
 /**
  * System TTS engine entry point (`android.intent.action.TTS_SERVICE`).
  *
  * All the work is in [SpeechEngine]; this class translates between it and the
- * framework. The framework calls [onSynthesizeText] on one thread, one request
- * at a time, and closes the request when it returns, so audio must be
- * delivered before returning. It starts the next queued request while the
- * previous one is still playing, which is what keeps line-by-line readers
- * gapless.
+ * framework.
+ *
+ * Utterance queue + cross-utterance prefetch (Hạng mục 1.1): the framework
+ * calls [onSynthesizeText] on binder threads, sometimes pipelining the next
+ * QUEUE_ADD utterance while the previous one is still being delivered.
+ * Each call snapshots its request, enqueues it, and blocks its binder
+ * thread until delivery completes. One delivery thread speaks in order;
+ * before speaking utterance N it submits utterance N+1 (already queued)
+ * for prefetch rendering, so when N finishes the next sentence replays
+ * from the bounded prefetch buffer instead of paying first-chunk latency.
+ * When the framework does NOT pipeline (the common sequential case) the
+ * queue stays one deep and behaviour is exactly the direct path.
+ *
+ * [onStop] / QUEUE_FLUSH bumps the generation: queued utterances are
+ * dropped, the delivery thread's current utterance is cancelled (engine
+ * jobs abort AND the in-flight ORT run is terminated), prefetches die.
  */
 class VinextVoiceService : TextToSpeechService() {
 
@@ -42,6 +56,31 @@ class VinextVoiceService : TextToSpeechService() {
             cancelled || generation != this@VinextVoiceService.requestGeneration
     }
 
+    /** Immutable copy of a SynthesisRequest (valid after the call returns). */
+    private class Snapshot(
+        val text: String,
+        val voiceName: String?,
+        val language: String?,
+        val country: String?,
+        val variant: String?,
+        val speechRate: Int,
+        val pitch: Int,
+        val params: Map<String, String>,
+    )
+
+    private class Pending(
+        val snapshot: Snapshot,
+        val state: RequestState,
+        val callback: SynthesisCallback,
+    ) {
+        val done = CountDownLatch(1)
+        fun isStale(): Boolean = state.isCancelled()
+    }
+
+    private val queue = LinkedBlockingQueue<Pending>(MAX_QUEUED_UTTERANCES)
+    @Volatile
+    private var deliveryThread: Thread? = null
+
     override fun onCreate() {
         // The framework asks for languages and voices inside super.onCreate().
         engine = SpeechEngine.get(this)
@@ -51,6 +90,10 @@ class VinextVoiceService : TextToSpeechService() {
         super.onCreate()
         engine.addIdleListener(onIdle)
         engine.warmUp()
+        deliveryThread = Thread({ deliveryLoop() }, "vinext-delivery").apply {
+            isDaemon = true
+            start()
+        }
     }
 
     override fun onDestroy() {
@@ -147,11 +190,17 @@ class VinextVoiceService : TextToSpeechService() {
             activeRequests.forEach { it.cancelled = true }
             if (::engine.isInitialized) engine.cancelAll()
         }
+        // Wake binder threads waiting on queued utterances: they are gone.
+        while (true) {
+            val pending = queue.poll() ?: break
+            pending.done.countDown()
+        }
     }
 
     override fun onStop() {
         // This method must not wait for a renderer or an AudioTrack callback.
-        // cancelAll() only marks jobs; the request thread releases them later.
+        // cancelAll() only marks jobs and terminates their ORT runs; the
+        // delivery thread releases them afterwards.
         cancelRequests()
         reading.end()
     }
@@ -165,37 +214,171 @@ class VinextVoiceService : TextToSpeechService() {
         val state = synchronized(requestLock) {
             RequestState(requestGeneration).also { activeRequests += it }
         }
+        val pending = Pending(snapshotOf(request), state, callback)
+        // The delivery thread owns ordering from here; this binder thread
+        // waits so the framework sees the same synchronous contract as a
+        // direct implementation (SynthesisCallback dies when we return).
+        // The callback travels with the utterance: binder calls of one
+        // utterance are never mixed with another's audio.
         try {
-            reading.speak {
-                if (!state.isCancelled()) synthesize(request, callback, state::isCancelled)
+            var queued = false
+            while (!queued && !state.isCancelled()) {
+                queued = queue.offer(pending, 50, TimeUnit.MILLISECONDS)
             }
-        } catch (t: Throwable) {
-            if (!state.isCancelled()) {
-                Log.e(TAG, "synthesis failed", t)
-                callback.error(TextToSpeech.ERROR_SYNTHESIS)
+            if (!queued) {
+                pending.done.countDown()
+            } else {
+                while (!pending.done.await(50, TimeUnit.MILLISECONDS)) {
+                    if (state.isCancelled() && queue.remove(pending)) {
+                        pending.done.countDown()
+                        break
+                    }
+                    if (deliveryThread?.isAlive != true) {
+                        // Delivery died unexpectedly: speak inline rather than hang.
+                        queue.remove(pending)
+                        synthesizeInline(pending)
+                        pending.done.countDown()
+                        break
+                    }
+                }
             }
+        } catch (ie: InterruptedException) {
+            Thread.currentThread().interrupt()
+            state.cancelled = true
+            queue.remove(pending)
         } finally {
             synchronized(requestLock) { activeRequests -= state }
         }
     }
 
-    private fun synthesize(
-        request: SynthesisRequest,
-        callback: SynthesisCallback,
-        cancelled: () -> Boolean,
-    ) {
-        val lang = tagOf(request.language, request.country, request.variant)
-        val text = textOf(request)
+    @Suppress("DEPRECATION")
+    private fun snapshotOf(request: SynthesisRequest): Snapshot {
+        val text = if (Build.VERSION.SDK_INT >= 23) {
+            request.charSequenceText?.toString().orEmpty()
+        } else {
+            request.text.orEmpty()
+        }
+        val params = HashMap<String, String>()
+        try {
+            request.params?.let { bundle ->
+                for (key in bundle.keySet()) {
+                    bundle.getString(key)?.let { params[key] = it }
+                }
+            }
+        } catch (_: Throwable) {
+            // A hostile Bundle must not take synthesis down with it.
+        }
+        return Snapshot(
+            text = text,
+            voiceName = request.voiceName?.takeIf { it.isNotEmpty() },
+            language = request.language,
+            country = request.country,
+            variant = request.variant,
+            speechRate = request.speechRate,
+            pitch = request.pitch,
+            params = params,
+        )
+    }
+
+    private fun synthesizeInline(pending: Pending) {
+        try {
+            reading.speak {
+                if (!pending.isStale()) deliver(pending.snapshot, pending.state::isCancelled, pending.callback)
+            }
+        } catch (t: Throwable) {
+            if (!pending.isStale()) {
+                Log.e(TAG, "synthesis failed", t)
+                runCatching { pending.callback.error(TextToSpeech.ERROR_SYNTHESIS) }
+            }
+        }
+    }
+
+    /** Speak queued utterances in order; prefetch the next one meanwhile. */
+    private fun deliveryLoop() {
+        while (true) {
+            val pending = try {
+                queue.take()
+            } catch (ie: InterruptedException) {
+                Thread.currentThread().interrupt()
+                return
+            }
+            try {
+                if (!pending.isStale()) {
+                    prefetchNextInQueue()
+                    reading.speak {
+                        if (!pending.isStale()) {
+                            deliver(pending.snapshot, pending.state::isCancelled, pending.callback)
+                        }
+                    }
+                }
+            } catch (t: Throwable) {
+                if (!pending.isStale()) Log.e(TAG, "delivery failed", t)
+            } finally {
+                pending.done.countDown()
+            }
+        }
+    }
+
+    private fun prefetchNextInQueue() {
+        val next = queue.peek() ?: return
+        if (next.isStale()) return
+        try {
+            val voice = resolveVoice(next.snapshot) ?: return
+            val device = DeviceState(this)
+            engine.prefetch(
+                text = next.snapshot.text,
+                requested = voice,
+                rate = next.snapshot.speechRate / 100.0,
+                pitch = next.snapshot.pitch / 100.0,
+                tier = device.tier,
+                adaptive = device.mode.adaptive,
+                autoCast = resolveAutoCast(next.snapshot, device),
+                toneColorRefPcm = resolveToneRef(voice, device),
+            )
+        } catch (t: Throwable) {
+            // Prefetch is an optimisation; the real speak() reports errors.
+            Log.w(TAG, "prefetch submission failed: ${t.message}")
+        }
+    }
+
+    private fun resolveVoice(snapshot: Snapshot): SpeechVoice? {
+        val lang = tagOf(snapshot.language, snapshot.country, snapshot.variant)
+        val found = engine.resolve(snapshot.voiceName, lang)
         // Readers that never set a language send the phone's own (say en-US):
         // Vietnamese text is still ours to read.
-        val voice = engine.resolve(request.voiceName?.takeIf { it.isNotEmpty() }, lang).let {
-            if (it?.engine != EngineCatalog.KOKORO && it != null) it
-            else if (LanguageSegmenter.looksVietnamese(text, it?.entry?.lang ?: lang)) engine.defaultVoice
-            else it
+        return if (found?.engine != EngineCatalog.KOKORO && found != null) {
+            found
+        } else if (LanguageSegmenter.looksVietnamese(snapshot.text, found?.entry?.lang ?: lang)) {
+            engine.defaultVoice
+        } else {
+            found
         }
+    }
+
+    private fun resolveAutoCast(snapshot: Snapshot, device: DeviceState): Boolean {
+        val param = snapshot.params["autocast"] ?: snapshot.params["com.vinext.voice:autocast"]
+        return when (param?.trim()?.lowercase()) {
+            "0", "false", "off" -> false
+            "1", "true", "on" -> true
+            else -> device.autoCast
+        }
+    }
+
+    private fun resolveToneRef(voice: SpeechVoice, device: DeviceState): ByteArray? {
+        if (!device.toneColor) return null
+        return device.toneColorRefPcm16(engine.baseSampleRate(voice.engine))
+    }
+
+    private fun deliver(
+        snapshot: Snapshot,
+        cancelled: () -> Boolean,
+        callback: SynthesisCallback,
+    ) {
+        val lang = tagOf(snapshot.language, snapshot.country, snapshot.variant)
+        val voice = resolveVoice(snapshot)
         if (voice == null) {
             if (cancelled()) return
-            Log.w(TAG, "no voice for name=${request.voiceName} lang=$lang")
+            Log.w(TAG, "no voice for name=${snapshot.voiceName} lang=$lang")
             callback.error(TextToSpeech.ERROR_SYNTHESIS)
             return
         }
@@ -230,17 +413,19 @@ class VinextVoiceService : TextToSpeechService() {
             }
         }
 
-        val fx = SpeechFx.of { request.params?.getString(it) }
+        val fx = SpeechFx.of { snapshot.params[it] }
         val device = DeviceState(this)
         val outcome = engine.speak(
-            text, SpeechFx.apply(fx, voice), sink,
+            snapshot.text, SpeechFx.apply(fx, voice), sink,
             // Android defines both values as percentages: 100 = 1.0x and
             // 145 = 1.45x. SpeechEngine applies them to tempo and playback
             // rate respectively, without reloading the speaker model.
-            rate = request.speechRate / 100.0,
-            pitch = request.pitch / 100.0,
+            rate = snapshot.speechRate / 100.0,
+            pitch = snapshot.pitch / 100.0,
             tier = device.tier,
             adaptive = device.mode.adaptive,
+            autoCast = resolveAutoCast(snapshot, device),
+            toneColorRefPcm = resolveToneRef(voice, device),
             stopped = cancelled,
         )
         when (outcome) {
@@ -259,16 +444,9 @@ class VinextVoiceService : TextToSpeechService() {
         }
     }
 
-    @Suppress("DEPRECATION")
-    private fun textOf(request: SynthesisRequest): String =
-        if (Build.VERSION.SDK_INT >= 23) {
-            request.charSequenceText?.toString().orEmpty()
-        } else {
-            request.text.orEmpty()
-        }
-
     companion object {
         private const val TAG = "VinextVoice"
+        private const val MAX_QUEUED_UTTERANCES = 16
 
         /** Countries of the registry languages without one. */
         private val DEFAULT_COUNTRY = mapOf(

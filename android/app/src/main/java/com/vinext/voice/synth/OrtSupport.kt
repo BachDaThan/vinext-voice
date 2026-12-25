@@ -36,18 +36,43 @@ internal object OrtSupport {
         @Volatile
         private var closed = false
 
+        /**
+         * One reusable RunOptions for this session. Runs are serialized by
+         * [run]'s monitor, so a single instance is safe — and it is the
+         * handle [terminateActive] flips to abort the in-flight native call
+         * (QUEUE_FLUSH must not wait for a whole-chunk inference).
+         */
+        private val runOptions = OrtSession.RunOptions()
+
+        @Volatile
+        private var activeOptions: OrtSession.RunOptions? = null
+
         @Synchronized
         fun run(inputs: Map<String, OnnxTensorLike>): OrtSession.Result {
             check(!closed) { "ORT session was closed" }
-            return delegate.run(inputs)
+            runOptions.setTerminate(false)
+            activeOptions = runOptions
+            try {
+                return delegate.run(inputs, runOptions)
+            } finally {
+                activeOptions = null
+            }
+        }
+
+        /** Ask the in-flight native run (if any) to stop at its next check. */
+        @Synchronized
+        fun terminateActive() {
+            activeOptions?.setTerminate(true)
         }
 
         @Synchronized
         override fun close() {
             if (closed) return
             closed = true
+            activeOptions = null
             try {
                 delegate.close()
+                runOptions.close()
             } finally {
                 options.close()
             }

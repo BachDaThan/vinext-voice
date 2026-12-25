@@ -20,6 +20,23 @@ class VoiceCard(val voice: SpeechVoice, val pack: RegistryPack?) {
     /** Name for people: "Aoki Hikari". */
     val title: String get() = entry.name
 
+    /** Engine badge text on the card: Nano / Turbo / Kokoro. */
+    val engineLabel: String = when (entry.engine) {
+        EngineCatalog.NANO -> "Nano"
+        EngineCatalog.TURBO -> "Turbo"
+        EngineCatalog.KOKORO -> "Kokoro"
+        else -> entry.engine
+    }
+
+    /** Voice-pack badge text, null for preset voices (pack name already in details for presets' engine). */
+    val packLabel: String? = pack?.title
+
+    /** First letter for the avatar disc. */
+    val avatarLetter: String = title.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+
+    /** Avatar hue (0..360): genre first, then engine, so cards are scannable. */
+    val avatarHue: Float = avatarHueFor(entry.engine, pack?.genre, gender)
+
     /** "Nữ · Miền Bắc · loli dễ thương · Loli & Thiếu Nữ Anime". */
     val details: String = listOfNotNull(
         when (gender) {
@@ -41,6 +58,23 @@ class VoiceCard(val voice: SpeechVoice, val pack: RegistryPack?) {
 
     companion object {
         val REGIONS = linkedMapOf("bac" to "Miền Bắc", "trung" to "Miền Trung", "nam" to "Miền Nam")
+
+        /** Deterministic avatar colour per genre/engine (Hạng mục 2). */
+        fun avatarHueFor(engine: String, genre: String?, gender: String?): Float {
+            val base = when (genre) {
+                "anime" -> 330f
+                "xianxia", "wuxia" -> 270f
+                "system" -> 190f
+                "monster" -> 145f
+                else -> when (engine) {
+                    EngineCatalog.TURBO -> 172f
+                    EngineCatalog.NANO -> 212f
+                    EngineCatalog.KOKORO -> 36f
+                    else -> 200f
+                }
+            }
+            return if (gender == "male") (base + 12f) % 360f else base
+        }
 
         private val LANGUAGES = mapOf(
             "en-US" to "Tiếng Anh (Mỹ)", "en-GB" to "Tiếng Anh (Anh)", "ja" to "Tiếng Nhật",
@@ -87,6 +121,10 @@ data class VoiceFilter(
     }
 
     fun toggle(chip: Chip): VoiceFilter = copy(chips = if (chip in chips) chips - chip else chips + chip)
+
+    /** Active conditions, for the Filter button badge (0 hides the badge). */
+    fun activeCount(): Int =
+        chips.size + (if (region != null) 1 else 0) + (if (style != null) 1 else 0) + (if (pack != null) 1 else 0)
 
     /** In the order of [cards]. A query word matches the start of a word. */
     fun apply(cards: List<VoiceCard>): List<VoiceCard> {

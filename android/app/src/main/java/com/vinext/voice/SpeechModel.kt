@@ -28,6 +28,14 @@ interface SpeechModel : AutoCloseable {
      * False when the request was cancelled.
      */
     fun render(request: Request, emit: (FloatArray) -> Unit): Boolean
+
+    /**
+     * Abort any in-flight native inference as soon as ONNX Runtime checks
+     * its terminate flag. Called on QUEUE_FLUSH / onStop so a cancelled
+     * utterance never blocks its successor behind a full-chunk run.
+     * Default: nothing (pure-Kotlin fakes and future models opt in).
+     */
+    fun terminate() {}
 }
 
 /** Emit decoded PCM in small pieces so a callback can start playing while the
@@ -74,6 +82,8 @@ class NanoModel(
         return emitChunked(wav, request.cancelled, emit)
     }
 
+    override fun terminate() = synthesizer.terminate()
+
     override fun close() = synthesizer.close()
 }
 
@@ -105,6 +115,8 @@ class TurboModel(
         return done
     }
 
+    override fun terminate() = synthesizer.terminate()
+
     override fun close() = synthesizer.close()
 }
 
@@ -118,6 +130,8 @@ class KokoroModel(
         val wav = synthesizer.synthesize(phonemes, request.voice.voice, request.tempo)
         return emitChunked(wav, request.cancelled, emit)
     }
+
+    override fun terminate() = synthesizer.terminate()
 
     override fun close() = synthesizer.close()
 }

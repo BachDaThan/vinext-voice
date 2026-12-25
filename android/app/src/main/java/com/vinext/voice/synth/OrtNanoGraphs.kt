@@ -103,6 +103,8 @@ class OrtNanoGraphs(dir: File, threads: Int) : NanoGraphs {
             codecDecoder.run(mapOf("x" to xInput.tensor)).use { (it[0] as OnnxTensor).toFloats() }
         }
 
+    override fun terminate() = opened.forEach { it.terminateActive() }
+
     override fun close() {
         opened.forEach { it.close() }
         opened.clear()

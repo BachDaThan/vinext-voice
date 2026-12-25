@@ -24,10 +24,11 @@ import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.recyclerview.widget.RecyclerView
+import java.io.File
 import com.vinext.voice.DeviceState.Companion.PREFS_NAME
 import com.vinext.voice.DeviceState.Companion.PREF_MODE
 import com.vinext.voice.VoiceFilter.Chip
@@ -58,19 +59,29 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var tvModeStatus: TextView
     private lateinit var tvTryResult: TextView
-    private lateinit var tvTtfa: TextView
     private lateinit var tvFound: TextView
     private lateinit var tvBackground: TextView
     private lateinit var etTryText: EditText
     private lateinit var etSearch: EditText
     private lateinit var btnBackground: Button
     private lateinit var tvBackgroundOff: TextView
-    private lateinit var btnRegion: Button
-    private lateinit var btnStyle: Button
-    private lateinit var btnPack: Button
+    private lateinit var btnFilter: Button
     private lateinit var btnAllPacks: Button
     private lateinit var rgTab: RadioGroup
     private lateinit var rvVoices: RecyclerView
+
+    // Mini player (preview): waveform from real PCM peaks + real TTFA badge.
+    private lateinit var miniPlayer: View
+    private lateinit var miniPlayerTitle: TextView
+    private lateinit var miniPlayerTtfa: TextView
+    private lateinit var waveformView: WaveformView
+    private val amplitudeBuckets = AmplitudeBuckets()
+    private var currentCard: VoiceCard? = null
+
+    // Setup toggles: auto-casting + anime tone-color reference clip.
+    private lateinit var chkAutoCast: CheckBox
+    private lateinit var chkToneColor: CheckBox
+    private lateinit var tvToneClipStatus: TextView
 
     private val adapter = VoiceListAdapter(::onVoiceTap)
     private var cards: List<VoiceCard> = emptyList()
@@ -85,19 +96,26 @@ class MainActivity : AppCompatActivity() {
 
         tvModeStatus = findViewById(R.id.tvModeStatus)
         tvTryResult = findViewById(R.id.tvTryResult)
-        tvTtfa = findViewById(R.id.tvTtfa)
         tvFound = findViewById(R.id.tvFound)
         tvBackground = findViewById(R.id.tvBackground)
         etTryText = findViewById(R.id.etTryText)
         etSearch = findViewById(R.id.etSearch)
         btnBackground = findViewById(R.id.btnBackground)
         tvBackgroundOff = findViewById(R.id.tvBackgroundOff)
-        btnRegion = findViewById(R.id.btnRegion)
-        btnStyle = findViewById(R.id.btnStyle)
-        btnPack = findViewById(R.id.btnPack)
+        btnFilter = findViewById(R.id.btnFilter)
         btnAllPacks = findViewById(R.id.btnAllPacks)
         rgTab = findViewById(R.id.rgTab)
         rvVoices = findViewById(R.id.rvVoices)
+        miniPlayer = findViewById(R.id.miniPlayer)
+        miniPlayerTitle = findViewById(R.id.miniPlayerTitle)
+        miniPlayerTtfa = findViewById(R.id.miniPlayerTtfa)
+        waveformView = findViewById(R.id.waveformView)
+        chkAutoCast = findViewById(R.id.chkAutoCast)
+        chkToneColor = findViewById(R.id.chkToneColor)
+        tvToneClipStatus = findViewById(R.id.tvToneClipStatus)
+        findViewById<Button>(R.id.btnMiniStop).setOnClickListener {
+            currentCard?.let(::onVoiceTap) // second tap on the playing voice stops it
+        }
 
         savedInstanceState?.let(::restoreFilter)
         // Nothing can speak yet: begin with the downloads.
@@ -113,6 +131,7 @@ class MainActivity : AppCompatActivity() {
         setupVoiceList()
         setupModeSwitch()
         setupQuickModes()
+        setupCastToggles()
         buildModelRows()
     }
 
@@ -285,36 +304,13 @@ class MainActivity : AppCompatActivity() {
 
     // -------------------------------------------------------- voice list
 
-    private val chips = LinkedHashMap<Chip?, CheckBox>()
-
     private fun setupVoiceList() {
         rvVoices.layoutManager = LinearLayoutManager(this)
         rvVoices.setHasFixedSize(true)
         rvVoices.itemAnimator = null
         rvVoices.adapter = adapter
 
-        val row = findViewById<LinearLayout>(R.id.llChips)
-        for ((chip, text) in CHIPS) {
-            val view = layoutInflater.inflate(R.layout.chip, row, false) as CheckBox
-            view.setText(text)
-            view.setOnClickListener {
-                setFilter(if (chip == null) filter.copy(chips = emptySet()) else filter.toggle(chip))
-            }
-            chips[chip] = view
-            row.addView(view)
-        }
-        btnRegion.setOnClickListener {
-            choose(R.string.filter_region, VoiceCard.REGIONS.toList()) { setFilter(filter.copy(region = it)) }
-        }
-        btnStyle.setOnClickListener {
-            // Only styles that exist under the other conditions.
-            val styles = filter.copy(style = null).apply(cards).mapNotNull { it.style }.distinct().sorted()
-            choose(R.string.filter_style, styles.map { it to it }) { setFilter(filter.copy(style = it)) }
-        }
-        btnPack.setOnClickListener {
-            val packs = cards.mapNotNull { it.pack }.distinct()
-            choose(R.string.filter_pack, packs.map { it.id to it.title }) { setFilter(filter.copy(pack = it)) }
-        }
+        btnFilter.setOnClickListener { openFilterSheet() }
         etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
@@ -323,34 +319,28 @@ class MainActivity : AppCompatActivity() {
         showFilter()
     }
 
-    /** One of [options] (value to text), or null for all. */
-    private fun choose(title: Int, options: List<Pair<String, String>>, chosen: (String?) -> Unit) {
-        val texts = listOf(getString(R.string.filter_any)) + options.map { it.second }
-        AlertDialog.Builder(this)
-            .setTitle(title)
-            .setItems(texts.toTypedArray()) { _, i -> chosen(options.getOrNull(i - 1)?.first) }
-            .show()
+    /** All filters live in a bottom sheet now (Hạng mục 2). */
+    private fun openFilterSheet() {
+        val sheet = VoiceFilterSheet()
+        sheet.initialFilter = filter
+        sheet.cardsProvider = { cards }
+        sheet.packTitleProvider = { packId ->
+            engine.registry.packs.firstOrNull { it.id == packId }?.title
+        }
+        sheet.onFilterChanged = { setFilter(it) }
+        sheet.show(supportFragmentManager, "voice-filter")
     }
 
     private fun setFilter(new: VoiceFilter) {
-        if (new == filter) return showChips() // a tap has flipped the box already
+        if (new == filter) return
         filter = new
         showFilter()
         rvVoices.scrollToPosition(0)
     }
 
-    private fun showChips() {
-        for ((chip, view) in chips) {
-            view.isChecked = if (chip == null) filter.chips.isEmpty() else chip in filter.chips
-        }
-    }
-
     private fun showFilter() {
-        showChips()
-        btnRegion.text = VoiceCard.REGIONS[filter.region] ?: getString(R.string.filter_region)
-        btnStyle.text = filter.style ?: getString(R.string.filter_style)
-        btnPack.text = engine.registry.packs.firstOrNull { it.id == filter.pack }?.title
-            ?: getString(R.string.filter_pack)
+        val active = filter.activeCount()
+        btnFilter.text = if (active > 0) getString(R.string.filter_button_fmt, active) else getString(R.string.filter_button)
         val found = filter.apply(cards)
         adapter.show(found)
         tvFound.text =
@@ -394,10 +384,47 @@ class MainActivity : AppCompatActivity() {
     @Volatile
     private var ttfaMeasuring = false
 
+    /** ~10 fps waveform refresh while a preview plays; self-terminating. */
+    private val waveformTick = object : Runnable {
+        override fun run() {
+            if (playback == null) return
+            waveformView.setLevels(amplitudeBuckets)
+            handler.postDelayed(this, 100)
+        }
+    }
+
+    private fun showMiniPlayer(card: VoiceCard) {
+        miniPlayerTitle.text = card.title
+        miniPlayerTtfa.visibility = View.GONE
+        amplitudeBuckets.reset()
+        waveformView.clear()
+        miniPlayer.visibility = View.VISIBLE
+        miniPlayer.post {
+            val slide = miniPlayer.height.toFloat()
+            miniPlayer.translationY = slide
+            miniPlayer.animate().translationY(0f).setDuration(180).start()
+        }
+        handler.removeCallbacks(waveformTick)
+        handler.post(waveformTick)
+    }
+
+    private fun hideMiniPlayer() {
+        handler.removeCallbacks(waveformTick)
+        if (miniPlayer.visibility != View.VISIBLE) return
+        miniPlayer.animate().translationY(miniPlayer.height.toFloat()).setDuration(150)
+            .withEndAction {
+                miniPlayer.visibility = View.GONE
+                miniPlayer.translationY = 0f
+            }.start()
+    }
+
     private fun onVoiceTap(card: VoiceCard) {
         val before = playback
         before?.cancel()
-        if (before?.voice == card.id) return // the second tap stops
+        if (before?.voice == card.id) {
+            hideMiniPlayer()
+            return // the second tap stops
+        }
 
         val run = Playback(card.id)
         val previousRetention = synchronized(previewLock) {
@@ -408,9 +435,10 @@ class MainActivity : AppCompatActivity() {
         }
         previousRetention?.close()
         ttfaMeasuring = true
+        currentCard = card
         adapter.mark(card.id)
         tvTryResult.setText(R.string.try_running)
-        tvTtfa.setText(R.string.ttfa_measuring)
+        showMiniPlayer(card)
         val text = etTryText.text.toString().ifBlank { sample(card) }
         player.execute {
             val message = if (run.stopped.get()) "" else speak(card.voice, text, run)
@@ -420,6 +448,7 @@ class MainActivity : AppCompatActivity() {
                 ttfaMeasuring = false
                 adapter.mark(null)
                 tvTryResult.text = message
+                hideMiniPlayer()
             }
         }
     }
@@ -450,6 +479,7 @@ class MainActivity : AppCompatActivity() {
             lowLatencyAllowed = device.strong && !device.powerSave && !device.hot,
             lowLatencyFeature = packageManager.hasSystemFeature(PackageManager.FEATURE_AUDIO_LOW_LATENCY),
         )
+        sink.levels = amplitudeBuckets
         run.sink = sink
         return try {
             val outcome = engine.speak(
@@ -458,6 +488,8 @@ class MainActivity : AppCompatActivity() {
                 adaptive = device.mode.adaptive,
                 onEngineSelected = { engineId -> retainPreview(run, engineId) },
                 stopped = run.stopped::get,
+                autoCast = device.autoCast,
+                toneColorRefPcm = device.toneColorRefPcm16(engine.baseSampleRate(voice.engine)),
             )
             sink.finish()
             if (outcome == SpeechEngine.Outcome.MODEL_MISSING) getString(R.string.try_no_model) else ""
@@ -480,6 +512,69 @@ class MainActivity : AppCompatActivity() {
         "it" -> "Buonasera. È una notte tranquilla, ti racconto una storia."
         "pt" -> "Olá. A noite está calma, vou contar uma história para você."
         else -> "नमस्ते। आज की रात शांत है, मैं आपको एक कहानी सुनाता हूँ।"
+    }
+
+    // ------------------------------------------------- auto-cast / tone-color
+
+    private val toneClipPicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) copyToneClip(uri)
+    }
+
+    private fun setupCastToggles() {
+        val device = DeviceState(this)
+        chkAutoCast.isChecked = device.autoCast
+        chkAutoCast.setOnCheckedChangeListener { _, checked ->
+            prefs.edit().putBoolean(DeviceState.PREF_AUTOCAST, checked).apply()
+        }
+        chkToneColor.isChecked = device.toneColor
+        chkToneColor.setOnCheckedChangeListener { _, checked ->
+            prefs.edit().putBoolean(DeviceState.PREF_TONE_COLOR, checked).apply()
+        }
+        findViewById<Button>(R.id.btnToneClip).setOnClickListener {
+            toneClipPicker.launch("audio/*")
+        }
+        refreshToneClipStatus()
+    }
+
+    private fun refreshToneClipStatus() {
+        val ref = File(filesDir, DeviceState.TONE_REF_NAME)
+        if (!ref.isFile) {
+            tvToneClipStatus.setText(R.string.tone_missing)
+            return
+        }
+        // Decode off the UI thread to report the real validated duration.
+        background.execute {
+            val status = try {
+                getString(R.string.tone_ready_fmt, AnimeToneColor.loadWav(ref, 24_000).seconds)
+            } catch (t: Throwable) {
+                "Clip lỗi: ${t.message ?: t.javaClass.simpleName}"
+            }
+            runOnUiThread { tvToneClipStatus.text = status }
+        }
+    }
+
+    /** Copy the picked clip to filesDir, validate as WAV, then atomically keep it. */
+    private fun copyToneClip(uri: Uri) {
+        background.execute {
+            val tmp = File(filesDir, DeviceState.TONE_REF_NAME + ".tmp")
+            val dest = File(filesDir, DeviceState.TONE_REF_NAME)
+            var status: String = getString(R.string.tone_missing)
+            try {
+                val input = contentResolver.openInputStream(uri)
+                    ?: throw java.io.IOException("không mở được clip")
+                input.use { stream -> tmp.outputStream().use { stream.copyTo(it) } }
+                val clip = AnimeToneColor.loadWav(tmp, 24_000) // validates WAV + 3-8s
+                if (!tmp.renameTo(dest)) {
+                    tmp.copyTo(dest, overwrite = true)
+                    tmp.delete()
+                }
+                status = getString(R.string.tone_ready_fmt, clip.seconds)
+            } catch (t: Throwable) {
+                tmp.delete()
+                status = "Clip lỗi: ${t.message ?: t.javaClass.simpleName}"
+            }
+            runOnUiThread { tvToneClipStatus.text = status }
+        }
     }
 
     // --------------------------------------------------------- downloads
@@ -517,7 +612,7 @@ class MainActivity : AppCompatActivity() {
         }
         btnAllPacks.setOnClickListener {
             rows.filter { it.pack != null && (it.action == Action.DOWNLOAD || it.action == Action.UPDATE) }
-                .forEach { engine.download(it.id) }
+                .forEach { engine.enqueueDownload(this@MainActivity, it.id) }
             refresh()
         }
     }
@@ -527,9 +622,10 @@ class MainActivity : AppCompatActivity() {
         row.button.setText(row.action.text)
         row.button.setOnClickListener {
             when (row.action) {
-                Action.DOWNLOAD, Action.UPDATE -> engine.download(id)
-                // Waits for a session that is speaking (ModelStore contract).
-                Action.CANCEL, Action.DELETE -> engine.remove(id)
+                // Explicit tap only -> durable WorkManager download (Range resume).
+                Action.DOWNLOAD, Action.UPDATE -> engine.enqueueDownload(this@MainActivity, id)
+                // Cancels the work and, via ModelStore, waits for a speaking session.
+                Action.CANCEL, Action.DELETE -> engine.cancelEnqueuedDownload(this@MainActivity, id)
             }
             refresh()
         }
@@ -635,12 +731,19 @@ class MainActivity : AppCompatActivity() {
         btnAllPacks.isEnabled =
             rows.any { it.pack != null && (it.action == Action.DOWNLOAD || it.action == Action.UPDATE) }
         setText(tvModeStatus, s.mode)
-        setText(
-            tvTtfa,
-            if (s.ttfa != null) getString(R.string.ttfa_fmt, s.ttfa)
-            else if (s.measuringTtfa) getString(R.string.ttfa_measuring)
-            else getString(R.string.ttfa_none),
-        )
+        // TTFA badge exists only with a real measurement (or while measuring);
+        // never a fabricated number.
+        when {
+            s.ttfa != null -> {
+                miniPlayerTtfa.visibility = View.VISIBLE
+                setText(miniPlayerTtfa, getString(R.string.ttfa_fmt, s.ttfa))
+            }
+            s.measuringTtfa -> {
+                miniPlayerTtfa.visibility = View.VISIBLE
+                setText(miniPlayerTtfa, getString(R.string.ttfa_measuring))
+            }
+            else -> miniPlayerTtfa.visibility = View.GONE
+        }
         btnBackground.isEnabled = !s.batteryFree
         setText(tvBackground, getString(if (s.batteryFree) R.string.background_allowed else R.string.background_hint))
         if (s.cards != null) {
@@ -662,15 +765,5 @@ class MainActivity : AppCompatActivity() {
         const val STATE_CHIPS = "chips"
         const val STATE_FILTER = "filter"
 
-        val CHIPS: List<Pair<Chip?, Int>> = listOf(
-            null to R.string.chip_all,
-            Chip.MALE to R.string.chip_male,
-            Chip.FEMALE to R.string.chip_female,
-            Chip.ANIME to R.string.chip_anime,
-            Chip.XIANXIA to R.string.chip_xianxia,
-            Chip.SYSTEM to R.string.chip_system,
-            Chip.MONSTER to R.string.chip_monster,
-            Chip.FOREIGN to R.string.chip_foreign,
-        )
     }
 }

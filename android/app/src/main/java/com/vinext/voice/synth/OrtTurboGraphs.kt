@@ -231,6 +231,8 @@ class OrtTurboGraphs(dir: File, threads: Int) : TurboGraphs {
         }
     }
 
+    override fun terminate() = opened.filterIsInstance<OrtSupport.Session>().forEach { it.terminateActive() }
+
     override fun close() {
         listOfNotNull(backbone, frame, decoded).forEach { it.close() }
         backbone = null

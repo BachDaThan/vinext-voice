@@ -13,6 +13,8 @@ import com.vinext.voice.synth.KokoroSynthesizer
 import com.vinext.voice.synth.NanoSynthesizer
 import com.vinext.voice.synth.NanoVoices
 import com.vinext.voice.synth.Pcm
+import com.vinext.voice.synth.StreamingFxProcessor
+import com.vinext.voice.synth.StreamingVoiceFx
 import com.vinext.voice.synth.TurboSynthesizer
 import com.vinext.voice.synth.TurboVoices
 import com.vinext.voice.synth.VoiceDsp
@@ -92,6 +94,10 @@ class SpeechEngine(
     private val packBase: String = EngineCatalog.RAW_BASE,
     /** Current device policy; production reads battery/heat for every load. */
     private val threadCount: () -> Int = { 2 },
+    /** Thermal pacing for BACKGROUND renders (prefetch only): milliseconds
+     *  to wait before each chunk so a hot phone cools while the current
+     *  utterance is still playing. Live speech never waits (0). */
+    private val chunkCooldownMs: () -> Int = { 0 },
     /** Monotonic clock, injectable so TTFA tests do not depend on wall time. */
     private val clock: () -> Long = { System.nanoTime() },
     /** Called on the render thread before [load] and every chunk. */
@@ -131,6 +137,21 @@ class SpeechEngine(
     private val renderingModels = HashMap<String, Int>()
     private val activeJobs: MutableSet<Job> = Collections.newSetFromMap(ConcurrentHashMap())
     private val pinnedEngines: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap())
+
+    // Cross-utterance prefetch (Hạng mục 1.1): at most 2 rendered utterances
+    // wait here so the next QUEUE_ADD sentence starts playing instantly.
+    // A generation token cancels in-flight prefetches on stop/flush.
+    private class Prefetched(val sampleRate: Int, val engineId: String, val pcm: ByteArray)
+    private val prefetchLock = Any()
+    private val prefetched = LinkedHashMap<String, Prefetched>()
+    private val prefetchPending = HashSet<String>()
+    private val prefetchGeneration = AtomicLong(0)
+    private val prefetchExecutor = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "vinext-prefetch").apply { isDaemon = true }
+    }
+
+    /** Stateful across utterances so a character keeps its voice all book. */
+    private val narrativeRouter = NarrativeRouter()
 
     /** At most one preview engine is retained by the visible control panel.
      *  The owner token makes an old Activity unable to release a newer one. */
@@ -185,6 +206,9 @@ class SpeechEngine(
         }
         return presetVoices.firstOrNull { it.id == picked }
     }
+
+    /** Base output rate of an engine (before pitch shift), for tone refs. */
+    fun baseSampleRate(engineId: String): Int = SAMPLE_RATES[engineId] ?: 24_000
 
     fun ready(engineId: String): Boolean = store.state(engineId).let {
         it == ModelStore.State.READY || it == ModelStore.State.IN_USE
@@ -398,14 +422,60 @@ class SpeechEngine(
 
     // --------------------------------------------------------------- speech
 
-    private class Chunk(val text: String, val gapAfter: Double)
+    private class Chunk(val text: String, var gapAfter: Double, val voice: SpeechVoice)
 
-    private fun plan(text: String, voice: SpeechVoice): List<Chunk> =
-        if (voice.engine == KOKORO) {
-            IntlPlan.of(text).map { Chunk(it.text, it.gapAfter.seconds) }
-        } else {
-            SpeechPlan.of(text, pronunciation).map { Chunk(it.text, it.gapAfter.seconds) }
+    private fun basePlan(text: String, voice: SpeechVoice): List<Chunk> {
+        // Long reader chapters: let the native SDK slice the input into
+        // <=120-codepoint pieces first (one bounded pass instead of huge
+        // regex intermediates), then run each slice through the normal
+        // pipeline. Discarded when any slice still carries ASCII digits --
+        // the native normalizer is a subset of ViNormalizer (host-verified
+        // weaker on grouped numbers), so digit-bearing slices mean the
+        // Kotlin whole-text path must handle it instead.
+        if (text.length > LONG_TEXT_CHARS) {
+            val slices = NativeVoiceCore.normalizeChunks(text)
+            if (slices != null && slices.none { slice -> slice.any { it in '0'..'9' } }) {
+                val out = ArrayList<Chunk>()
+                for (slice in slices) out += basePlanRaw(slice, voice)
+                if (out.isNotEmpty()) {
+                    for (i in out.indices) if (i < out.lastIndex && out[i].gapAfter < GAP_MINOR) out[i].gapAfter = GAP_MINOR
+                    return out
+                }
+            }
         }
+        return basePlanRaw(text, voice)
+    }
+
+    private fun basePlanRaw(text: String, voice: SpeechVoice): List<Chunk> =
+        if (voice.engine == KOKORO) {
+            IntlPlan.of(text).map { Chunk(it.text, it.gapAfter.seconds, voice) }
+        } else {
+            SpeechPlan.of(text, pronunciation).map { Chunk(it.text, it.gapAfter.seconds, voice) }
+        }
+
+    /**
+     * Chunks for one utterance. With [autoCast] the passage is split into
+     * narration/dialogue/thought/system segments first and each segment is
+     * planned with its own voice (same engine+language pool, so the sink's
+     * sample rate never changes mid-utterance).
+     */
+    private fun plan(text: String, voice: SpeechVoice, autoCast: Boolean): List<Chunk> {
+        if (!autoCast) return basePlan(text, voice)
+        val segments = synchronized(narrativeRouter) { AutoCast.segment(text, narrativeRouter) }
+        if (segments.size <= 1) return basePlan(text, voice)
+        val candidates = voices()
+        val out = ArrayList<Chunk>()
+        for ((index, segment) in segments.withIndex()) {
+            val segVoice = AutoCast.voiceFor(segment, voice, candidates) { packOf(it) }
+            val chunks = basePlan(segment.text, segVoice)
+            if (chunks.isEmpty()) continue
+            if (index < segments.lastIndex) {
+                chunks[chunks.lastIndex].gapAfter = maxOf(chunks[chunks.lastIndex].gapAfter, GAP_SENTENCE)
+            }
+            out += chunks
+        }
+        return out.ifEmpty { basePlan(text, voice) }
+    }
 
     /**
      * Speak [text]; blocks until everything was handed to [sink]. The next
@@ -426,18 +496,56 @@ class SpeechEngine(
         /** Called with the engine actually selected after fallback policy. */
         onEngineSelected: (String) -> Unit = {},
         stopped: () -> Boolean = { false },
+        /** Split narration/dialogue/thought/system onto different voices. */
+        autoCast: Boolean = false,
+        /** Anime tone-color reference (PCM16 at the engine rate), or null. */
+        toneColorRefPcm: ByteArray? = null,
+    ): Outcome {
+        // Cross-utterance prefetched audio replays without touching a model.
+        val key = prefetchKey(text, requested, rate, pitch, tier, adaptive, autoCast, toneColorRefPcm != null)
+        val hit = synchronized(prefetchLock) { prefetched.remove(key) }
+        if (hit != null) return replay(hit, sink, onEngineSelected, stopped)
+        return speakRendered(
+            text, requested, sink, rate, pitch, tier, adaptive,
+            onEngineSelected, stopped, autoCast, toneColorRefPcm, cooldownMs = { 0 },
+        )
+    }
+
+    private fun speakRendered(
+        text: String,
+        requested: SpeechVoice,
+        sink: SpeechSink,
+        rate: Double,
+        pitch: Double,
+        tier: Tier,
+        adaptive: Boolean,
+        onEngineSelected: (String) -> Unit,
+        stopped: () -> Boolean,
+        autoCast: Boolean,
+        toneColorRefPcm: ByteArray?,
+        cooldownMs: () -> Int,
     ): Outcome {
         val requestId = ttfaGeneration.incrementAndGet()
         val requestedAt = clock()
         lastTtfaNanos = null
         diagnostic("request $requestId start engine=${requested.engine}")
         if (stopped()) return Outcome.STOPPED
-        val plan = plan(text, requested)
+        var plan = plan(text, requested, autoCast)
         if (plan.isEmpty()) return Outcome.DONE
         var voice: SpeechVoice
         do { // again when the engine was removed just now: the other one may do
             voice = voiceFor(requested, tier, adaptive) ?: return Outcome.MODEL_MISSING
         } while (!store.acquire(voice.engine))
+        if (autoCast && voice.id != requested.id) {
+            // Engine fell back (Turbo->Nano stand-in): segment voices belong
+            // to the requested engine's pool, so re-plan plainly with the
+            // voice that will actually speak. Correctness over casting.
+            plan = basePlan(text, voice)
+            if (plan.isEmpty()) {
+                store.release(voice.engine)
+                return Outcome.DONE
+            }
+        }
         diagnostic("request $requestId voice=${voice.engine} tier=$tier adaptive=$adaptive")
         speakers.incrementAndGet()
 
@@ -446,7 +554,7 @@ class SpeechEngine(
         val shift = (pitch * 2.0.pow(voice.dsp.pitchSemitones / 12)).coerceIn(0.5, 2.0)
         val sampleRate = (SAMPLE_RATES.getValue(voice.engine) * shift).roundToInt()
         val tempo = (rate * voice.dsp.speed).coerceIn(0.25, 4.0) / shift
-        val job = Job(requestId, voice, tempo, sampleRate, tier, adaptive, stopped)
+        val job = Job(requestId, voice, tempo, sampleRate, tier, adaptive, stopped, toneColorRefPcm)
         activeJobs += job
         val cleanup = {
             store.release(voice.engine)
@@ -498,14 +606,28 @@ class SpeechEngine(
                 if (job.cancelled()) return Outcome.STOPPED
                 while (next < plan.size && next <= i + LOOKAHEAD) {
                     val clip = Clip()
-                    val chunk = plan[next++].text
+                    val planned = plan[next++]
+                    // Per-chunk voice (auto-cast segments differ; plain
+                    // utterances share the base voice, so tempo is unchanged).
+                    val chunkShift = (pitch * 2.0.pow(planned.voice.dsp.pitchSemitones / 12)).coerceIn(0.5, 2.0)
+                    val chunkTempo = (rate * planned.voice.dsp.speed).coerceIn(0.25, 4.0) / chunkShift
                     clips += clip
                     queue.addLast(clip)
                     job.rendererScheduled()
                     try {
                         renderer.execute {
                             try {
-                                synchronized(job) { clip.fill { render(chunk, job, clip) } }
+                                val cool = cooldownMs()
+                                if (cool > 0 && !job.cancelled()) {
+                                    try {
+                                        Thread.sleep(cool.toLong())
+                                    } catch (_: InterruptedException) {
+                                        Thread.currentThread().interrupt()
+                                    }
+                                }
+                                synchronized(job) {
+                                    clip.fill { render(planned.text, job, clip, planned.voice, chunkTempo) }
+                                }
                             } finally {
                                 job.rendererFinished()
                             }
@@ -570,7 +692,160 @@ class SpeechEngine(
      *  renderer has actually left the model lock. */
     fun cancelAll() {
         warmUpGeneration.incrementAndGet()
+        prefetchGeneration.incrementAndGet()
+        synchronized(prefetchLock) { prefetched.clear() }
+        val engines = activeJobs.map { it.voice.engine }.toSet()
         activeJobs.forEach { it.abort.set(true) }
+        if (engines.isNotEmpty()) {
+            // Abort the in-flight native inference itself (ORT terminate),
+            // not just the Kotlin bookkeeping around it.
+            synchronized(modelLock) {
+                engines.forEach { id -> (store.lruGet(id) as? SpeechModel)?.terminate() }
+            }
+        }
+    }
+
+    // ------------------------------------------------- cross-utterance prefetch
+
+    private fun prefetchKey(
+        text: String, voice: SpeechVoice, rate: Double, pitch: Double,
+        tier: Tier, adaptive: Boolean, autoCast: Boolean, hasToneRef: Boolean,
+    ): String = listOf(
+        voice.id, rate, pitch, tier, adaptive, autoCast, hasToneRef, text,
+    ).joinToString("|")
+
+    /**
+     * Render [text] into a bounded replay buffer (at most
+     * [MAX_PREFETCHED_UTTERANCES] utterances, [MAX_PREFETCH_BYTES] each) on
+     * the prefetch thread, so a following [speak] with the same key starts
+     * playing instantly. Returns false when the buffer is full or the key
+     * is already queued/ready. Cancellation: [cancelAll] (onStop/QUEUE_FLUSH)
+     * bumps the generation — collecting stops, the buffer is dropped, and
+     * the model call is terminated via the shared cancelAll path.
+     */
+    fun prefetch(
+        text: String,
+        requested: SpeechVoice,
+        rate: Double = 1.0,
+        pitch: Double = 1.0,
+        tier: Tier = Tier.TURBO,
+        adaptive: Boolean = true,
+        autoCast: Boolean = false,
+        toneColorRefPcm: ByteArray? = null,
+    ): Boolean {
+        if (text.isBlank()) return false
+        val key = prefetchKey(text, requested, rate, pitch, tier, adaptive, autoCast, toneColorRefPcm != null)
+        val generation = prefetchGeneration.get()
+        synchronized(prefetchLock) {
+            if (key in prefetched || key in prefetchPending) return false
+            if (prefetched.size + prefetchPending.size >= MAX_PREFETCHED_UTTERANCES) return false
+            prefetchPending += key
+        }
+        try {
+            prefetchExecutor.execute {
+                val stopped = { generation != prefetchGeneration.get() }
+                val sink = CollectingSink(stopped)
+                var outcome: Outcome? = null
+                try {
+                    outcome = speakRendered(
+                        text, requested, sink, rate, pitch, tier, adaptive,
+                        {}, stopped, autoCast, toneColorRefPcm, cooldownMs = chunkCooldownMs,
+                    )
+                } catch (_: Throwable) {
+                    outcome = null // reported honestly by the real speak()
+                }
+                synchronized(prefetchLock) {
+                    prefetchPending -= key
+                    if (outcome == Outcome.DONE && !sink.overflow && !stopped()) {
+                        prefetched[key] = Prefetched(sink.sampleRate, requested.engine, sink.bytes())
+                        while (prefetched.size > MAX_PREFETCHED_UTTERANCES) {
+                            prefetched.remove(prefetched.keys.first())
+                        }
+                    }
+                }
+            }
+        } catch (t: Throwable) {
+            synchronized(prefetchLock) { prefetchPending -= key }
+            throw t
+        }
+        return true
+    }
+
+    /** True when [text] (same key parts as [prefetch]) is queued or ready. */
+    fun prefetchQueued(
+        text: String, requested: SpeechVoice,
+        rate: Double = 1.0, pitch: Double = 1.0,
+        tier: Tier = Tier.TURBO, adaptive: Boolean = true,
+        autoCast: Boolean = false, hasToneRef: Boolean = false,
+    ): Boolean {
+        val key = prefetchKey(text, requested, rate, pitch, tier, adaptive, autoCast, hasToneRef)
+        return synchronized(prefetchLock) { key in prefetched || key in prefetchPending }
+    }
+
+    /** Rendered utterances waiting for replay (tests + diagnostics). */
+    fun prefetchedCount(): Int = synchronized(prefetchLock) { prefetched.size }
+
+    /** Replay prefetched PCM through [sink]; TTFA is measured for real. */
+    private fun replay(
+        hit: Prefetched,
+        sink: SpeechSink,
+        onEngineSelected: (String) -> Unit,
+        stopped: () -> Boolean,
+    ): Outcome {
+        val requestId = ttfaGeneration.incrementAndGet()
+        val requestedAt = clock()
+        lastTtfaNanos = null
+        if (stopped()) return Outcome.STOPPED
+        onEngineSelected(hit.engineId)
+        if (stopped()) return Outcome.STOPPED
+        if (hit.sampleRate <= 0 || !sink.start(hit.sampleRate)) return Outcome.STOPPED
+        var firstAudio = false
+        var offset = 0
+        val pcm = hit.pcm
+        while (offset < pcm.size) {
+            if (stopped()) return Outcome.STOPPED
+            val n = minOf(REPLAY_SLICE_BYTES, pcm.size - offset)
+            val written = sink.write(PcmSlice(pcm, offset, n))
+            if (written && n > 0 && !firstAudio) {
+                firstAudio = true
+                if (requestId == ttfaGeneration.get()) {
+                    val ttfa = (clock() - requestedAt).coerceAtLeast(0)
+                    lastTtfaNanos = ttfa
+                    diagnostic("request $requestId replay firstPcm engine=${hit.engineId} ttfaMs=${ttfa / 1_000_000}")
+                }
+            }
+            if (!written) return Outcome.STOPPED
+            offset += n
+        }
+        return Outcome.DONE
+    }
+
+    /** In-memory sink for prefetch renders; aborts past the byte cap. */
+    private class CollectingSink(private val stopped: () -> Boolean) : SpeechSink {
+        var sampleRate: Int = 0
+            private set
+        @Volatile var overflow: Boolean = false
+            private set
+        private val out = ByteArrayOutputStream()
+
+        override fun start(sampleRate: Int): Boolean {
+            this.sampleRate = sampleRate
+            return !stopped()
+        }
+
+        override fun write(pcm: ByteArray): Boolean = write(PcmSlice(pcm))
+
+        override fun write(pcm: PcmSlice): Boolean {
+            if (stopped() || overflow) return false
+            if (out.size() + pcm.length > MAX_PREFETCH_BYTES) {
+                overflow = true
+                return false
+            }
+            out.write(pcm.data, pcm.offset, pcm.length)
+            return true
+        }
+
+        fun bytes(): ByteArray = out.toByteArray()
     }
 
     private class Job(
@@ -581,6 +856,7 @@ class SpeechEngine(
         val tier: Tier,
         val adaptive: Boolean,
         externalCancelled: () -> Boolean,
+        val toneColorRefPcm: ByteArray? = null,
     ) {
         val abort = AtomicBoolean(false)
         val cancelled: () -> Boolean = { abort.get() || externalCancelled() }
@@ -692,33 +968,74 @@ class SpeechEngine(
         }
     }
 
-    private fun render(text: String, job: Job, clip: Clip): Boolean {
+    private fun render(
+        text: String, job: Job, clip: Clip, voice: SpeechVoice, tempo: Double,
+    ): Boolean {
         if (job.cancelled()) return false
-        val voice = job.voice
         val light = voice.engine == NANO &&
             (job.tier == Tier.NANO || (job.adaptive && tooSlow(NANO)))
         // The audio is kept without colour: another effect on a sentence, or
         // another voice made of the same speaker, then needs no model.
         val key = listOf(
-            "plain", voice.engine, voice.entry.voice, voice.entry.lang, job.tempo, job.sampleRate, light, text,
+            "plain", voice.engine, voice.entry.voice, voice.entry.lang, tempo, job.sampleRate, light, text,
         ).joinToString("|")
-        /** Whole-chunk DSP, written straight into an owned pooled PCM buffer.
-         *  This removes a full temporary array and copy without changing samples. */
-        fun putColoured(pcm: ByteArray) {
-            val wav = voice.dsp.colour(Pcm.fromPcm16(pcm), job.sampleRate)
-            val lease = pcmBuffers.acquire(wav.size * 2)
-            var resolved = false
+        val toneRef = job.toneColorRefPcm
+        /** Emit floats as pooled PCM pieces (streaming colour output). */
+        fun emitPieces(wav: FloatArray) {
+            var at = 0
+            while (at < wav.size) {
+                val end = minOf(at + STREAM_PIECE_SAMPLES, wav.size)
+                val piece = if (at == 0 && end == wav.size) wav else wav.copyOfRange(at, end)
+                val lease = pcmBuffers.acquire(piece.size * 2)
+                var resolved = false
+                try {
+                    Pcm.toPcm16(piece, lease.value)
+                    clip.put(lease)
+                    resolved = true
+                } finally {
+                    if (!resolved) lease.close()
+                }
+                at = end
+            }
+        }
+        /**
+         * Colour a whole plain chunk (cache hits, tone-color path) through
+         * the streaming processor in one process() call, then emit pieces.
+         * For shelf/reverb this is sample-identical to the offline colour;
+         * radio differs only by the documented fixed-ceiling gain.
+         */
+        fun putColouredStreamed(plain: ByteArray) {
+            val toned = if (toneRef != null) {
+                NativeVoiceCore.toneColorTransfer(toneRef, plain, job.sampleRate, TONE_COLOR_STRENGTH)
+                    ?: plain
+            } else plain
+            val fx = StreamingVoiceFx.create(voice.dsp, job.sampleRate)
+            if (fx == null) {
+                val lease = pcmBuffers.acquire(toned.size)
+                var resolved = false
+                try {
+                    toned.copyInto(lease.value, 0, 0, lease.size)
+                    clip.put(lease)
+                    resolved = true
+                } finally {
+                    if (!resolved) lease.close()
+                }
+                return
+            }
             try {
-                Pcm.toPcm16(wav, lease.value)
-                clip.put(lease)
-                resolved = true
+                emitPieces(fx.process(Pcm.fromPcm16(toned)))
+                fx.flush { emitPieces(it) }
             } finally {
-                if (!resolved) lease.close()
+                fx.close()
             }
         }
         cache.get(key)?.let {
             diagnostic("request ${job.requestId} cache=${voice.engine}")
-            if (voice.dsp.colours) putColoured(it) else clip.put(it)
+            if (toneRef != null || voice.dsp.colours) {
+                val dspAt = System.nanoTime()
+                putColouredStreamed(it)
+                diagnostic("request ${job.requestId} dspMs=${(System.nanoTime() - dspAt) / 1_000_000}")
+            } else clip.put(it)
             return true
         }
 
@@ -729,8 +1046,15 @@ class SpeechEngine(
             "request ${job.requestId} model=${voice.engine} " +
                 "readyMs=${(System.nanoTime() - modelStartedAt) / 1_000_000}",
         )
+        // Streaming colour: each decoded piece is coloured and handed to
+        // the sink immediately (state carried across pieces), instead of
+        // buffering the whole chunk for offline DSP. Only the tone-color
+        // path buffers, because its STFT envelope transfer is whole-chunk.
+        val fx: StreamingFxProcessor? =
+            if (voice.dsp.colours && toneRef == null) StreamingVoiceFx.create(voice.dsp, job.sampleRate) else null
+        var dspStartedAt: Long? = null
         try {
-            val request = SpeechModel.Request(text, voice.entry, job.tempo, light, job.cancelled)
+            val request = SpeechModel.Request(text, voice.entry, tempo, light, job.cancelled)
             val all = ByteArrayOutputStream()
             val startedAt = System.nanoTime()
             var firstPieceAt: Long? = null
@@ -742,19 +1066,36 @@ class SpeechEngine(
                         "request ${job.requestId} firstPieceMs=${(firstAt - startedAt) / 1_000_000}",
                     )
                 }
-                val lease = pcmBuffers.acquire(wav.size * 2)
-                var resolved = false
-                try {
-                    Pcm.toPcm16(wav, lease.value)
-                    all.write(lease.value, 0, lease.size)
-                    if (voice.dsp.colours) {
-                        lease.close()
-                    } else {
-                        clip.put(lease)
+                if (fx != null) {
+                    // Cache keeps the PLAIN audio; colour streams out now.
+                    all.write(Pcm.toPcm16(wav))
+                    if (dspStartedAt == null) dspStartedAt = System.nanoTime()
+                    val coloured = fx.process(wav)
+                    if (coloured.isNotEmpty()) {
+                        val lease = pcmBuffers.acquire(coloured.size * 2)
+                        var resolved = false
+                        try {
+                            Pcm.toPcm16(coloured, lease.value)
+                            clip.put(lease)
+                            resolved = true
+                        } finally {
+                            if (!resolved) lease.close()
+                        }
                     }
-                    resolved = true
-                } finally {
-                    if (!resolved) lease.close()
+                } else if (toneRef != null) {
+                    // Whole-chunk tone transfer below; keep plain for cache.
+                    all.write(Pcm.toPcm16(wav))
+                } else {
+                    val lease = pcmBuffers.acquire(wav.size * 2)
+                    var resolved = false
+                    try {
+                        Pcm.toPcm16(wav, lease.value)
+                        all.write(lease.value, 0, lease.size)
+                        clip.put(lease)
+                        resolved = true
+                    } finally {
+                        if (!resolved) lease.close()
+                    }
                 }
             }
             diagnostic(
@@ -762,13 +1103,25 @@ class SpeechEngine(
             )
             if (!done) return false
             val plain = all.toByteArray()
-            // Reverb and levels need the whole chunk. Do not stream these
-            // samples early; putColoured only removes the final PCM copy.
-            val dspStartedAt = System.nanoTime()
-            if (voice.dsp.colours) putColoured(plain)
-            if (voice.dsp.colours) {
+            if (fx != null) {
+                fx.flush { tail ->
+                    val lease = pcmBuffers.acquire(tail.size * 2)
+                    var resolved = false
+                    try {
+                        Pcm.toPcm16(tail, lease.value)
+                        clip.put(lease)
+                        resolved = true
+                    } finally {
+                        if (!resolved) lease.close()
+                    }
+                }
+            } else if (toneRef != null || voice.dsp.colours) {
+                if (dspStartedAt == null) dspStartedAt = System.nanoTime()
+                putColouredStreamed(plain)
+            }
+            if (voice.dsp.colours || toneRef != null) {
                 diagnostic(
-                    "request ${job.requestId} dspMs=${(System.nanoTime() - dspStartedAt) / 1_000_000}",
+                    "request ${job.requestId} dspMs=${(System.nanoTime() - (dspStartedAt ?: startedAt)) / 1_000_000}",
                 )
             }
             val took = (System.nanoTime() - startedAt) / 1e9
@@ -783,6 +1136,7 @@ class SpeechEngine(
             }
             return true
         } finally {
+            fx?.close()
             release()
         }
     }
@@ -908,28 +1262,88 @@ class SpeechEngine(
     fun download(id: String) {
         if (!pendingDownloads.add(id)) return
         downloadErrors.remove(id)
-        downloader.execute {
-            if (id !in pendingDownloads) return@execute // cancelled while it was waiting
-            try {
-                val pack = registry.packs.firstOrNull { it.id == id }
-                if (pack != null && outdated(pack)) store.delete(id)
-                store.register(
-                    if (pack != null) EngineCatalog.packSpec(pack, packBase)
-                    else EngineCatalog.engineSpec(id, registry),
-                )
-                store.download(id) { _, _ ->
-                    if (id !in pendingDownloads) throw ModelStore.CancelledException(id)
-                }
-            } catch (_: ModelStore.CancelledException) {
-                // Half a model is of no use, unless it was asked for again.
-                if (id !in pendingDownloads) store.delete(id)
-            } catch (e: Exception) {
-                downloadErrors[id] = e.message ?: e.javaClass.simpleName
-            } finally {
-                pendingDownloads.remove(id)
+        downloader.execute { downloadBlocking(id) }
+    }
+
+    /**
+     * The blocking download body (register + fetch + verify), shared by the
+     * in-process executor above and by ModelDownloadWorker. Errors land in
+     * [downloadError] exactly like the in-process path; [isCancelled] lets
+     * WorkManager stop us (unique-work cancel), [onProgress] drives the
+     * worker's foreground notification.
+     */
+    fun downloadBlocking(
+        id: String,
+        isCancelled: () -> Boolean = { false },
+        onProgress: (done: Long, total: Long) -> Unit = { _, _ -> },
+    ) {
+        if (id !in pendingDownloads) pendingDownloads.add(id)
+        downloadErrors.remove(id)
+        try {
+            if (id !in pendingDownloads || isCancelled()) return // cancelled while waiting
+            val pack = registry.packs.firstOrNull { id == pack.id }
+            if (pack != null && outdated(pack)) store.delete(id)
+            store.register(
+                if (pack != null) EngineCatalog.packSpec(pack, packBase)
+                else EngineCatalog.engineSpec(id, registry),
+            )
+            store.download(id) { done, total ->
+                if (id !in pendingDownloads || isCancelled()) throw ModelStore.CancelledException(id)
+                onProgress(done, total)
             }
+        } catch (_: ModelStore.CancelledException) {
+            // Half a model is of no use, unless it was asked for again.
+            if (id !in pendingDownloads) store.delete(id)
+        } catch (e: Exception) {
+            downloadErrors[id] = e.message ?: e.javaClass.simpleName
+        } finally {
+            pendingDownloads.remove(id)
         }
     }
+
+    /**
+     * Durable download via WorkManager (Hạng mục 3): survives the user
+     * leaving the app, resumes via HTTP Range (ModelStore), and only ever
+     * runs after an explicit tap — enqueueing happens here and nowhere else.
+     * Unique work per package id, so double-taps cannot double-download.
+     */
+    fun enqueueDownload(context: Context, id: String) {
+        pendingDownloads.add(id)
+        downloadErrors.remove(id)
+        try {
+            val request = androidx.work.OneTimeWorkRequestBuilder<ModelDownloadWorker>()
+                .setInputData(androidx.work.workDataOf(ModelDownloadWorker.KEY_ID to id))
+                .setConstraints(
+                    androidx.work.Constraints.Builder()
+                        .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED)
+                        .build(),
+                )
+                .setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                .addTag(TAG_MODEL_DOWNLOAD)
+                .build()
+            androidx.work.WorkManager.getInstance(context.applicationContext)
+                .enqueueUniqueWork(workName(id), androidx.work.ExistingWorkPolicy.KEEP, request)
+        } catch (t: Throwable) {
+            // WorkManager unavailable (rare OEM/init failure): the old
+            // in-process path is still a correct, if less durable, download.
+            diagnostic("enqueueDownload fallback id=$id error=${t.javaClass.simpleName}")
+            download(id)
+        }
+    }
+
+    /** Cancel a (possibly WorkManager-owned) download of [id]. */
+    fun cancelEnqueuedDownload(context: Context, id: String) {
+        try {
+            androidx.work.WorkManager.getInstance(context.applicationContext)
+                .cancelUniqueWork(workName(id))
+        } catch (_: Throwable) {
+            // remove() below still stops the in-process loop via ModelStore.
+        }
+        remove(id)
+    }
+
+    private fun workName(id: String): String = "model-download-$id"
+
 
     /** Remove an engine or a pack; a running or waiting download of it stops. */
     fun remove(id: String) {
@@ -949,8 +1363,30 @@ class SpeechEngine(
             KOKORO to KokoroSynthesizer.SAMPLE_RATE,
         )
 
+        const val TAG_MODEL_DOWNLOAD = "model-download"
+
         /** Chunks rendered ahead of the one that is playing. */
         private const val LOOKAHEAD = 2
+
+        /** Utterances rendered ahead across QUEUE_ADD boundaries (spec: 2). */
+        const val MAX_PREFETCHED_UTTERANCES = 2
+
+        /** Per-utterance replay buffer cap (~5.5 min at 24 kHz/16-bit). */
+        const val MAX_PREFETCH_BYTES = 16 * 1024 * 1024
+
+        private const val REPLAY_SLICE_BYTES = 8192
+
+        /** Above this many chars the native slicer gets first pass. */
+        private const val LONG_TEXT_CHARS = 2000
+
+        private const val GAP_MINOR = 0.30
+        private const val GAP_SENTENCE = 0.50
+
+        /** Streaming colour block (~100 ms at 24 kHz). */
+        private const val STREAM_PIECE_SAMPLES = 2_400
+
+        /** Anime tone-color blend: 0 = copy, 1 = full envelope transfer. */
+        private const val TONE_COLOR_STRENGTH = 0.7f
 
         /** Readers send one sentence per request; keep them apart. */
         private const val TAIL_S = 0.35
@@ -981,6 +1417,7 @@ class SpeechEngine(
                 store = ModelStore(File(context.filesDir, "models")),
                 cache = LruArtifactCache(File(context.cacheDir, "speech"), CACHE_BYTES),
                 threadCount = { DeviceState(context).cpuThreads },
+                chunkCooldownMs = { DeviceState(context).cooldownMs() },
                 diagnostics = { Log.d(TAG, it) },
                 prioritize = { engineId ->
                     // The threads ONNX Runtime starts while loading inherit it.
