@@ -132,10 +132,20 @@ Rules:
 - **Pinned lightweight fallback** — the system service keeps Nano resident
   after its first load, so changing speaker or returning from another engine
   does not reload Nano. Other engines load on demand; unpin on service destroy.
-- Unpinned models are unloaded after about 30 s of silence (`onDone` → idle
-  timer), and the 64 MB PCM LRU is trimmed at the same idle point. A pinned Nano
-  is the deliberate RAM trade-off for lower voice-switch latency; an active
-  render is never closed for cleanup.
+- **Bounded preview retention** — the visible control panel retains at most one
+  engine used by its preview, without loading or warming it early. The lease is
+  released when the activity is destroyed; an old activity cannot release a
+  newer lease. Service pins and active ModelStore leases still take precedence,
+  and normal idle cleanup resumes after release. This is a RAM/latency trade-off,
+  not a promise that every first render will be fast.
+- Models without a service pin or preview lease are unloaded after about 30 s of
+  silence (`onDone` → idle timer), and the 64 MB PCM LRU is trimmed at the same
+  idle point. A pinned Nano or retained preview engine is the deliberate RAM
+  trade-off for lower voice-switch latency; an active render is never closed for
+  cleanup.
+- `VinextVoiceTTFA` logcat diagnostics separate model load/reuse, render, whole-
+  chunk DSP and first-PCM hand-off timings. Coloured audio still waits for the
+  whole chunk because reverb/radio normalization is not safely streamable.
 - ONNX Runtime Mobile uses CPU as the guaranteed path. Quantized Turbo/Kokoro
   graphs may try NNAPI on API 27+ ARM with fallback; XNNPACK is opt-in and FP16
   is not enabled without parity/performance measurements.
@@ -182,9 +192,10 @@ New Kotlin modules (all unit-tested in CI):
 ## Reading with the screen off
 
 `ReadingState` puts the service in the foreground (`mediaPlayback`) from the
-first sentence until 30 s of silence. Unpinned models and the PCM LRU then leave
-memory/disk; the service-pinned Nano remains resident until the service is
-destroyed, unless an adaptive thread-policy change safely replaces it between
+first sentence until 30 s of silence. Models without a service pin or preview
+lease and the PCM LRU then leave memory/disk; the service-pinned Nano and the
+visible preview's single retained engine remain resident until their leases are
+released, unless an adaptive thread-policy change safely replaces a model between
 renders.
 
 **On Android 12+ this needs the battery exemption** (button "Cho phép đọc nền").

@@ -18,6 +18,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.math.ln
@@ -108,6 +109,7 @@ class SpeechEngineTest {
         threadCount: () -> Int = { 2 },
         clock: () -> Long = { System.nanoTime() },
         loadWithThreads: ((String, File, Int) -> SpeechModel)? = null,
+        diagnostics: (String) -> Unit = {},
     ) = SpeechEngine(
         registry = registry,
         pronunciation = Pronunciation(emptyMap()),
@@ -116,6 +118,7 @@ class SpeechEngineTest {
         threadCount = threadCount,
         clock = clock,
         loadWithThreads = loadWithThreads,
+        diagnostics = diagnostics,
     ) { id, _ ->
         loads++
         when (id) {
@@ -223,6 +226,60 @@ class SpeechEngineTest {
         e.unpin("vieneu-nano")
         e.unloadIfIdle()
         assertTrue("unpin releases Nano on idle", graphs.closed)
+    }
+
+    @Test
+    fun previewRetentionAvoidsReloadAndHonoursItsOwner() {
+        val e = engine().also("vieneu-turbo")
+        assertEquals(0, loads)
+        val oldLease = e.retainPreview("vieneu-turbo")
+        val currentLease = e.retainPreview("vieneu-turbo")
+        assertEquals("retention does not warm or load a model", 0, loads)
+
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào preview.", e.defaultVoice, Recorder(), tier = Tier.TURBO, adaptive = false),
+        )
+        assertEquals(1, loads)
+        oldLease.close() // an older Activity must not release the current lease
+        e.unloadIfIdle()
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào preview lần hai.", e.defaultVoice, Recorder(), tier = Tier.TURBO, adaptive = false),
+        )
+        assertEquals("the current preview lease kept Turbo resident", 1, loads)
+
+        currentLease.close()
+        e.unloadIfIdle()
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào preview lần ba.", e.defaultVoice, Recorder(), tier = Tier.TURBO, adaptive = false),
+        )
+        assertEquals("release returns Turbo to on-demand loading", 2, loads)
+        currentLease.close() // closing a lease twice is harmless
+    }
+
+    @Test
+    fun previewRetentionSurvivesLoadingAnotherEngine() {
+        val e = engine().also("vieneu-turbo").also("kokoro")
+        val retention = e.retainPreview("vieneu-turbo")
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào preview.", e.defaultVoice, Recorder(), tier = Tier.TURBO, adaptive = false),
+        )
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Hello from another engine.", e.resolve(null, "en-US")!!, Recorder()),
+        )
+        assertEquals(2, loads)
+        e.unloadIfIdle()
+        assertEquals(
+            Outcome.DONE,
+            e.speak("Xin chào preview lần hai.", e.defaultVoice, Recorder(), tier = Tier.TURBO, adaptive = false),
+        )
+        assertEquals("loading Kokoro did not evict the preview Turbo", 2, loads)
+        retention.close()
+        e.unloadIfIdle()
     }
 
     @Test
@@ -446,6 +503,19 @@ class SpeechEngineTest {
             e.speak("Xin chào.", e.defaultVoice, Recorder(), tier = Tier.NANO),
         )
         assertEquals(2L, e.lastTtfaMillis())
+    }
+
+    @Test
+    fun phaseDiagnosticsCoverLoadRenderDspAndFirstPcm() {
+        val messages = Collections.synchronizedList(ArrayList<String>())
+        val e = engine(diagnostics = { messages += it }).also("vieneu-turbo")
+        val coloured = SpeechFx.apply(setOf(SpeechFx.REVERB), e.defaultVoice)
+        assertEquals(Outcome.DONE, e.speak("Xin chào", coloured, Recorder()))
+        assertTrue(messages.toString(), messages.any { it == "load vieneu-turbo start" })
+        assertTrue(messages.toString(), messages.any { "model=vieneu-turbo readyMs=" in it })
+        assertTrue(messages.toString(), messages.any { "renderMs=" in it })
+        assertTrue(messages.toString(), messages.any { "dspMs=" in it })
+        assertTrue(messages.toString(), messages.any { "audio firstPcm ttfaMs=" in it })
     }
 
     @Test

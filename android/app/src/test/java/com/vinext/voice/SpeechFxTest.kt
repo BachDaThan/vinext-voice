@@ -131,6 +131,21 @@ class SpeechFxTest {
         assertArrayEquals("no effect is left behind", plain.pcm.toByteArray(), say(voice).pcm.toByteArray())
     }
 
+    @Test
+    fun pooledColourMatchesWholeChunkDspBytes() {
+        install("vieneu-turbo")
+        val coloured = say(engine.defaultVoice, REVERB)
+        val plain = say(engine.defaultVoice)
+        val chunkBytes = 2 * 9_000 * 2 // Tone's two emitted pieces
+        val plainChunk = plain.pcm.toByteArray().copyOf(chunkBytes)
+        val expected = Pcm.toPcm16(
+            VoiceDsp(reverbMix = 0.30).colour(Pcm.fromPcm16(plainChunk), 48_000),
+        )
+        assertArrayEquals(expected, coloured.pcm.toByteArray().copyOf(expected.size))
+        assertArrayEquals(coloured.pcm.toByteArray(), say(engine.defaultVoice, REVERB).pcm.toByteArray())
+        assertEquals("the plain and coloured versions share one render", 1, renders)
+    }
+
     /** The first time and from the cache: the same bytes, for plain and coloured voices. */
     @Test
     fun aCachedEffectSoundsLikeTheFirst() {

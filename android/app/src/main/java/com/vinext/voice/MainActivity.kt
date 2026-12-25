@@ -128,6 +128,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         playback?.cancel()
+        previewRetention?.close()
+        previewRetention = null
         player.shutdown()
         background.shutdown()
         super.onDestroy()
@@ -381,6 +383,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var playback: Playback? = null
+    private var previewRetention: AutoCloseable? = null
 
     @Volatile
     private var ttfaMeasuring = false
@@ -390,6 +393,9 @@ class MainActivity : AppCompatActivity() {
         before?.cancel()
         if (before?.voice == card.id) return // the second tap stops
 
+        val previousRetention = previewRetention
+        previewRetention = engine.retainPreview(card.voice.engine)
+        previousRetention?.close()
         val run = Playback(card.id)
         playback = run
         ttfaMeasuring = true
