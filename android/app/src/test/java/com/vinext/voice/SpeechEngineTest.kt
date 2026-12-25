@@ -584,6 +584,20 @@ class SpeechEngineTest {
     }
 
     @Test
+    fun engineSelectionCallbackReportsTheFallbackEngine() {
+        val e = readyEngine()
+        var selected: String? = null
+        assertEquals(
+            Outcome.DONE,
+            e.speak(
+                "Xin chào", e.defaultVoice, Recorder(), tier = Tier.NANO, adaptive = false,
+                onEngineSelected = { selected = it },
+            ),
+        )
+        assertEquals("vieneu-nano", selected)
+    }
+
+    @Test
     fun aSlowPhoneSwitchesToFewerSteps() {
         val e = readyEngine()
         graphs.onStep = { Thread.sleep(200) }

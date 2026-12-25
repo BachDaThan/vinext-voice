@@ -423,6 +423,8 @@ class SpeechEngine(
         pitch: Double = 1.0,
         tier: Tier = Tier.TURBO,
         adaptive: Boolean = true,
+        /** Called with the engine actually selected after fallback policy. */
+        onEngineSelected: (String) -> Unit = {},
         stopped: () -> Boolean = { false },
     ): Outcome {
         val requestId = ttfaGeneration.incrementAndGet()
@@ -455,6 +457,9 @@ class SpeechEngine(
         val clips = ArrayList<Clip>()
         try {
             if (job.cancelled()) return Outcome.STOPPED
+            // Inside the guarded region: a preview callback cannot leak the
+            // ModelStore lease if it fails. It receives the post-fallback engine.
+            onEngineSelected(voice.engine)
             if (!sink.start(sampleRate)) return Outcome.STOPPED
             var firstAudio = false
             fun writeSlice(data: ByteArray, size: Int): Boolean {

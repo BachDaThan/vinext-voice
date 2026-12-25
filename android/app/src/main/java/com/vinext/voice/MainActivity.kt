@@ -128,8 +128,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         playback?.cancel()
-        previewRetention?.close()
-        previewRetention = null
+        val retention = synchronized(previewLock) {
+            val old = previewRetention
+            previewRetention = null
+            old
+        }
+        retention?.close()
         player.shutdown()
         background.shutdown()
         super.onDestroy()
@@ -382,7 +386,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    @Volatile
     private var playback: Playback? = null
+    private val previewLock = Any()
     private var previewRetention: AutoCloseable? = null
 
     @Volatile
@@ -393,11 +399,14 @@ class MainActivity : AppCompatActivity() {
         before?.cancel()
         if (before?.voice == card.id) return // the second tap stops
 
-        val previousRetention = previewRetention
-        previewRetention = engine.retainPreview(card.voice.engine)
-        previousRetention?.close()
         val run = Playback(card.id)
-        playback = run
+        val previousRetention = synchronized(previewLock) {
+            playback = run
+            val old = previewRetention
+            previewRetention = null
+            old
+        }
+        previousRetention?.close()
         ttfaMeasuring = true
         adapter.mark(card.id)
         tvTryResult.setText(R.string.try_running)
@@ -415,6 +424,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Retain the post-fallback engine only while this preview is current. */
+    private fun retainPreview(run: Playback, engineId: String) {
+        val next = engine.retainPreview(engineId)
+        var previous: AutoCloseable? = null
+        var accepted = false
+        synchronized(previewLock) {
+            if (playback === run && !run.stopped.get()) {
+                previous = previewRetention
+                previewRetention = next
+                accepted = true
+            }
+        }
+        if (accepted) previous?.close() else next.close()
+    }
+
     /** Runs on [player]; returns what to tell the user. */
     private fun speak(voice: SpeechVoice, text: String, run: Playback): String {
         val device = DeviceState(this)
@@ -430,6 +454,7 @@ class MainActivity : AppCompatActivity() {
                 text, voice, sink,
                 tier = device.tier,
                 adaptive = device.mode.adaptive,
+                onEngineSelected = { engineId -> retainPreview(run, engineId) },
                 stopped = run.stopped::get,
             )
             sink.finish()
