@@ -17,7 +17,7 @@ object AdaptiveThreading {
     )
 
     fun threadsFor(state: State): Int {
-        val lowBattery = state.batteryPct?.let { it in 0..19 } == true
+        val lowBattery = state.batteryPct?.let { it < 20 } == true
         if (!state.strong || state.powerSave || state.hot || lowBattery) return 1
         return (state.cores.coerceAtLeast(1) / 2).coerceIn(1, 4)
     }

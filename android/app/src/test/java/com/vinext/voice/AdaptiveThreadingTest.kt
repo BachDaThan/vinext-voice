@@ -21,6 +21,7 @@ class AdaptiveThreadingTest {
             AdaptiveThreading.State(8, strong = true, hot = true),
             AdaptiveThreading.State(8, strong = true, batteryPct = 19),
             AdaptiveThreading.State(8, strong = true, batteryPct = 0),
+            AdaptiveThreading.State(8, strong = true, batteryPct = -1),
         )) {
             assertEquals(1, AdaptiveThreading.threadsFor(state))
         }

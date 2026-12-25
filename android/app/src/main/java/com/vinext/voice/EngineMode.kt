@@ -7,7 +7,8 @@ package com.vinext.voice
  *               battery saver is on, the battery is hot (>= 39 °C), or the phone
  *               is too weak for Turbo: [BatteryPolicy].
  * FORCE_TURBO / FORCE_NANO — the user locks the engine; nothing overrides it.
- * BATTERY_SAVER — always Nano and one CPU thread, including on a strong phone.
+ * BATTERY_SAVER — prefers Nano and uses one CPU thread, including on a strong
+ * phone; the existing missing-engine fallback remains available.
  *
  * [SpeechEngine] uses the other engine when the wanted one is not downloaded.
  */

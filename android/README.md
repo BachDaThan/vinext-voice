@@ -24,7 +24,8 @@ cách apps dùng Google TTS. `android.intent.action.TTS_SERVICE` +
 
 * **Chất lượng**: luôn Turbo. **Nhanh**: luôn Nano, 8 bước.
 * **Balanced** trên màn chính tương ứng **Tự động**. **High Speed** tương ứng
-  **Nhanh**. **Battery Saver** là lựa chọn mới: luôn Nano và một luồng CPU.
+  **Nhanh**. **Battery Saver** là lựa chọn mới: ưu tiên Nano và một luồng CPU
+  (vẫn giữ fallback engine cũ nếu Nano chưa tải).
   Ba nút nhanh ghi cùng preference với Setup; các chế độ cũ vẫn còn đó.
 * **Tự động**: Turbo; chuyển sang Nano khi pin dưới 20%, pin nóng từ 39°C
   (nguội dưới 37°C mới quay lại Turbo), bật tiết kiệm pin, máy yếu (32-bit, dưới
