@@ -24,24 +24,20 @@ internal object OrtSupport {
         @Volatile
         private var closed = false
 
+        @Synchronized
         fun run(inputs: Map<String, OnnxTensorLike>): OrtSession.Result {
             check(!closed) { "ORT session was closed" }
             return delegate.run(inputs)
         }
 
+        @Synchronized
         override fun close() {
-            val first = synchronized(this) {
-                if (closed) false else {
-                    closed = true
-                    true
-                }
-            }
-            if (first) {
-                try {
-                    delegate.close()
-                } finally {
-                    options.close()
-                }
+            if (closed) return
+            closed = true
+            try {
+                delegate.close()
+            } finally {
+                options.close()
             }
         }
     }

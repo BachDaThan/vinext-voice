@@ -1,8 +1,6 @@
 package com.vinext.voice
 
 import android.Manifest
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.SharedPreferences
@@ -24,6 +22,8 @@ import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.vinext.voice.DeviceState.Companion.PREFS_NAME
@@ -186,7 +186,7 @@ class MainActivity : AppCompatActivity() {
 
     private var syncingModes = false
 
-    private fun setupModeId(mode: EngineMode): Int? = when (mode) {
+    private fun setupModeId(mode: EngineMode): Int = when (mode) {
         EngineMode.AUTO -> R.id.modeAuto
         EngineMode.FORCE_TURBO -> R.id.modeTurbo
         EngineMode.FORCE_NANO -> R.id.modeNano
@@ -205,8 +205,7 @@ class MainActivity : AppCompatActivity() {
         syncingModes = true
         try {
             findViewById<RadioGroup>(R.id.rgMode).let { group ->
-                val id = setupModeId(mode)
-                if (id == null) group.clearCheck() else group.check(id)
+                group.check(setupModeId(mode))
             }
             findViewById<RadioGroup>(R.id.rgQuickMode).let { group ->
                 val id = quickModeId(mode)
@@ -598,8 +597,9 @@ class MainActivity : AppCompatActivity() {
         setText(tvModeStatus, s.mode)
         setText(
             tvTtfa,
-            if (s.measuringTtfa) getString(R.string.ttfa_measuring)
-            else s.ttfa?.let { getString(R.string.ttfa_fmt, it) } ?: getString(R.string.ttfa_none),
+            if (s.ttfa != null) getString(R.string.ttfa_fmt, s.ttfa)
+            else if (s.measuringTtfa) getString(R.string.ttfa_measuring)
+            else getString(R.string.ttfa_none),
         )
         btnBackground.isEnabled = !s.batteryFree
         setText(tvBackground, getString(if (s.batteryFree) R.string.background_allowed else R.string.background_hint))

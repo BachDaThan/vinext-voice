@@ -29,6 +29,7 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -106,9 +107,11 @@ class SpeechEngine(
 
     @Volatile
     private var lastTtfaNanos: Long? = null
+    private val ttfaGeneration = AtomicLong(0)
 
-    /** Milliseconds from the start of the latest request that produced audio
-     *  to the first successful PCM hand-off. Null until such a request exists. */
+    /** Milliseconds from the start of the latest request to its first
+     *  successful PCM hand-off. Cleared when a new request starts; null until
+     *  that request has produced audio. */
     fun lastTtfaMillis(): Long? = lastTtfaNanos?.let { (it / 1_000_000).coerceAtLeast(0) }
 
     /** Per engine: consecutive chunks that took longer to render than to play. */
@@ -296,7 +299,9 @@ class SpeechEngine(
         adaptive: Boolean = true,
         stopped: () -> Boolean = { false },
     ): Outcome {
+        val requestId = ttfaGeneration.incrementAndGet()
         val requestedAt = clock()
+        lastTtfaNanos = null
         if (stopped()) return Outcome.STOPPED
         val plan = plan(text, requested)
         if (plan.isEmpty()) return Outcome.DONE
@@ -327,7 +332,9 @@ class SpeechEngine(
                 val written = sink.write(pcm)
                 if (written && pcm.isNotEmpty() && !firstAudio) {
                     firstAudio = true
-                    lastTtfaNanos = (clock() - requestedAt).coerceAtLeast(0)
+                    if (requestId == ttfaGeneration.get()) {
+                        lastTtfaNanos = (clock() - requestedAt).coerceAtLeast(0)
+                    }
                 }
                 return written
             }
