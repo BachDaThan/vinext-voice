@@ -1,5 +1,7 @@
 package com.vinext.voice
 
+import com.vinext.voice.synth.VoiceDsp
+
 import com.vinext.voice.AutoCast.Kind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
