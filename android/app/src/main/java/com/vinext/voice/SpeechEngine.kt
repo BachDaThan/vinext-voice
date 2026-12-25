@@ -460,6 +460,7 @@ class SpeechEngine(
             // Inside the guarded region: a preview callback cannot leak the
             // ModelStore lease if it fails. It receives the post-fallback engine.
             onEngineSelected(voice.engine)
+            if (job.cancelled()) return Outcome.STOPPED
             if (!sink.start(sampleRate)) return Outcome.STOPPED
             var firstAudio = false
             fun writeSlice(data: ByteArray, size: Int): Boolean {
