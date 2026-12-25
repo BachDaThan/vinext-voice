@@ -46,8 +46,10 @@ khung đầu của đoạn, còn Nano/Kokoro emit PCM theo lát 100 ms sau khi d
 về. Đoạn đã đọc nằm trong cache LRU 64 MB; sau 30 giây im lặng, cache được trim
 và các model không có pin service hoặc lease preview được đóng, trong khi một
 render đang chạy vẫn được bảo vệ. Service giữ Nano sau lần nạp đầu để đổi giọng
-không reload. Màn preview giữ tối đa một engine vừa dùng, không tải trước model;
-lease được release khi Activity đóng và idle policy tiếp tục quản lý RAM.
+không reload. Màn preview giữ tối đa một engine được chọn thực tế sau fallback, không tải trước model;
+callback báo engine cuối cùng nên một voice pack Turbo fallback sang Nano sẽ giữ Nano,
+không giữ engine Turbo chưa có. Lease được release khi Activity đóng và idle policy
+tiếp tục quản lý RAM.
 Turbo/Kokoro khác vẫn load theo nhu cầu. `QUEUE_FLUSH` hủy request theo generation
 và dừng hand-off PCM ngay. Chưa tải gói thì service trả `ERROR_NOT_INSTALLED_YET`.
 
@@ -172,8 +174,8 @@ gradle -p android testPlainDebugUnitTest
 * `SynthVectorsTest` — cắt lặng, hiệu ứng giọng so với Python; file giọng.
 * `SpeechEngineTest` — từ yêu cầu đến PCM với mạng giả: tốc độ, cao độ, dừng
   giữa chừng, `cancelAll()` khi renderer bị chặn, pin Nano khi đổi giọng/engine,
-  preview retention và owner lease, log phase load/render/DSP/first-PCM, xóa gói
-  khi đang đọc, mở lại app, gói giọng, máy chậm.
+  preview retention và owner lease, engine thực tế sau fallback của gói Turbo,
+  log phase load/render/DSP/first-PCM, xóa gói khi đang đọc, mở lại app, gói giọng, máy chậm.
 * `SpeechModelTest` — PCM được emit theo lát không mất mẫu và tôn trọng cancellation.
 * `TurboSynthesizerTest`, `KokoroSynthesizerTest`, `TimeStretchTest`,
   `IntlPlanTest` — mạng giả: phát từng phần, dừng, đọc lại câu ngắn bị thừa từ.

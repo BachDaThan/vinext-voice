@@ -433,6 +433,15 @@ class SpeechEngineTest {
         e.speak(text, e.defaultVoice, Recorder(), rate = 4.0)
         assertEquals("vieneu-nano", e.voiceFor(e.defaultVoice, Tier.TURBO, adaptive = true)!!.engine)
         assertEquals("the user insists", "vieneu-turbo", e.voiceFor(e.defaultVoice, Tier.TURBO, adaptive = false)!!.engine)
+        var selected: String? = null
+        assertEquals(
+            Outcome.DONE,
+            e.speak(
+                text, e.defaultVoice, Recorder(), rate = 4.0, adaptive = true,
+                onEngineSelected = { selected = it },
+            ),
+        )
+        assertEquals("the adaptive callback reports Nano too", "vieneu-nano", selected)
     }
 
     @Test
@@ -584,17 +593,26 @@ class SpeechEngineTest {
     }
 
     @Test
-    fun engineSelectionCallbackReportsTheFallbackEngine() {
+    fun engineSelectionCallbackReportsNanoForTurboPackFallback() {
         val e = readyEngine()
+        install(
+            e.store, "pack_system", "pack_system.json",
+            """{"voices":[
+              {"id":"sys_turbo","name":"Turbo pack","lang":"vi","gender":"male",
+               "engine":"vieneu-turbo","base_voice":"Hải Đăng","dsp":{"pitch_st":-3}}]}""",
+        )
+        val packed = e.resolve("sys_turbo", "vi")!!
+        val out = Recorder()
         var selected: String? = null
         assertEquals(
             Outcome.DONE,
             e.speak(
-                "Xin chào", e.defaultVoice, Recorder(), tier = Tier.NANO, adaptive = false,
+                "Xin chào", packed, out, tier = Tier.TURBO, adaptive = false,
                 onEngineSelected = { selected = it },
             ),
         )
-        assertEquals("vieneu-nano", selected)
+        assertEquals("the missing Turbo pack falls back to the installed Nano", "vieneu-nano", selected)
+        assertEquals("the pack's DSP colour is retained", 20_182, out.sampleRate)
     }
 
     @Test

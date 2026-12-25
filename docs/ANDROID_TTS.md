@@ -133,11 +133,13 @@ Rules:
   after its first load, so changing speaker or returning from another engine
   does not reload Nano. Other engines load on demand; unpin on service destroy.
 - **Bounded preview retention** — the visible control panel retains at most one
-  engine used by its preview, without loading or warming it early. The lease is
-  released when the activity is destroyed; an old activity cannot release a
-  newer lease. Service pins and active ModelStore leases still take precedence,
-  and normal idle cleanup resumes after release. This is a RAM/latency trade-off,
-  not a promise that every first render will be fast.
+  engine used by its preview, without loading or warming it early. Selection is
+  reported after adaptive/manual fallback, so a Turbo pack that falls back to
+  Nano retains Nano rather than the missing Turbo engine. The lease is released
+  when the activity is destroyed; an old activity cannot release a newer lease.
+  Service pins and active ModelStore leases still take precedence, and normal
+  idle cleanup resumes after release. This is a RAM/latency trade-off, not a
+  promise that every first render will be fast.
 - Models without a service pin or preview lease are unloaded after about 30 s of
   silence (`onDone` → idle timer), and the 64 MB PCM LRU is trimmed at the same
   idle point. A pinned Nano or retained preview engine is the deliberate RAM
