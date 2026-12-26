@@ -97,15 +97,23 @@ class PrefetchEngineTest {
         return engine
     }
 
+    /**
+     * Both engines, as a real phone has them: the default voice of registry.json
+     * is a ViZipVoice one, while some cases force `Tier.PIPER`. Installing only
+     * piper-vi made every `speak(defaultVoice)` fall through a stand-in and made
+     * `prefetch` fail, which is what timed this file out.
+     */
     private fun install(store: ModelStore) {
         val file = File(tmp.root, "src-m.onnx").apply { writeText("x") }
-        store.register(
-            ModelStore.EngineSpec(
-                "piper-vi", "Apache-2.0", "test",
-                listOf(ModelStore.FileSpec("m.onnx", file.toURI().toURL().toString())),
-            ),
-        )
-        store.download("piper-vi")
+        for (id in listOf("vizipvoice", "piper-vi")) {
+            store.register(
+                ModelStore.EngineSpec(
+                    id, "Apache-2.0", "test",
+                    listOf(ModelStore.FileSpec("m.onnx", file.toURI().toURL().toString())),
+                ),
+            )
+            store.download(id)
+        }
     }
 
     private fun awaitTrue(what: String, timeoutMs: Long = 10_000, condition: () -> Boolean) {
@@ -251,11 +259,13 @@ class PrefetchEngineTest {
     @Test(timeout = 60_000)
     fun nanoFirstPieceIsShortenedAtClauseBoundary() {
         val engine = engine()
-        val nano = engine.voices().first { it.engine == "piper-vi" }
+        // registry.json has no piper-vi voices: Piper is the fast_engine of the
+        // Vietnamese ones, so the fast path is chosen by tier, not by engine id.
+        val fast = engine.defaultVoice
         val text = "Chúng ta cùng nhau đi dạo trong công viên vào buổi chiều hôm nay, " +
             "rồi ghé qua quán cà phê nhỏ ở góc phố để ngồi nghỉ chân một lát."
         val out = Recorder()
-        assertEquals(Outcome.DONE, engine.speak(text, nano, out))
+        assertEquals(Outcome.DONE, engine.speak(text, fast, out, tier = BatteryPolicy.Tier.PIPER))
         assertTrue(fake.chunkTexts.isNotEmpty())
         val first = fake.chunkTexts.first()
         assertTrue(
@@ -280,14 +290,14 @@ class PrefetchEngineTest {
     @Test(timeout = 60_000)
     fun nanoCommaFreeLongSentenceFirstPieceIsCutAtWordBoundary() {
         val engine = engine()
-        val nano = engine.voices().first { it.engine == "piper-vi" }
+        val fast = engine.defaultVoice
         val text = "Chúng tôi lên đường từ sáng sớm khi sương còn trắng phủ khắp các " +
             "con đường nhỏ dẫn lên núi cao và ai cũng hy vọng chuyến đi này sẽ " +
             "mang lại thật nhiều kỷ niệm đẹp cho cả nhóm."
         assertTrue("sentence must be long, is ${text.length}", text.length in 160..200)
         assertFalse("sentence must be comma-free", text.contains(','))
         val out = Recorder()
-        assertEquals(Outcome.DONE, engine.speak(text, nano, out))
+        assertEquals(Outcome.DONE, engine.speak(text, fast, out, tier = BatteryPolicy.Tier.PIPER))
         assertTrue(fake.chunkTexts.size >= 2)
         val first = fake.chunkTexts.first()
         assertTrue(
@@ -307,20 +317,21 @@ class PrefetchEngineTest {
     @Test(timeout = 60_000)
     fun nanoShortUtteranceKeepsSingleFirstChunk() {
         val engine = engine()
-        val nano = engine.voices().first { it.engine == "piper-vi" }
-        assertEquals(Outcome.DONE, engine.speak("Xin chào các bạn.", nano, Recorder()))
+        val fast = engine.defaultVoice
+        assertEquals(Outcome.DONE,
+            engine.speak("Xin chào các bạn.", fast, Recorder(), tier = BatteryPolicy.Tier.PIPER))
         assertEquals(1, fake.chunkTexts.size)
     }
 
     @Test(timeout = 60_000)
     fun autoCastReadsDialogueWithAnotherVoice() {
         val engine = engine()
-        val base = engine.voices().first { it.engine == "piper-vi" && it.entry.lang.startsWith("vi") }
+        val base = engine.voices().first { it.entry.lang.startsWith("vi") }
         val text = "Trời đã tối hẳn. \"Ai đó không?\" cô ấy thì thầm trong đêm."
         val out = Recorder()
         assertEquals(
             Outcome.DONE,
-            engine.speak(text, base, out, tier = com.vinext.voice.BatteryPolicy.Tier.PIPER, autoCast = true),
+            engine.speak(text, base, out, tier = BatteryPolicy.Tier.PIPER, autoCast = true),
         )
         val dialogueVoices = fake.chunkTexts.zip(fake.voiceIds)
             .filter { it.first.contains("ai đó", ignoreCase = true) }
