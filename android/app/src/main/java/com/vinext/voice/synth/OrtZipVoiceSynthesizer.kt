@@ -105,7 +105,7 @@ class OrtZipVoiceSynthesizer private constructor(
                                speed: Float): FloatArray {
         val shape = longArrayOf(1, ids.size.toLong())
         val promptShape = longArrayOf(1, promptIds.size.toLong())
-        OrtSupport.longs(ids.map { it.toLong() }.toLongArray(), *shape).use { tokens ->
+        return OrtSupport.longs(ids.map { it.toLong() }.toLongArray(), *shape).use { tokens ->
             OrtSupport.longs(promptIds.map { it.toLong() }.toLongArray(), *promptShape).use { prompt ->
                 OrtSupport.longs(longArrayOf(promptFrames.toLong())).use { promptLen ->
                     OrtSupport.floats(floatArrayOf(speed), 1).use { speedTensor ->
@@ -126,14 +126,14 @@ class OrtZipVoiceSynthesizer private constructor(
                            speech: FloatArray): FloatArray {
         val shape = longArrayOf(1, (condition.size / ZIPVOICE_FEAT_DIM).toLong(),
             ZIPVOICE_FEAT_DIM.toLong())
-        OrtSupport.floats(floatArrayOf(t), 1).use { time ->
+        return OrtSupport.floats(floatArrayOf(t), 1).use { time ->
             OrtSupport.floatsReusable(x, *shape).use { noise ->
                 OrtSupport.floatsReusable(condition, *shape).use { text ->
                     OrtSupport.floatsReusable(speech, *shape).use { prompt ->
                         OrtSupport.floats(floatArrayOf(guidance), 1).use { guide ->
                             val result = fmDecoder.run(
                                 mapOf(
-                                    "t" to time.tensor, "x" to noise.tensor,
+                                    "t" to time, "x" to noise.tensor,
                                     "text_condition" to text.tensor,
                                     "speech_condition" to prompt.tensor,
                                     "guidance_scale" to guide,

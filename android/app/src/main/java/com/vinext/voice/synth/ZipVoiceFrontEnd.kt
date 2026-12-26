@@ -46,7 +46,7 @@ object ZipVoiceFrontEnd {
 
     private fun buildMelBank(): Array<FloatArray> {
         val nyquist = SAMPLE_RATE / 2.0
-        val bins = FloatArray(BINS) { i -> (i * nyquist / (BINS - 1)).toFloat().toDouble() }
+        val bins = FloatArray(BINS) { i -> (i * nyquist / (BINS - 1)).toFloat() }
         val edges = DoubleArray(MEL_BINS + 2) { i ->
             melToHz(hzToMel(0.0) + (hzToMel(nyquist) - hzToMel(0.0)) * i / (MEL_BINS + 1))
         }

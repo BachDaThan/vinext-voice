@@ -204,7 +204,7 @@ object EngineCatalog {
                     name = f.name,
                     url = f.downloadUrl,
                     sha256 = f.sha256 ?: remote?.sha256,
-                    size = f.size ?: remote?.size,
+                    size = f.size ?: remote?.size ?: 0L,
                 )
             },
         )
