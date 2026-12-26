@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.rules.Timeout
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Collections
@@ -26,6 +27,13 @@ class PrefetchEngineTest {
 
     @get:Rule
     val tmp = TemporaryFolder()
+
+    /** A deadlock fails this test in 90 s and prints the stuck thread. */
+    @get:Rule
+    val hang = Timeout.builder()
+        .withTimeout(90, TimeUnit.SECONDS)
+        .withLookingForStuckThread(true)
+        .build()
 
     private val registry = VoiceRegistry.fromJson(TestIo.asset("voices/registry.json").readText())
 
@@ -260,8 +268,10 @@ class PrefetchEngineTest {
     fun nanoFirstPieceIsShortenedAtClauseBoundary() {
         val engine = engine()
         // registry.json has no piper-vi voices: Piper is the fast_engine of the
-        // Vietnamese ones, so the fast path is chosen by tier, not by engine id.
-        val fast = engine.defaultVoice
+        // Vietnamese ones, so the voice the fast path renders is the stand-in
+        // that voiceFor resolves, not a registry entry of its own.
+        val fast = engine.voiceFor(engine.defaultVoice, BatteryPolicy.Tier.PIPER, adaptive = false)!!
+        assertEquals("piper-vi", fast.engine)
         val text = "Chúng ta cùng nhau đi dạo trong công viên vào buổi chiều hôm nay, " +
             "rồi ghé qua quán cà phê nhỏ ở góc phố để ngồi nghỉ chân một lát."
         val out = Recorder()
@@ -290,7 +300,7 @@ class PrefetchEngineTest {
     @Test(timeout = 60_000)
     fun nanoCommaFreeLongSentenceFirstPieceIsCutAtWordBoundary() {
         val engine = engine()
-        val fast = engine.defaultVoice
+        val fast = engine.voiceFor(engine.defaultVoice, BatteryPolicy.Tier.PIPER, adaptive = false)!!
         val text = "Chúng tôi lên đường từ sáng sớm khi sương còn trắng phủ khắp các " +
             "con đường nhỏ dẫn lên núi cao và ai cũng hy vọng chuyến đi này sẽ " +
             "mang lại thật nhiều kỷ niệm đẹp cho cả nhóm."
@@ -317,7 +327,7 @@ class PrefetchEngineTest {
     @Test(timeout = 60_000)
     fun nanoShortUtteranceKeepsSingleFirstChunk() {
         val engine = engine()
-        val fast = engine.defaultVoice
+        val fast = engine.voiceFor(engine.defaultVoice, BatteryPolicy.Tier.PIPER, adaptive = false)!!
         assertEquals(Outcome.DONE,
             engine.speak("Xin chào các bạn.", fast, Recorder(), tier = BatteryPolicy.Tier.PIPER))
         assertEquals(1, fake.chunkTexts.size)

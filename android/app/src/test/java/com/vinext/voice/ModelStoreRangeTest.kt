@@ -10,7 +10,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.rules.Timeout
 import java.io.File
+import java.util.concurrent.TimeUnit
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -32,6 +34,13 @@ class ModelStoreRangeTest {
 
     @get:Rule
     val tmp = TemporaryFolder()
+
+    /** A deadlock fails this test in 90 s and prints the stuck thread. */
+    @get:Rule
+    val hang = Timeout.builder()
+        .withTimeout(90, TimeUnit.SECONDS)
+        .withLookingForStuckThread(true)
+        .build()
 
     private val payload = ByteArray(200_000) { i -> ((i * 31 + 7) % 251).toByte() }
     private val sha = sha256(payload)

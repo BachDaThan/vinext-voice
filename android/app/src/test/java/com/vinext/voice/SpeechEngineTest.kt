@@ -12,6 +12,7 @@ import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.rules.Timeout
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Collections
@@ -36,6 +37,13 @@ class SpeechEngineTest {
 
     @get:Rule
     val tmp = TemporaryFolder()
+
+    /** A deadlock fails this test in 90 s and prints the stuck thread. */
+    @get:Rule
+    val hang = Timeout.builder()
+        .withTimeout(90, TimeUnit.SECONDS)
+        .withLookingForStuckThread(true)
+        .build()
 
     /**
      * Stand-in for the fast engine. One "unit" per render, [HEAVY_UNITS] while

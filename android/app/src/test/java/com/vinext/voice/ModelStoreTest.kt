@@ -9,7 +9,9 @@ import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.rules.Timeout
 import java.io.File
+import java.util.concurrent.TimeUnit
 import java.net.URL
 
 /**
@@ -21,6 +23,13 @@ class ModelStoreTest {
 
     @get:Rule
     val tmp = TemporaryFolder()
+
+    /** A deadlock fails this test in 90 s and prints the stuck thread. */
+    @get:Rule
+    val hang = Timeout.builder()
+        .withTimeout(90, TimeUnit.SECONDS)
+        .withLookingForStuckThread(true)
+        .build()
 
     private fun fileUrl(file: File): String = file.toURI().toURL().toString()
 

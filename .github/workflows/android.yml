@@ -52,18 +52,22 @@ jobs:
       - name: Kotlin structural pre-gate (no compiler needed)
         run: python3 scripts/check_kotlin_structure.py
       - name: Unit tests (plain flavor)
-        # 15 minutes: the whole suite takes ~80 s. A timeout here means a test
-        # hung (deadlock/blocking I/O), and the Report step below names it.
-        timeout-minutes: 15
+        # 25 minutes: the whole suite takes ~80 s, so a timeout here means a
+        # test hung rather than that the runner is slow. The test classes that
+        # drive threads carry a 90 s Timeout rule that prints the stuck thread,
+        # and the Report step below names the last test that started.
+        timeout-minutes: 25
         run: gradle -p android testPlainDebugUnitTest --stacktrace 2>&1 | tee tests.log
       - name: Report
         if: failure()
         run: |
           tail -n 80 tests.log | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::error title=log::/'
-          # Whatever JUnit managed to write before the hang, test by test.
+          # Whatever JUnit managed to write before the hang: which classes ran,
+          # how long each took, and which tests they contained.
           find android/app/build/test-results -name '*.xml' 2>/dev/null | while read -r f; do
+            echo "== $f"; grep -o '<testsuite [^>]*' "$f" | head -1 || true
             grep -o '<testcase name="[^"]*"[^>]*' "$f" | head -50 || true
-          done
+          done | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::error title=junit-xml::/'
       - name: Assemble plain APK (no NDK required)
         run: gradle -p android assemblePlainDebug
       - name: Check that old Android versions have every call
