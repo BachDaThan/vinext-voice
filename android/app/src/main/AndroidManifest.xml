@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- ModelStore / EngineCatalog download engine weights over HTTPS when the
          user taps "download" in the control panel. -->
@@ -9,7 +10,10 @@
     <!-- Reading a long text with the screen off: a foreground service while
          speaking (ReadingState), awake until the sentence is rendered. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Reading aloud keeps a mediaPlayback service (ReadingState). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Model downloads run as a WorkManager data-sync service
+         (ModelDownloadWorker) so they survive the user leaving the app. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -50,6 +54,21 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- WorkManager starts this service when ModelDownloadWorker calls
+             setForegroundAsync(). The library declares the node but no
+             foregroundServiceType, and since Android 14 (API 34) a data-sync
+             foreground service without one throws
+             MissingForegroundServiceTypeException - on SM-M515F that crashed
+             the app mid-download. tools:node="merge" adds the type to the
+             library's declaration instead of replacing it, so the exported
+             flag and the rest of WorkManager's attributes stay intact.
+             All foreground work in this app is data sync; a future
+             mediaProcessing worker would need its own type here. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
 
         <service
             android:name="com.vinext.voice.VinextVoiceService"
