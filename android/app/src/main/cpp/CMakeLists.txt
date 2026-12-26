@@ -27,8 +27,7 @@ add_library(vinext_voice_sdk SHARED
     targets/voice_sdk/vxs_hdc_two_stage.c
     core/smt.c
     core/vericode.c
-    core/smt.c
-    core/vericode.cert.c
+    core/vericode_cert.c
     ai_train/hdc.c
     security/sha3.c
     security/pq_sig.c

@@ -78,6 +78,33 @@ class CiWorkflowTest(unittest.TestCase):
         for name in names:
             self.assertTrue((assets / name).is_file(), f"the APK gate wants {name}")
 
+    def test_cmake_builds_exactly_the_sources_the_host_test_compiles(self):
+        # These two lists drifted apart once: CMakeLists asked for
+        # core/vericode.cert.c (a file that never existed, the vendored one is
+        # core/vericode_cert.c) and listed smt.c/vericode.c twice, so only the
+        # NDK job could see it. The host script is the one list we can run here.
+        cpp = REPO / "android" / "app" / "src" / "main" / "cpp"
+        cmake = (cpp / "CMakeLists.txt").read_text(encoding="utf-8")
+        block = re.search(r"add_library\(vinext_voice_sdk SHARED(.*?)\n\)", cmake, re.S)
+        self.assertIsNotNone(block, "the SDK target is gone")
+        listed = [line.strip() for line in block.group(1).splitlines()
+                  if line.strip() and not line.strip().startswith("#")]
+        self.assertTrue(listed, "the target lists no source")
+        for name in listed:
+            self.assertTrue((cpp / name).is_file(), f"CMakeLists.txt lists missing {name}")
+            self.assertEqual(1, listed.count(name), f"{name} is listed twice")
+
+        host = (REPO / "scripts" / "host_test_voice_sdk.sh").read_text(encoding="utf-8")
+        array = re.search(r"^SDK_SOURCES=\((.*?)^\)", host, re.S | re.M)
+        self.assertIsNotNone(array, "the host test lost its source list")
+        compiled = {line.split("$CPP/")[-1].strip('"') for line in array.group(1).splitlines()
+                    if "$CPP/" in line}
+        # vinext_jni.c is deliberately not linked into the .so: the host script
+        # syntax-checks it against the stub jni.h instead (see the README).
+        self.assertEqual(set(listed) - {"vinext_jni.c"}, compiled,
+                         "the host test and the NDK build compile different C files")
+        self.assertIn("-c \"$CPP/vinext_jni.c\"", host.replace("\\n", "\n"))
+
     def test_native_core_is_opt_in_and_gpl_is_never_built(self):
         # -PwithNativeCore is the only thing that puts our .so in a CI APK, and
         # the GPL-3 espeak flavor must never be built (LICENSES.md §5).
