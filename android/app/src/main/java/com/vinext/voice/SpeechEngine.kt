@@ -368,7 +368,8 @@ class SpeechEngine(
 
     /** `piper-vi:<speaker>` from a pin or pack still names the one fast speaker. */
     private fun soloSpeech(id: String?): SpeechVoice? {
-        val engine = id?.substringBefore(':')?.takeIf { it.isNotEmpty() } ?: return null
+        if (id == null || !id.contains(':')) return null
+        val engine = id.substringBefore(':').takeIf { it.isNotEmpty() } ?: return null
         val solo = registry.soloVoice(engine) ?: return null
         return SpeechVoice(solo, VoiceDsp())
     }

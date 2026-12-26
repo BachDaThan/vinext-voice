@@ -170,7 +170,7 @@ class VoiceRegistry private constructor(private val root: JSONObject) {
         val spec = root.optJSONObject("engines")?.optJSONObject(engineId) ?: return null
         val key = spec.optString("default_voice").takeIf { it.isNotEmpty() } ?: return null
         byId["$engineId:$key"]?.let { return it }
-        return solo[id + key] ?: RegistryVoice(
+        return solo[engineId + key] ?: RegistryVoice(
             id = "$engineId:$key",
             engine = engineId,
             name = key,
@@ -188,7 +188,7 @@ class VoiceRegistry private constructor(private val root: JSONObject) {
         ).also { solo[engineId + key] = it }
     }
 
-    private val solo = HashMap<String, RegistryVoice>()
+    private val solo = java.util.concurrent.ConcurrentHashMap<String, RegistryVoice>()
 
     /** The raw registry JSON for [Router] (copy — Router must not mutate). */
     fun jsonForRouting(): JSONObject = JSONObject(root.toString())
