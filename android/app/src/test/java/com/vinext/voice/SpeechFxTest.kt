@@ -140,12 +140,14 @@ class SpeechFxTest {
         install("vizipvoice")
         val coloured = say(engine.defaultVoice, REVERB)
         val plain = say(engine.defaultVoice)
-        // Each chunk is coloured on its own (a fresh processor per chunk), so
-        // compare the FIRST chunk, whose length comes from the plan rather
-        // than from a guess about Tone's pieces.
+        // Tone emits two pieces of 9,000 samples per chunk; the engine colours
+        // exactly those bytes and appends the planned pause afterwards as
+        // silence, uncoloured - so the comparison stops at the model's output.
         val chunks = SpeechPlan.of(spoken).size
-        assertEquals("the line splits evenly", 0, plain.pcm.size() % chunks)
-        val chunkBytes = plain.pcm.size() / chunks
+        assertEquals("one chunk for one short line", 1, chunks)
+        val chunkBytes = 2 * 9_000 * 2
+        assertTrue("the pause is appended after the model output",
+            plain.pcm.size() > chunkBytes)
         // The rate the engine really colours at: vizipvoice runs at 24 kHz.
         val rate = engine.baseSampleRate("vizipvoice")
         val plainChunk = plain.pcm.toByteArray().copyOf(chunkBytes)

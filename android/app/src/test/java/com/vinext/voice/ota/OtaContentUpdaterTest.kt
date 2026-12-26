@@ -117,8 +117,10 @@ class OtaContentUpdaterTest {
         // The Settings button forces a check regardless of the window.
         assertEquals(OtaContentUpdater.Outcome.UPDATED, ota.update(force = true, now = now + 60_000).outcome)
         // After six hours the automatic check runs again.
+        // The window runs from the last check, and the forced one above was
+        // a check: six hours later counts from there.
         assertEquals(OtaContentUpdater.Outcome.UPDATED,
-            ota.update(now = now + OtaContentUpdater.WINDOW_MS + 1).outcome)
+            ota.update(now = now + 60_000 + OtaContentUpdater.WINDOW_MS + 1).outcome)
     }
 
     @Test
