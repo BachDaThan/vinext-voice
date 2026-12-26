@@ -6,6 +6,7 @@ import com.vinext.voice.SpeechFx.BRIGHT
 import com.vinext.voice.SpeechFx.RADIO
 import com.vinext.voice.SpeechFx.REVERB
 import com.vinext.voice.synth.Pcm
+import com.vinext.voice.synth.StreamingVoiceFx
 import com.vinext.voice.synth.VoiceDsp
 import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals
@@ -156,6 +157,29 @@ class SpeechFxTest {
         }
         assertArrayEquals(coloured.pcm.toByteArray(), say(engine.defaultVoice, REVERB).pcm.toByteArray())
         assertEquals("the plain and coloured versions share one render", 1, renders)
+    }
+
+    /**
+     * The engine promises that a streamed colour equals the offline one
+     * ([StreamingVoiceFx]'s block-invariance). Test the processor itself as
+     * well, so a mismatch says whether the filter or the engine's chunk
+     * plumbing is wrong: no clipping here, so the offline gain stays 1.0.
+     */
+    @Test
+    fun theStreamingProcessorMatchesTheOfflineColour() {
+        val rate = 24_000
+        val quiet = FloatArray(9_000) { i -> if (i == 77) Float.NaN else 0.2f * sin(i * 0.11f) }
+        val offline = VoiceDsp(reverbMix = 0.30).colour(quiet.copyOf(), rate)
+        val fx = StreamingVoiceFx.create(VoiceDsp(reverbMix = 0.30), rate)!!
+        val streamed = FloatArray(quiet.size)
+        for (at in 0 until quiet.size step 2_400) {
+            val end = minOf(at + 2_400, quiet.size)
+            fx.process(quiet.copyOfRange(at, end)).copyInto(streamed, at)
+        }
+        fx.close()
+        val worst = offline.indices.maxByOrNull { abs(offline[it] - streamed[it]) }!!
+        assertEquals("worst sample $worst", offline[worst].toDouble(), streamed[worst].toDouble(), 1e-6)
+        assertArrayEquals(Pcm.toPcm16(offline), Pcm.toPcm16(streamed))
     }
 
     /** The first time and from the cache: the same bytes, for plain and coloured voices. */

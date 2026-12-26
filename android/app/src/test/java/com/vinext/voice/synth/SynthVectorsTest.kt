@@ -73,13 +73,18 @@ class SynthVectorsTest {
 
     @Test
     fun theVietnameseVoicesMatchTheNewEngines() {
-        // Piper-Vi is a single speaker: exactly one registry voice may claim it
-        // and it must name the file the model package ships.
-        val registry = TestIo.assetJson("voices/registry.json").getJSONArray("voices")
-        val vi = (0 until registry.length()).map { registry.getJSONObject(it) }
-            .filter { it.getString("engine") == "piper-vi" }
-        assertEquals("one Piper voice", 1, vi.size)
-        assertEquals("vais1000", vi[0].getString("voice"))
+        // Piper-Vi is a single speaker, declared once in `engines` (its
+        // default_voice and the file the package ships) rather than repeated
+        // as a row of `voices`.
+        val root = TestIo.assetJson("voices/registry.json")
+        val registry = root.getJSONArray("voices")
+        val piper = root.getJSONObject("engines").getJSONObject("piper-vi")
+        assertEquals("vais1000", piper.getString("default_voice"))
+        assertTrue(piper.getString("model_path"),
+            piper.getString("model_path").endsWith("vi_VN-vais1000-medium.onnx"))
+        assertEquals("no piper-vi row in voices", 0,
+            (0 until registry.length()).map { registry.getJSONObject(it) }
+                .count { it.getString("engine") == "piper-vi" })
 
         // The 33 clone-capable voices share the model's 30 prompts, and every
         // one of them declares a valid preset index.

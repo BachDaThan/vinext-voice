@@ -161,11 +161,26 @@ object OtaManifest {
     /** A registry must still be a registry: engines, voices, licenses, defaults. */
     fun validateRegistry(data: ByteArray, allowedEngines: Collection<String>) {
         val root = json("voices/registry.json", data)
-        val engines = root.optJSONArray("engines") ?: throw Rejected("registry has no engines")
-        if (engines.length() == 0) throw Rejected("registry has no engines")
-        for (i in 0 until engines.length()) {
-            val engine = engines.optJSONObject(i) ?: continue
-            val id = engine.optString("id")
+        // 11.0 spells `engines` as an object keyed by engine id (repo,
+        // license, sample_rate, default_voice); older registries used an
+        // array of {id, license}. Both are held to the same rules, so a
+        // registry is never rejected (or accepted) because of its shape.
+        val listed = ArrayList<Pair<String, JSONObject>>()
+        root.optJSONArray("engines")?.let { array ->
+            for (i in 0 until array.length()) {
+                val engine = array.optJSONObject(i) ?: continue
+                listed += engine.optString("id") to engine
+            }
+        }
+        root.optJSONObject("engines")?.let { map ->
+            val keys = map.keys()
+            while (keys.hasNext()) {
+                val id = keys.next()
+                listed += id to (map.optJSONObject(id) ?: JSONObject())
+            }
+        }
+        if (listed.isEmpty()) throw Rejected("registry has no engines")
+        for ((id, engine) in listed) {
             if (id !in allowedEngines) throw Rejected("registry engine '$id' is not installed")
             val license = engine.optString("license")
             if (license !in LICENSES) throw Rejected("engine '$id' license '$license' is not allowed")
