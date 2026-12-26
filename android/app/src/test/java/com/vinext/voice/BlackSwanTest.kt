@@ -11,6 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.rules.Timeout
 import java.io.File
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CountDownLatch
@@ -30,6 +31,13 @@ class BlackSwanTest {
 
     @get:Rule
     val tmp = TemporaryFolder()
+
+    /** A deadlock here used to be invisible: CI only saw "no output". */
+    @get:Rule
+    val hang = Timeout.builder()
+        .withTimeout(90, TimeUnit.SECONDS)
+        .withLookingForStuckThread(true)
+        .build()
 
     private val registry = VoiceRegistry.fromJson(TestIo.asset("voices/registry.json").readText())
 
@@ -200,7 +208,7 @@ class BlackSwanTest {
     @Test
     fun theModelGoesAfterSilenceAndNotBefore() {
         val e = engine(idleMillis = 150)
-        install(e.store, "piper-vi")
+        install(e.store, "vizipvoice")
         val idle = AtomicInteger()
         val listener: () -> Unit = { idle.incrementAndGet() }
         e.addIdleListener(listener)
@@ -330,19 +338,19 @@ class BlackSwanTest {
     fun anOlderPackIsReplaced() {
         val e = engine()
         val old = File(tmp.root, "old.json").apply {
-            writeText("""{"voices":[{"id":"pack_daily_an_nam_000","name":"An Nam","lang":"vi","engine":"piper-vi","base_voice":"Adam","dsp":{}}]}""")
+            writeText("""{"voices":[{"id":"pack_daily_an_nam_000","name":"An Nam","lang":"vi","engine":"vizipvoice","base_voice":"adam_bua","dsp":{}}]}""")
         }
         e.store.register(
             ModelStore.EngineSpec("pack_daily", "MIT", "t", listOf(ModelStore.FileSpec("pack_daily.json", old.toURI().toURL().toString()))),
         )
         e.store.download("pack_daily")
         val pack = registry.packs.first { it.id == "pack_daily" }
-        assertEquals("still usable", "Adam", e.voice("pack_daily_an_nam_000")!!.entry.voice)
+        assertEquals("still usable", "adam_bua", e.voice("pack_daily_an_nam_000")!!.entry.voice)
         assertTrue(e.outdated(pack))
         e.download("pack_daily")
         waitFor { !e.downloading("pack_daily") }
         assertFalse(e.outdated(pack))
-        assertEquals(90 + pack.count, e.voices().size)
+        assertEquals(87 + pack.count, e.voices().size)
     }
 
     // ------------------------------------------------ 4: seeds at the edge
