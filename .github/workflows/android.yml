@@ -131,10 +131,14 @@ jobs:
       - name: Report a failed native build
         if: failure()
         run: |
-          # CMake/NDK errors are otherwise invisible: this job had no reporter
-          # and its log archive is what the annotation pipeline reads.
+          # CMake/NDK errors are otherwise invisible: this job had no reporter,
+          # and its log archive is what the annotation pipeline reads. A plain
+          # `tail` is not enough - a Gradle stack trace is longer than the
+          # annotation limit - so print the cause lines and a little context.
           for f in native-apk.log native-release.log; do
-            [ -f "$f" ] && tail -n 60 "$f" | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::error title='"$f"'::/' || true
+            [ -f "$f" ] || continue
+            { grep -nE "C/C\+\+:|error:|CMake Error|ninja: build stopped|What went wrong|Execution failed for task|^e: |Unresolved|undefined reference" -A 4 "$f" | head -n 60 || true
+            } | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::error title='"$f"'::/'
           done
       - name: Verify the native core is inside the APK
         run: |
