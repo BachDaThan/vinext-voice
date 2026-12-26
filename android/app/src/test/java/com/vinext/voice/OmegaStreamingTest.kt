@@ -167,7 +167,8 @@ class OmegaStreamingTest {
         val licenses = EngineCatalog.ENGINES.associateWith { EnginePins.of(it).license }
         assertEquals(mapOf("piper-vi" to "MIT", "vizipvoice" to "Apache-2.0", "kokoro" to "Apache-2.0"),
             licenses)
-        fun urls(id: String) = EngineCatalog.files(id, registry.voices).mapNotNull { it.url }
+        // A pinned file carries no explicit url: the Hub one is derived.
+        fun urls(id: String) = EngineCatalog.files(id, registry.voices).map { it.downloadUrl }
         assertEquals(
             "https://huggingface.co/rhasspy/piper-voices/resolve/main/" +
                 "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",

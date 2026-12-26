@@ -306,7 +306,8 @@ class SpeechEngineTest {
             Outcome.STOPPED,
             g.speak("Câu này chưa từng đọc.", g.defaultVoice, Recorder(), stopped = { stop }),
         )
-        assertTrue("stopped after ${fast.units}", fast.units <= 2)
+        // The render in flight finishes; no further chunk starts.
+        assertTrue("stopped after ${fast.units} units of one chunk", fast.units <= HEAVY_UNITS)
     }
 
     @Test

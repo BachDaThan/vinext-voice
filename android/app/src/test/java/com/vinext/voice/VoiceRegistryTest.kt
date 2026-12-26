@@ -68,8 +68,15 @@ class VoiceRegistryTest {
 
     @Test
     fun enums() {
+        // 11.0: piper-vi is a one-speaker fast engine declared in `engines`
+        // (repo, model_path, default_voice) and has no rows in `voices`; its
+        // speaker is the solo voice the stand-in and the warm-up fall back to.
         val engines = registry.voices.map { it.engine }.toSet()
-        assertEquals(setOf("vizipvoice", "piper-vi", "kokoro"), engines)
+        assertEquals(setOf("vizipvoice", "kokoro"), engines)
+        assertNotNull("the fast engine has its one speaker", registry.soloVoice("piper-vi"))
+        assertEquals("piper-vi:vais1000", registry.soloVoice("piper-vi")!!.id)
+        assertTrue("an engine with a catalogue answers from it",
+            registry.soloVoice("vizipvoice") == null)
         assertTrue(registry.voices.all { it.gender in setOf("male", "female") })
         assertTrue(registry.voices.all { it.license.isNotBlank() })
         assertTrue(registry.voices.all { it.lang.isNotBlank() })
@@ -85,7 +92,7 @@ class VoiceRegistryTest {
         assertTrue("gender feature expected", "gender_female" in features)
         assertEquals("vi", sample.locale.language)
         assertEquals("VN", sample.locale.country)
-        assertTrue(sample.platformName.contains("vieneu"))
+        assertTrue(sample.platformName.contains("vizipvoice"))
         assertTrue(sample.platformName.contains(if (sample.gender == "female") "Nữ" else "Nam"))
         assertTrue(sample.copy(age = "child").platformName.contains("Trẻ em"))
     }

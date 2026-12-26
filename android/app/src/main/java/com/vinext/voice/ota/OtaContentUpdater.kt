@@ -87,7 +87,12 @@ class OtaContentUpdater(
      * this runs on a phone whose owner is probably reading a book.
      */
     fun update(force: Boolean = false, now: Long = clock()): Result {
-        if (!force && now - lastCheckAt() < WINDOW_MS) {
+        // A missing stamp means "never checked" - a fresh install must look
+        // now, whatever the clock says. (Treating it as 0 made every check on
+        // a test clock at 0 silently skip, and would do the same on a phone
+        // whose clock is wrong.)
+        val lastAt = lastCheckAt()
+        if (!force && lastAt != null && now - lastAt < WINDOW_MS) {
             return Result(Outcome.SKIPPED, "Đã kiểm tra trong 6 giờ qua").also(last::set)
         }
         writeStamp(now)
@@ -191,11 +196,11 @@ class OtaContentUpdater(
         return Result(Outcome.OFFLINE, message)
     }
 
-    private fun lastCheckAt(): Long =
+    private fun lastCheckAt(): Long? =
         try {
-            stamp.readText().trim().toLongOrNull() ?: 0L
+            stamp.readText().trim().toLongOrNull()
         } catch (e: Exception) {
-            0L
+            null
         }
 
     private fun writeStamp(now: Long) {

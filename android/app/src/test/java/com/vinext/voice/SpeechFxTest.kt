@@ -141,7 +141,19 @@ class SpeechFxTest {
         val expected = Pcm.toPcm16(
             VoiceDsp(reverbMix = 0.30).colour(Pcm.fromPcm16(plainChunk), 48_000),
         )
-        assertArrayEquals(expected, coloured.pcm.toByteArray().copyOf(expected.size))
+        // The streamed colour must equal the offline one sample for sample.
+        // Until it does, say where and by how much instead of a bare index.
+        val got = coloured.pcm.toByteArray().copyOf(expected.size)
+        if (!expected.contentEquals(got)) {
+            val diffs = expected.indices.zip(got.toList())
+                .filter { (i, b) -> expected[i] != b }
+                .take(6)
+                .joinToString { (i, b) -> "[$i] ${expected[i]} vs $b" }
+            org.junit.Assert.fail(
+                "streamed colour differs: plain=${plain.pcm.size()}B " +
+                    "coloured=${coloured.pcm.size()}B first: $diffs",
+            )
+        }
         assertArrayEquals(coloured.pcm.toByteArray(), say(engine.defaultVoice, REVERB).pcm.toByteArray())
         assertEquals("the plain and coloured versions share one render", 1, renders)
     }

@@ -92,10 +92,12 @@ class EnginePinsTest {
             for (i in 0 until files.length()) {
                 val entry = files.getJSONObject(i)
                 val pinned = engine.files.single { it.path == entry.getString("path") }
-                assertEquals("${engine.id}/${pinned.name}", entry.opt("size")?.let { (it as Number).toLong() },
-                    pinned.size)
-                assertEquals("${engine.id}/${pinned.name}", entry.optString("sha256").ifEmpty { null },
-                    pinned.sha256)
+                // The manifest writes JSON null for "not weighed yet"; opt()
+                // returns JSONObject.NULL, which is not a Number.
+                val pythonSize = if (entry.isNull("size")) null else entry.getLong("size")
+                assertEquals("${engine.id}/${pinned.name}", pythonSize, pinned.size)
+                val pythonSha = if (entry.isNull("sha256")) null else entry.getString("sha256")
+                assertEquals("${engine.id}/${pinned.name}", pythonSha, pinned.sha256)
             }
         }
         val vocoder = engines.getJSONObject("vizipvoice").getJSONArray("support")
