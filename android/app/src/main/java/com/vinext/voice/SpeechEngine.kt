@@ -9,16 +9,15 @@ import com.vinext.voice.EngineCatalog.PIPER
 import com.vinext.voice.EngineCatalog.VIZIPVOICE
 import com.vinext.voice.g2p.IntlG2p
 import com.vinext.voice.g2p.SyllableTableG2p
-import com.vinext.voice.synth.KokoroSynthesizer
 import com.vinext.voice.synth.CharTokenizer
 import com.vinext.voice.synth.CloneStore
+import com.vinext.voice.synth.KokoroSynthesizer
 import com.vinext.voice.synth.OrtPiperSynthesizer
 import com.vinext.voice.synth.OrtZipVoiceSynthesizer
 import com.vinext.voice.synth.Pcm
 import com.vinext.voice.synth.StreamingVoiceFx
 import com.vinext.voice.synth.VoiceDsp
 import com.vinext.voice.synth.ZipVoiceVoices
-import com.vinext.voice.synth.VoiceDsp
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File

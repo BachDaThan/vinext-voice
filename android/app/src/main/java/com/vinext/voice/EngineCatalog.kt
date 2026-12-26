@@ -42,8 +42,8 @@ object EngineCatalog {
      * nothing downloads them any more.
      */
     private val LEGACY: Map<String, String> = mapOf(
-        "vizipvoice" to VIZIPVOICE,
-        "piper-vi" to PIPER,
+        "vieneu-turbo" to VIZIPVOICE,
+        "vieneu-nano" to PIPER,
     )
 
     fun migrateEngineId(engineId: String): String = LEGACY[engineId] ?: engineId
@@ -91,6 +91,36 @@ object EngineCatalog {
         if (engine.id != KOKORO) return pinned + support
         return pinned + support + voices.filter { it.engine == KOKORO }
             .map { RepoFile(KOKORO_REPO, "voices/${it.voice}.bin") }
+    }
+
+    /**
+     * A pin may name a **directory** (`voices` for the 30 ViZipVoice prompts):
+     * the Hub has no single URL for a directory, so the pin is expanded through
+     * the repo listing into one entry per real file. A pin with an extension is
+     * already a file and is returned as-is.
+     */
+    fun expand(files: List<RepoFile>, listing: (Repo) -> List<RemoteFile>): List<RepoFile> {
+        val out = ArrayList<RepoFile>(files.size)
+        for (file in files) {
+            val isDirectory = !file.path.substringAfterLast('/').contains('.')
+            if (!isDirectory || file.url != null) {
+                out += file
+                continue
+            }
+            val prefix = file.path.trimEnd('/') + "/"
+            val children = try {
+                listing(file.repo).filter { it.path.startsWith(prefix) }
+            } catch (e: IOException) {
+                // Fail closed: a directory we cannot enumerate is an error, not
+                // "download nothing and pretend".
+                throw IOException("${file.repo.id} has no listing for $prefix", e)
+            }
+            if (children.isEmpty()) throw IOException("${file.repo.id} has no files under $prefix")
+            for (child in children.sortedBy { it.path }) {
+                out += RepoFile(file.repo, child.path, child.size, child.sha256)
+            }
+        }
+        return out
     }
 
     /** Where the voice packs of registry.json live. */
@@ -156,16 +186,18 @@ object EngineCatalog {
         list: (Repo) -> List<RemoteFile> = ::listFiles,
     ): ModelStore.EngineSpec {
         val id = migrateEngineId(engineId)
-        val files = files(id, registry.voices)
-        val listings = files.filter { it.url == null }.map { it.repo }.distinct()
-            .associateWith { repo -> list(repo).associateBy { it.path } }
+        val listings = HashMap<Repo, Map<String, RemoteFile>>()
+        fun listing(repo: Repo): List<RemoteFile> =
+            listings.getOrPut(repo) { list(repo).associateBy { it.path } }.values.toList()
+        val files = expand(files(id, registry.voices), ::listing)
+        val byPath = listings
         return ModelStore.EngineSpec(
             id = id,
             license = registry.enginesLicense(id).orEmpty(),
             repoId = EnginePins.of(id).repo,
             files = files.map { f ->
                 val remote = if (f.url != null) null else {
-                    listings.getValue(f.repo)[f.path.trimEnd('/')]
+                    byPath[f.repo]?.get(f.path.trimEnd('/'))
                         ?: throw IOException("${f.repo.id} has no ${f.path}")
                 }
                 ModelStore.FileSpec(

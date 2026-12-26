@@ -329,14 +329,14 @@ assert not bad, f"QC thất bại: {bad[:3]}"
 report["qc"] = {"files": len(qc_rows),
                 "median_seconds": sorted(r["seconds"] for r in qc_rows)[len(qc_rows) // 2]}
 
-# 5b) Test: phải >= 132 test xanh (license-guard + registry parity nằm trong đó)
+# 5b) Test: phải >= 187 test xanh (license-guard + registry parity nằm trong đó)
 tests = run(PY, "-m", "unittest", "discover", "-s", "tests", "-v",
             cwd=REPO, capture_output=True, text=True)
 tail = (tests.stderr or "") + (tests.stdout or "")
 ran = [l for l in tail.splitlines() if l.startswith("Ran ")]
 print(tail[-3000:])
 assert tests.returncode == 0, "Test đỏ — không push"
-assert ran and int(ran[-1].split()[1]) >= 132, f"chỉ chạy {ran} test"
+assert ran and int(ran[-1].split()[1]) >= 187, f"chỉ chạy {ran} test"
 
 # 5c) gen_packs.py phải tất định: chạy lại, không được đổi một byte nào
 run(PY, REPO / "scripts/gen_packs.py", cwd=REPO)

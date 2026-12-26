@@ -1,149 +1,52 @@
 #!/usr/bin/env python3
-"""ViZipVoice (ZipVoice NAR) inference in pure NumPy + onnxruntime.
+"""ViZipVoice on ONNX Runtime — the Vietnamese quality engine (Apache-2.0).
 
-The pipeline is exactly the reference one (k2-fsa/sherpa-onnx
-``scripts/zipvoice/zh-en/test_onnx.py``, mirrored by ViZipvoice's Gradio app),
-only rearranged so it can run on a phone or a Kaggle CPU:
+Three graphs, exactly the reference pipeline:
 
-    text  -> tokens (tokens.txt, char level)
-    prompt wav (3–8 s) -> 100-bin log-mel (n_fft 1024, hop 256, hann, centre)
-    text_encoder(tokens, prompt_tokens, prompt_len, speed) -> text_condition
-    x ~ N(0, 1) of the same shape as text_condition
-    repeat 4–8 Euler steps:  x += fm_decoder(t, x, text_cond, speech_cond, g) * dt
-    drop the prompt frames, x *= 10, transpose -> mel (1, 100, T)
-    vocos_24khz.onnx(mel) -> (mag, cos, sin) -> complex STFT -> ISTFT -> 24 kHz
+    text_encoder.int8.onnx  (tokens, prompt_tokens, prompt_features_len, speed)
+        -> text_condition (1, T, 100)
+    fm_decoder.int8.onnx    (t, x, text_condition, speech_condition, guidance)
+        -> velocity; x += v*dt over t_shift-warped Euler steps (4-8)
+    vocos_24khz.onnx        (1, 100, T) -> (mag, cos, sin) -> ISTFT -> 24 kHz
 
-Why it is fast (the whole point of this engine)
----------------------------------------------
-ZipVoice is Non-Autoregressive: a fixed number of grid steps (4–8 here) replace
-the token-by-token loop of the old ``vieneu-turbo`` engine. On a Snapdragon 730
-that is the difference between ~16 s and well under a second per sentence.
+Non-autoregressive: the cost is the step count, not the sentence length. That is
+what replaced the old engine's 16-22 s per sentence on a Snapdragon 730.
 
-Zero-shot cloning
------------------
-Any 3–8 s clip plus its transcript becomes ``(prompt_features, prompt_tokens)``
-— no fine-tuning, no extra weights. `VoicePreset.from_audio` validates the clip
-(duration, sample rate, silence, clipping) before it is used, because a bad
-prompt is the only way this engine produces garbage.
-
-Everything is optional at import time: without onnxruntime or without the
-weights the class raises a clear [EngineUnavailable] instead of silently
-degrading.
+The DSP front-end lives in `scripts/vizipvoice_features.py` and the reference
+clip type in `scripts/voice_preset.py`; both are re-exported here so callers keep
+one import (`from scripts.vizipvoice_engine import VoicePreset, log_mel`).
 """
 from __future__ import annotations
 
-import json
+import argparse
 import sys
-import wave
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 
+from scripts.vizipvoice_features import (  # noqa: F401  (re-exported)
+    FEAT_SCALE,
+    HOP,
+    MEL_BINS,
+    N_FFT,
+    SAMPLE_RATE,
+    istft,
+    log_mel,
+    mel_filterbank,
+    resample,
+    stft_mag,
+    trim_silence,
+    write_wav,
+)
+from scripts.voice_preset import MAX_SECONDS, MIN_SECONDS, VoicePreset  # noqa: F401
+
 REPO = Path(__file__).resolve().parents[1]
-SAMPLE_RATE = 24_000
-N_FFT = 1024
-HOP = 256
-MEL_BINS = 100
-FEAT_SCALE = 0.1
-FMIN, FMAX = 0.0, SAMPLE_RATE / 2
 
 
 class EngineUnavailable(RuntimeError):
-    """onnxruntime or the ViZipVoice weights are missing / unusable."""
+    """Weights or onnxruntime are missing; the caller falls back to Piper-Vi."""
 
-
-# --------------------------------------------------------------------- front-end
-
-def mel_filterbank(sr: int = SAMPLE_RATE, n_fft: int = N_FFT,
-                   bins: int = MEL_BINS, fmin: float = FMIN,
-                   fmax: float = FMAX) -> np.ndarray:
-    """(bins, n_fft/2+1) triangular filters, Kaldi `is_librosa` mel formula.
-
-    Kaldi's ``is_librosa`` option selects ``mel = 2595·log10(1 + f/700)`` (the
-    classic HTK curve), ``use_slaney_mel_scale=False`` keeps the triangles
-    unnormalised and ``norm=""`` disables the Slaney area factor — the three
-    settings the reference script passes to kaldi_native_fbank.
-    """
-    def hz_to_mel(f):
-        return 2595.0 * np.log10(1.0 + np.asarray(f, dtype=np.float64) / 700.0)
-
-    def mel_to_hz(m):
-        return 700.0 * (10.0 ** (np.asarray(m, dtype=np.float64) / 2595.0) - 1.0)
-
-    freqs = np.linspace(0.0, sr / 2.0, n_fft // 2 + 1)
-    mels = np.linspace(hz_to_mel(fmin), hz_to_mel(fmax), bins + 2)
-    hz = mel_to_hz(mels)
-    bank = np.zeros((bins, freqs.size), dtype=np.float64)
-    for i in range(bins):
-        lo, mid, hi = hz[i], hz[i + 1], hz[i + 2]
-        left = (freqs - lo) / max(mid - lo, 1e-9)
-        right = (hi - freqs) / max(hi - mid, 1e-9)
-        bank[i] = np.maximum(0.0, np.minimum(left, right))
-    return bank
-
-
-def stft_mag(x: np.ndarray, n_fft: int = N_FFT, hop: int = HOP) -> np.ndarray:
-    """(frames, n_fft/2+1) magnitude of a centred, hann-windowed STFT."""
-    x = np.asarray(x, dtype=np.float64)
-    if x.size < n_fft:
-        x = np.pad(x, (0, n_fft - x.size))
-    pad = n_fft // 2
-    x = np.pad(x, (pad, pad), mode="reflect" if x.size > pad else "constant")
-    window = np.hanning(n_fft + 1)[:-1]
-    frames = 1 + (x.size - n_fft) // hop
-    idx = np.arange(n_fft)[None, :] + hop * np.arange(frames)[:, None]
-    spec = np.fft.rfft(x[idx] * window[None, :], axis=1)
-    return np.abs(spec).astype(np.float32)
-
-
-def log_mel(wav: np.ndarray, sr: int = SAMPLE_RATE,
-            bank: Optional[np.ndarray] = None) -> np.ndarray:
-    """(frames, 100) log-mel features, already scaled by FEAT_SCALE."""
-    if sr != SAMPLE_RATE:
-        wav = resample(wav, sr, SAMPLE_RATE)
-        sr = SAMPLE_RATE
-    mag = stft_mag(wav)
-    bank = mel_filterbank() if bank is None else bank
-    mel = mag.astype(np.float64) @ bank.T
-    return (np.log(mel + 1e-10) * FEAT_SCALE).astype(np.float32)
-
-
-def resample(x: np.ndarray, sr_in: int, sr_out: int) -> np.ndarray:
-    """Linear resampling good enough for a 3–8 s prompt (no extra dependency)."""
-    x = np.asarray(x, dtype=np.float64)
-    if sr_in == sr_out or x.size == 0:
-        return x
-    try:  # soxr is in requirements.txt for the render path
-        import soxr  # type: ignore
-
-        return np.asarray(soxr.resample(x, sr_in, sr_out), dtype=np.float64)
-    except Exception:
-        n = int(round(x.size * sr_out / sr_in))
-        return np.interp(np.linspace(0, x.size - 1, n), np.arange(x.size), x)
-
-
-def istft(spec: np.ndarray, n_fft: int = N_FFT, hop: int = HOP) -> np.ndarray:
-    """Inverse of [stft_mag]'s framing, from a complex (frames, bins) spectrum."""
-    spec = np.asarray(spec)
-    window = np.hanning(n_fft + 1)[:-1]
-    frames = spec.shape[0]
-    length = hop * (frames - 1) + n_fft
-    out = np.zeros(length, dtype=np.float64)
-    norm = np.zeros(length, dtype=np.float64)
-    time = np.fft.irfft(spec, n=n_fft, axis=1) * window[None, :]
-    for i in range(frames):
-        start = i * hop
-        out[start:start + n_fft] += time[i]
-        norm[start:start + n_fft] += window ** 2
-    nz = norm > 1e-8
-    out[nz] /= norm[nz]
-    pad = n_fft // 2
-    return out[pad:length - pad]
-
-
-# ------------------------------------------------------------------- tokenizer
 
 class CharTokenizer:
     """`tokens.txt` of ViZipvoice: one character per line plus an id."""
@@ -172,68 +75,6 @@ class CharTokenizer:
 
     def __len__(self) -> int:
         return len(self.table)
-
-
-# ---------------------------------------------------------------------- preset
-
-@dataclass
-class VoicePreset:
-    """A zero-shot prompt: 3–8 s of audio plus what it says."""
-
-    name: str
-    wav: np.ndarray             # mono float32 at 24 kHz
-    sr: int
-    transcript: str
-
-    @property
-    def seconds(self) -> float:
-        return float(self.wav.size) / float(self.sr or 1)
-
-    @classmethod
-    def from_audio(cls, name: str, wav: np.ndarray, sr: int, transcript: str,
-                   min_seconds: float = 3.0, max_seconds: float = 8.0) -> "VoicePreset":
-        x = np.asarray(wav, dtype=np.float64).reshape(-1)
-        if sr <= 0:
-            raise ValueError("sample rate must be positive")
-        x = resample(x, sr, SAMPLE_RATE)
-        seconds = x.size / SAMPLE_RATE
-        # A prompt outside the window is the only reliable way to get garbage
-        # out of ZipVoice, so it is rejected here instead of at synthesis time.
-        if seconds < min_seconds * 0.95:
-            raise ValueError(f"prompt {name!r} is {seconds:.1f} s, need >= {min_seconds} s")
-        if seconds > max_seconds * 1.05:
-            raise ValueError(f"prompt {name!r} is {seconds:.1f} s, need <= {max_seconds} s")
-        peak = float(np.max(np.abs(x))) if x.size else 0.0
-        if peak <= 1e-4:
-            raise ValueError(f"prompt {name!r} is silent")
-        rms = float(np.sqrt(np.mean(x ** 2)))
-        # The reference pipeline normalises the prompt to RMS 0.1 before the
-        # mel front-end; doing it here keeps Android and Python identical.
-        if rms < 0.1:
-            x = x * (0.1 / rms)
-        elif peak > 1.0:
-            x = x / peak
-        return cls(name=name, wav=x.astype(np.float32), sr=SAMPLE_RATE, transcript=transcript)
-
-    @classmethod
-    def from_wav(cls, name: str, path: Path, transcript: Optional[str] = None) -> "VoicePreset":
-        path = Path(path)
-        with wave.open(str(path), "rb") as wf:
-            sr = wf.getframerate()
-            channels = wf.getnchannels()
-            width = wf.getsampwidth()
-            raw = wf.readframes(wf.getnframes())
-        if width != 2:
-            raise ValueError(f"{path}: need 16-bit PCM, got {width * 8}-bit")
-        data = np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
-        if channels > 1:
-            data = data.reshape(-1, channels).mean(axis=1)
-        if transcript is None:
-            sidecar = path.with_suffix(".txt")
-            transcript = sidecar.read_text(encoding="utf-8").strip() if sidecar.is_file() else ""
-        if not transcript:
-            raise ValueError(f"{path}: a transcript (.txt sidecar) is required for cloning")
-        return cls.from_audio(name, data, sr, transcript)
 
 
 # ---------------------------------------------------------------------- engine

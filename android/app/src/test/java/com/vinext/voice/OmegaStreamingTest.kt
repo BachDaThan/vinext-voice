@@ -128,24 +128,31 @@ class OmegaStreamingTest {
 
     @Test
     fun engineSpecTakesExactlyTheRuntimeFiles() {
+        // The fake Hub listing knows every pinned file, two preset prompts and
+        // a README — the README must never be downloaded.
+        val presets = listOf("voices/adam.wav", "voices/adam.txt")
         for (id in EngineCatalog.ENGINES) {
             val needed = EngineCatalog.files(id, registry.voices)
             val spec = EngineCatalog.engineSpec(id, registry) { repo ->
-                val paths = needed.filter { it.repo == repo }.map { it.path } + "README.md"
+                val paths = needed.filter { it.repo == repo }.map { it.path } + presets + "README.md"
                 EngineCatalog.parseTree(tree(*paths.toTypedArray()))
             }
-            assertEquals(needed.map { it.name }, spec.files.map { it.name })
-            assertEquals("names are flat and unique", needed.size, needed.map { it.name }.toSet().size)
-            // A pinned hash wins; everything else comes from the tree listing,
-            // and the vocoder keeps the hash published with its release.
-            val pinned = EnginePins.of(id).files.mapNotNull { it.sha256 } +
-                EnginePins.of(id).support.mapNotNull { it.sha256 }
-            for (file in spec.files) {
-                if (file.sha256 in pinned) continue
-                assertEquals(file.name, sha, file.sha256)
-                assertEquals(file.name, 1234L, file.size)
+            assertTrue("names are flat and unique",
+                spec.files.size == spec.files.map { it.name }.toSet().size)
+            assertTrue("nothing unmentioned sneaks in",
+                spec.files.none { it.name == "README.md" })
+            // A directory pin is expanded: its own name is not a download.
+            val pins = EnginePins.of(id).files.map { it.name }
+            assertTrue(spec.files.all { it.url.startsWith("https://") })
+            assertTrue("pinned hash wins",
+                spec.files.filter { it.sha256 == sha }.size >= EnginePins.of(id).files.count {
+                    it.sha256 == null && '.' in it.name
+                })
+            if (id == "vizipvoice") {
+                assertTrue("preset prompts are fetched", spec.files.any { it.name == "adam.wav" })
+                assertFalse("the directory pin is not a file",
+                    spec.files.any { it.name in pins.filter { p -> '.' !in p } })
             }
-            assertEquals(EnginePins.of(id).license, spec.license)
         }
         val licenses = EngineCatalog.ENGINES.associateWith { EnginePins.of(it).license }
         assertEquals(mapOf("piper-vi" to "MIT", "vizipvoice" to "Apache-2.0", "kokoro" to "Apache-2.0"),

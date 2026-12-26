@@ -1,9 +1,7 @@
 package com.vinext.voice.ota
 
-import android.content.Context
 import com.vinext.voice.EngineCatalog
 import com.vinext.voice.NativeVoiceCore
-import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicReference
@@ -24,9 +22,9 @@ import java.util.concurrent.atomic.AtomicReference
  *     the previous generation stays until the swap succeeds, so a kill in the
  *     middle of an update leaves the phone with the earlier data, not with half
  *     of both;
- *  5. any failure deletes the staging directory and leaves the bundled
- *     the bundled voices in charge ([rollback]), which is also what happens with
- *     no network at all.
+ *  5. any failure deletes the staging directory and leaves the bundled voices
+ *     in charge ([rollback]), which is also what happens with no network at
+ *     all.
  *
  * The class is a plain object with injected I/O and clock, because the honest
  * way to test a rollback is to hand it a corrupt download on a JVM.
@@ -66,6 +64,8 @@ class OtaContentUpdater(
     private val current = File(base, "current")
     private val staging = File(base, "staging")
     private val stamp = File(base, "last_check")
+
+    private val verifier = OtaVerifier(verify, decode64, allowedEngines)
 
     private val last = AtomicReference<Result?>(null)
 
@@ -116,7 +116,7 @@ class OtaContentUpdater(
         for (file in manifest.files) {
             val data = fetch(fileUrl(file.path))
                 ?: return fail("Không tải được ${file.path}")
-            check(file, data)
+            verifier.check(file, data)
             val target = File(staging, file.path.removePrefix("voices/"))
             target.parentFile?.mkdirs()
             target.writeBytes(data)
@@ -125,55 +125,6 @@ class OtaContentUpdater(
         OtaManifest.validateRegistry(read(File(staging, "registry.json")), allowedEngines)
         install()
         return Result(Outcome.UPDATED, "Đã cập nhật ${manifest.files.size} tệp giọng", manifest.files.size)
-    }
-
-    /** Size, hash, magic bytes and per-kind schema of one payload. */
-    private fun check(file: OtaManifest.OtaFile, data: ByteArray) {
-        if (data.size.toLong() != file.bytes) {
-            throw OtaManifest.Rejected("${file.path}: ${data.size} B, manifest says ${file.bytes} B")
-        }
-        if (sha256(data) != file.sha256) {
-            throw OtaManifest.Rejected("${file.path}: SHA-256 mismatch")
-        }
-        OtaManifest.checkMagic(file.path, data)
-        when (file.kind) {
-            OtaManifest.Kind.REGISTRY -> OtaManifest.validateRegistry(data, allowedEngines)
-            OtaManifest.Kind.PACK -> {
-                val id = File(file.path).name.removeSuffix(".json")
-                OtaManifest.validatePack(id, data)
-            }
-            OtaManifest.Kind.DICTIONARY -> verifyDictionary(file, data)
-        }
-    }
-
-    /**
-     * The dictionary delta is the only payload that can change pronunciation
-     * for every voice, so it must carry a valid SLH-DSA certificate. Without the
-     * native core there is no way to check it, and [NativeVoiceCore.PatchVerdict
-     * .UNAVAILABLE] therefore rejects the update instead of trusting it.
-     */
-    private fun verifyDictionary(file: OtaManifest.OtaFile, data: ByteArray) {
-        val cert = decode(file.cert, "${file.path}: certificate")
-        val key = decode(file.publicKey, "${file.path}: public key")
-        when (verify(data, cert, key)) {
-            NativeVoiceCore.PatchVerdict.VALID -> Unit
-            NativeVoiceCore.PatchVerdict.INVALID ->
-                throw OtaManifest.Rejected("${file.path}: chữ ký không hợp lệ")
-            NativeVoiceCore.PatchVerdict.UNAVAILABLE ->
-                throw OtaManifest.Rejected("${file.path}: không xác minh được chữ ký")
-        }
-        // A verified delta must still be a delta of entries, nothing else.
-        OtaManifest.checkMagic(file.path, data)
-        if (!data.decodeToString().contains("\"dictionary\"")) {
-            throw OtaManifest.Rejected("${file.path}: not a dictionary delta")
-        }
-    }
-
-    private fun decode(text: String?, what: String): ByteArray {
-        val bytes = text?.let(decode64)
-            ?: throw OtaManifest.Rejected("$what is missing or not base64")
-        if (bytes.isEmpty()) throw OtaManifest.Rejected("$what is empty")
-        return bytes
     }
 
     /** Atomic swap: `current` becomes `previous`, `staging` becomes `current`. */
@@ -268,53 +219,16 @@ class OtaContentUpdater(
 
         fun fileUrl(path: String): String = "$BASE_URL/$path"
 
-        /** `android.util.Base64` lives in the framework, so it is injected. */
-        fun androidBase64(text: String): ByteArray? = try {
-            android.util.Base64.decode(text, android.util.Base64.DEFAULT)
-        } catch (t: Throwable) {
-            null
-        }
-
         fun sha256(data: ByteArray): String =
             MessageDigest.getInstance("SHA-256").digest(data).joinToString("") {
                 "%02x".format(it.toInt() and 0xFF)
             }
-
-        /** Production wiring: real network, real native verifier, real assets. */
-        fun create(context: Context): OtaContentUpdater {
-            val fetch: (String) -> ByteArray? = { url ->
-                try {
-                    if (!url.startsWith(BASE_URL + "/")) null
-                    else {
-                        val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-                        conn.connectTimeout = 15_000
-                        conn.readTimeout = 20_000
-                        conn.setRequestProperty("User-Agent", "vinext-voice-android")
-                        try {
-                            if (conn.responseCode != 200) null
-                            else conn.inputStream.readBytes().takeIf {
-                                it.size <= OtaManifest.MAX_PAYLOAD_BYTES.toInt()
-                            }
-                        } finally {
-                            conn.disconnect()
-                        }
-                    }
-                } catch (t: Throwable) {
-                    null // offline, DNS, TLS, timeout: the assets keep serving
-                }
-            }
-            return OtaContentUpdater(
-                root = context.filesDir,
-                fetch = fetch,
-                verify = NativeVoiceCore::verifyPatchSignature,
-                bundled = { path ->
-                    try {
-                        context.assets.open(path).use { it.readBytes() }
-                    } catch (e: Exception) {
-                        null
-                    }
-                },
-            )
-        }
     }
+}
+
+/** `android.util.Base64` is framework-only, so the decoder is injected (JVM tests). */
+private fun androidBase64(text: String): ByteArray? = try {
+    android.util.Base64.decode(text, android.util.Base64.DEFAULT)
+} catch (t: Throwable) {
+    null
 }
