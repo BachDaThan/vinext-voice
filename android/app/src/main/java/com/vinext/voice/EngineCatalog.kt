@@ -187,19 +187,20 @@ object EngineCatalog {
     ): ModelStore.EngineSpec {
         val id = migrateEngineId(engineId)
         val listings = HashMap<Repo, Map<String, RemoteFile>>()
-        fun listing(repo: Repo): List<RemoteFile> =
-            listings.getOrPut(repo) { list(repo).associateBy { it.path } }.values.toList()
-        val files = expand(files(id, registry.voices), ::listing)
-        val byPath = listings
+        fun byPath(repo: Repo): Map<String, RemoteFile> =
+            listings.getOrPut(repo) { list(repo).associateBy { it.path } }
+        // A directory pin is expanded through the same listing, fetched once.
+        val files = expand(files(id, registry.voices)) { repo -> byPath(repo).values.toList() }
         return ModelStore.EngineSpec(
             id = id,
             license = registry.enginesLicense(id).orEmpty(),
             repoId = EnginePins.of(id).repo,
             files = files.map { f ->
-                val remote = if (f.url != null) null else {
-                    byPath[f.repo]?.get(f.path.trimEnd('/'))
+                // A pinned hash wins; a file the Hub does not list is an
+                // IOException, never a silent unpinned download.
+                val remote = if (f.url != null) null else
+                    byPath(f.repo)[f.path.trimEnd('/')]
                         ?: throw IOException("${f.repo.id} has no ${f.path}")
-                }
                 ModelStore.FileSpec(
                     name = f.name,
                     url = f.downloadUrl,
