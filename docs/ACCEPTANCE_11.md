@@ -14,15 +14,13 @@ là một lệnh đã chạy và kết quả đã đọc.
 | 4 | Đồng bộ ViNext Voice SDK v11.0 (`vxs_gate_enter`, `-march=armv8-a+simd`, trang 16 KB, `-PwithNativeCore`, wrapper ctypes có fallback NumPy) | ✅ host test PASS; APK/NDK chờ CI |
 | 5 | OTA data-only, fail-closed | ✅ code + test; swap/rollback thật chờ máy |
 | 6 | Tài liệu Kaggle 2 ô (T4 x2) | ✅ tài liệu + test ràng buộc tài liệu với code |
-| 7 | Acceptance ≥132 test, host test PASS, test SHA-256 thật, CI sạch | ✅ 213 test; CI chờ lần chạy đầu |
+| 7 | Acceptance ≥132 test, host test PASS, CI sạch | ✅ 214 test Python + suite JUnit; CI xanh ở run `51899443974` (5 job, `release-apk` chỉ chạy trên `main`); hash SHA-256 thật của weight vẫn thiếu (§4.1) |
 
-Ba commit trên nhánh `arena/686d2751-vinext-voice`:
-
-```
-0a62302 feat(11.0): ViZipVoice + Piper-Vi engines, pinned catalogue, data-only OTA
-7342d24 refactor: split OTA/ViZipVoice files, expand directory pins, test the Kaggle doc
-c2f2a69 fix: multilingual CLI on all three engines, CI matrix off retired tests, stale prose
-```
+Các commit của đợt 11.0 nằm trên nhánh `arena/686d2751-vinext-voice` (PR #13).
+Ba commit đầu dựng tính năng — `0a62302` (engine + catalogue + OTA data-only),
+`7342d24` (tách file, pin thư mục, test tài liệu Kaggle), `c2f2a69` (CLI đa ngôn
+ngữ, CI matrix) — phần còn lại là các vòng sửa CI, mỗi commit ghi rõ triệu chứng
+và nguyên nhân trong message (bắt đầu từ `e44e38f`, kết thúc ở `356be34`).
 
 ### 0.1 Vì sao `piper-vi` cần một "loa mặc định" tổng hợp
 
@@ -69,6 +67,7 @@ máy có đồng hồ nhỏ/sai).
 | Registry | `voices/registry.json` | 87 giọng (33 `vizipvoice` + 54 `kokoro`), 14 gói, **1.000 seed**, `defaults.vi = vizipvoice:adam_bua`, `defaults.en = kokoro:af_heart` |
 | OTA manifest | `voices/ota_manifest.json` | schema `vinext-voice.ota/1`, **15 file**, chỉ `REGISTRY`/`PACK`/`DICTIONARY` |
 | Mọi `import com.vinext.voice.X` trỏ tới khai báo có thật | quét 208 khai báo trong `android/app/src` | không còn import treo sau khi xoá engine cũ |
+| CI của PR #13 (toàn bộ job) | `gh run view 51899443974` | **success** — `python-parity`, `model`, `native-sdk-host`, `apk-native-core`, `android-unit-tests` (ba vòng sửa: `PrefetchEngineTest`, `SpeechEngineTest`, OTA/registry) |
 | Workflow chỉ gọi file có thật | `python3 -m unittest tests.test_ci_workflow` | 8/8 pass (script, lớp JUnit, asset APK, generator, `-PwithNativeCore`, danh sách nguồn C của CMake khớp host test) |
 | Tài liệu Kaggle khớp code | `python3 -m unittest tests.test_kaggle_doc` | 11/11 pass, gồm parse **mọi ô Python** của tài liệu |
 | Kích thước file | `wc -l` các file mới | `OtaContentUpdater` 234, `OtaManifest` 236, `OtaVerifier` 69, `OtaRuntime` 59, `OrtZipVoiceSynthesizer` 259, `ZipVoiceVoices` 216, `ZipVoiceFrontEnd` 231, `OrtPiperSynthesizer` 180, `CharTokenizer` 41, `synth_multi.py` 221, `vizipvoice_engine.py` 268, `vizipvoice_features.py` 145, `voice_preset.py` 84 |
