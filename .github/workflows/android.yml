@@ -61,13 +61,20 @@ jobs:
       - name: Report
         if: failure()
         run: |
-          tail -n 80 tests.log | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::error title=log::/'
-          # Whatever JUnit managed to write before the hang: which classes ran,
-          # how long each took, and which tests they contained.
-          find android/app/build/test-results -name '*.xml' 2>/dev/null | while read -r f; do
-            echo "== $f"; grep -o '<testsuite [^>]*' "$f" | head -1 || true
-            grep -o '<testcase name="[^"]*"[^>]*' "$f" | head -50 || true
-          done | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::error title=junit-xml::/'
+          # The job log cannot be downloaded here, so surface the cause lines as
+          # individual annotations: one short line each, because a multi-line
+          # ::error is truncated to a random window of Gradle stack trace.
+          if [ -f tests.log ]; then
+            grep -E '^e: |error: |FAILED|Caused by:|Execution failed for task|expected:<|AssertionError|No tests found' tests.log \
+              | head -n 40 | sed 's/%/%25/g; s/^/::error title=gradle::/' || true
+            echo "---- last lines of the unit-test log ----"
+            tail -n 12 tests.log | sed 's/%/%25/g; s/^/::error title=gradle-tail::/' || true
+          fi
+          # Which classes reported, and how many cases each: a class that is
+          # missing here is one that hung.
+          for f in $(find android/app/build/test-results -name '*.xml' 2>/dev/null); do
+            echo "$(basename "$f" .xml): $(grep -c '<testcase' "$f") cases, $(grep -c '<failure' "$f") failures"
+          done | sed 's/%/%25/g; s/^/::error title=junit::/' || true
       - name: Assemble plain APK (no NDK required)
         run: gradle -p android assemblePlainDebug
       - name: Check that old Android versions have every call
