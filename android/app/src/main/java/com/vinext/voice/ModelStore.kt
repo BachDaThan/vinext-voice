@@ -315,7 +315,9 @@ class ModelStore(
                         }
                         return finishFile(file, tmp, dest, digest) to declared
                     }
-                    else -> throw StoreException("${file.name}: HTTP $code")
+                    // Name the mirror: a 404 here is what "Đang tải... ? / ?"
+                    // used to hide (wrong repo path, or a removed asset).
+                    else -> throw StoreException("${file.name}: HTTP $code ${file.url}")
                 }
             } catch (e: StoreException) {
                 throw e

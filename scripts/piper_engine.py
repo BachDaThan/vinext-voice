@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Piper (VITS) inference for Vietnamese — the sub-second fast path.
 
-`rhasspy/piper-voices` ``vi/vi_VN/vais1000/medium`` is a single-speaker VITS:
+`rhasspy/piper-voices` ``vi/vi_VN/vivos/x_low`` is a single-speaker 16 kHz VITS:
 one ONNX run turns phoneme ids into audio (22.05 kHz), no diffusion, no
 vocoder, no two-stage trick. Two tensors matter:
 
@@ -59,7 +59,7 @@ class PiperConfig:
         audio = doc.get("audio", {})
         inference = doc.get("inference", {})
         return cls(
-            sample_rate=int(audio.get("sample_rate", 22050)),
+            sample_rate=int(audio.get("sample_rate", 16000)),
             num_speakers=int(doc.get("num_speakers", 1)),
             phoneme_id_map={k: list(v) for k, v in doc.get("phoneme_id_map", {}).items()},
             phoneme_type=str(doc.get("phoneme_type", "espeak")),

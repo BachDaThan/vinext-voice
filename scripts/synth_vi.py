@@ -7,7 +7,7 @@ chunking -> engine -> join with 0.30 s silence -> audio QC -> WAV.
 Engines
 -------
 vizipvoice : ViZipVoice, flow-matching NAR, 24 kHz, 30 presets + 3–8 s clone.
-piper-vi   : Piper VITS, 22.05 kHz, one pass, ~100 ms/sentence.
+piper-vi   : Piper VITS x_low, 16 kHz, one pass, ~100 ms/sentence.
 
 The retired ``vieneu-turbo``/``vieneu-nano`` engine ids are still accepted as
 aliases (``--engine turbo|nano``) so old scripts keep working.
@@ -89,7 +89,7 @@ def synthesize_chunks(text: str, engine_id: str, voice: Optional[str],
     if engine_id == "piper-vi":
         piper = open_piper()
         pieces = [piper.synthesize(c, speed=speed) for c in chunks]
-        return join_pieces(pieces, piper.sample_rate), piper.sample_rate, "vais1000"
+        return join_pieces(pieces, piper.sample_rate), piper.sample_rate, "vivos"
 
     vox = open_vizipvoice(steps=steps)
     entry = find_voice(registry, voice, "vizipvoice")
@@ -160,7 +160,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             feat = f" featured={entry['featured']}" if entry.get("featured") else ""
             print(f"{entry['id']:30s} {extra:38s} clone=yes{feat}")
         if engine_id == "piper-vi":
-            print("piper-vi has one MIT voice (vais1000) used as the fast path "
+            print("piper-vi has one MIT voice (vivos) used as the fast path "
                   "for every Vietnamese voice.")
         return 0
 

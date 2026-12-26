@@ -135,7 +135,7 @@ class ModelDownloadWorker(
             val text = if (total > 0) {
                 context.getString(R.string.state_downloading_fmt, EngineCatalog.formatSize(done), EngineCatalog.formatSize(total))
             } else {
-                context.getString(R.string.state_downloading_fmt, EngineCatalog.formatSize(done), "?")
+                context.getString(R.string.state_downloading_unknown_fmt, EngineCatalog.formatSize(done))
             }
             val builder = if (Build.VERSION.SDK_INT >= 26) {
                 NotificationCompat.Builder(context, CHANNEL)

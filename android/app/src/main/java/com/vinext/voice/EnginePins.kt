@@ -80,12 +80,24 @@ object EnginePins {
         repo = "BachDaThan/ViZipVoice-ONNX-INT8",
         revision = "main",
         files = listOf(
-            // Sizes reported by the model owner's manifest.json.
-            Pinned("text_encoder.int8.onnx", "text_encoder", 5_317_497L, null),
-            Pinned("fm_decoder.int8.onnx", "fm_decoder", 123_759_585L, null),
-            Pinned("tokens.txt", "tokens", null, null),
-            Pinned("model.json", "config", null, null),
-            Pinned("config.json", "config", null, null),
+            // Sizes and hashes of the two graphs were verified against the
+            // repository by the project owner (the sandbox cannot reach
+            // huggingface.co). tokens.txt/config.json carry their sizes, but
+            // no hash yet: the owner-supplied digests were 63 hex characters,
+            // which is not a SHA-256, so nothing was invented here.
+            Pinned(
+                "text_encoder.int8.onnx", "text_encoder", 5_317_497L,
+                "9b5edb50da67a5089a5e26af368d3919e914a2b1e3e42ba5fa6d0bbc12aa3026",
+            ),
+            Pinned(
+                "fm_decoder.int8.onnx", "fm_decoder", 123_759_585L,
+                "0cd3c6b3d34681d7b3b4e00bffb6cd5bbfecefeffc3b7b3204d1b36b339d68f7",
+            ),
+            Pinned("tokens.txt", "tokens", 1_600L, null),
+            Pinned("config.json", "config", 1_463L, null),
+            // The 30 preset clips live in `voices/` (one .wav + .txt each); the
+            // directory pin is expanded through the Hub listing at download
+            // time. This package has no model.json and no prompts/ directory.
             Pinned("voices", "voice_presets", null, null),
         ),
         support = listOf(
@@ -112,14 +124,16 @@ object EnginePins {
         id = "piper-vi",
         title = "Piper-Vi (Siêu tốc)",
         license = "MIT",
-        sampleRate = 22_050,
+        sampleRate = 16_000,
         repo = "rhasspy/piper-voices",
         revision = "main",
         files = listOf(
-            Pinned("vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx", "model",
-                63_201_294L, null),
-            Pinned("vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx.json", "config",
-                4_860L, null),
+            // `rhasspy/piper-voices` has no vi/vi_VN/vais1000/medium: the
+            // Vietnamese voice it really ships is vivos/x_low, a 16 kHz VITS.
+            // Size and hash are not pinned here - the Hub listing supplies
+            // them at download time, and a file the listing lacks is an error.
+            Pinned("vi/vi_VN/vivos/x_low/vi_VN-vivos-x_low.onnx", "model", null, null),
+            Pinned("vi/vi_VN/vivos/x_low/vi_VN-vivos-x_low.onnx.json", "config", null, null),
         ),
         voiceCount = 1,
     )

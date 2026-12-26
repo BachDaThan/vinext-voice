@@ -5,7 +5,7 @@ Engines (all commercial-use clean — see LICENSES.md):
 
     vizipvoice : BachDaThan/ViZipVoice-ONNX-INT8  (Apache-2.0, INT8, 24 kHz)
                  + vocos_24khz.onnx               (MIT vocoder, 24 kHz)
-    piper-vi   : rhasspy/piper-voices vi_VN/vais1000/medium (MIT, 22.05 kHz)
+    piper-vi   : rhasspy/piper-voices vi_VN/vivos/x_low (MIT, 16 kHz)
     kokoro     : onnx-community/Kokoro-82M-v1.0-ONNX       (Apache-2.0, 54 giọng)
 
 The numbers come from `voices/model_manifest.json` (single source of truth,
@@ -128,7 +128,7 @@ def smoke(engine_id: str) -> None:
         from scripts.synth_vi import synthesize
 
         (out_dir / "smoke_piper_vi.wav").write_bytes(
-            synthesize(SMOKE_TEXT_VI, engine="piper-vi", voice="vais1000"))
+            synthesize(SMOKE_TEXT_VI, engine="piper-vi", voice="vivos"))
         print(f"  piper-vi: OK -> {out_dir / 'smoke_piper_vi.wav'}")
     elif engine_id == "kokoro":
         import wave

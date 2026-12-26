@@ -701,10 +701,16 @@ class MainActivity : AppCompatActivity() {
                 RowState(getString(R.string.state_deleting), Action.DELETE, enabled = false)
             engine.downloading(row.id) -> {
                 val (done, total) = engine.store.progress(row.id)
-                val text = getString(
-                    R.string.state_downloading_fmt,
-                    EngineCatalog.formatSize(done), EngineCatalog.formatSize(total),
-                )
+                // "? / ?" told the user nothing; show what has arrived until
+                // the size is known.
+                val text = if (total > 0) {
+                    getString(
+                        R.string.state_downloading_fmt,
+                        EngineCatalog.formatSize(done), EngineCatalog.formatSize(total),
+                    )
+                } else {
+                    getString(R.string.state_downloading_unknown_fmt, EngineCatalog.formatSize(done))
+                }
                 RowState(text, Action.CANCEL, enabled = true)
             }
             state == ModelStore.State.IN_USE ->

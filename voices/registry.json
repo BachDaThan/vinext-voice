@@ -12,10 +12,10 @@
       "package": "piper-vi",
       "repo": "rhasspy/piper-voices",
       "license": "MIT",
-      "sample_rate": 22050,
+      "sample_rate": 16000,
       "model_type": "vits",
-      "default_voice": "vais1000",
-      "model_path": "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
+      "default_voice": "vivos",
+      "model_path": "vi/vi_VN/vivos/x_low/vi_VN-vivos-x_low.onnx",
       "role": "fast_engine"
     },
     "vizipvoice": {

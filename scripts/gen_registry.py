@@ -10,7 +10,7 @@ vizipvoice : 33 Vietnamese speakers carried over from the retired
              names one of the 30 reference voices shipped inside
              ``BachDaThan/ViZipVoice-ONNX-INT8/voices/`` via ``preset_index``.
              Any of them can be replaced by a 3–8 s clone clip on the device.
-piper-vi   : one MIT Vietnamese VITS voice (``vi_VN-vais1000-medium``) used as
+piper-vi   : one MIT Vietnamese VITS voice (``vi_VN-vivos-x_low``, 16 kHz) used as
              the sub-second fast path for *every* Vietnamese entry
              (``fast_engine`` on each vizipvoice voice); the engine block is
              declared, but it contributes no speakers of its own.
@@ -61,10 +61,10 @@ PIPER_ENGINE: Dict[str, Any] = {
     "package": "piper-vi",
     "repo": "rhasspy/piper-voices",
     "license": PIPER_LICENSE,
-    "sample_rate": 22050,
+    "sample_rate": 16000,
     "model_type": "vits",
-    "default_voice": "vais1000",
-    "model_path": "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
+    "default_voice": "vivos",
+    "model_path": "vi/vi_VN/vivos/x_low/vi_VN-vivos-x_low.onnx",
     "role": "fast_engine",
 }
 

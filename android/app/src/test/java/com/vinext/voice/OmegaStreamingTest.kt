@@ -171,7 +171,7 @@ class OmegaStreamingTest {
         fun urls(id: String) = EngineCatalog.files(id, registry.voices).map { it.downloadUrl }
         assertEquals(
             "https://huggingface.co/rhasspy/piper-voices/resolve/main/" +
-                "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
+                "vi/vi_VN/vivos/x_low/vi_VN-vivos-x_low.onnx",
             urls("piper-vi")[0],
         )
         assertTrue(urls("vizipvoice").any { it.endsWith("/text_encoder.int8.onnx") })
@@ -180,10 +180,34 @@ class OmegaStreamingTest {
         assertTrue(urls("vizipvoice").none { it.contains("text_encoder_int8.int8.onnx") })
         assertTrue(urls("vizipvoice").none { it.contains("fm_decoder_int8.int8.onnx") })
         // The flow matcher emits log-mel, so the Vocos vocoder is mandatory.
+        // This fake listing has no vocoder of the repo's own, so the pinned
+        // release asset is the fallback that must be used.
         val vocoder = urls("vizipvoice").single { it.endsWith("vocos_24khz.onnx") }
-        assertTrue("the vocoder comes from the sherpa-onnx release, not the Hub",
+        assertTrue("the vocoder falls back to the sherpa-onnx release",
             vocoder.startsWith("https://github.com/k2-fsa/sherpa-onnx/releases/download/"))
         assertEquals(54, urls("kokoro").count { it.endsWith(".bin") })
+    }
+
+    @Test
+    fun theVocoderIsTakenFromTheModelRepoWhenItShipsOne() {
+        // A repo that publishes its own vocoder must not cost a second host.
+        val spec = EngineCatalog.engineSpec(EngineCatalog.VIZIPVOICE, registry) { repo ->
+            val needed = EngineCatalog.files(EngineCatalog.VIZIPVOICE, registry.voices)
+                .filter { it.repo == repo }.map { it.path } + listOf("voices/adam.wav", "voices/adam.txt")
+            val own = if (repo.id.contains("ViZipVoice")) listOf("vocoder/vocos_24khz.onnx") else emptyList()
+            EngineCatalog.parseTree(tree(*(needed + own).toTypedArray()))
+        }
+        val vocoder = spec.files.single { it.name.endsWith("vocos_24khz.onnx") }
+        assertEquals(
+            "https://huggingface.co/BachDaThan/ViZipVoice-ONNX-INT8/resolve/main/vocoder/vocos_24khz.onnx",
+            vocoder.url,
+        )
+        // Hash and size come from the same listing, so the file is verified
+        // even though it was not pinned in EnginePins.
+        assertEquals(sha, vocoder.sha256)
+        assertEquals(1234L, vocoder.size)
+        // Exactly one vocoder: the pinned release asset is not also fetched.
+        assertEquals(1, spec.files.count { it.name.contains("vocos") })
     }
 
     @Test
@@ -194,7 +218,7 @@ class OmegaStreamingTest {
             }
             org.junit.Assert.fail("a missing graph must raise")
         } catch (e: java.io.IOException) {
-            assertTrue(e.message, e.message!!.contains("vi_VN-vais1000-medium.onnx"))
+            assertTrue(e.message, e.message!!.contains("vi_VN-vivos-x_low.onnx"))
         }
     }
 

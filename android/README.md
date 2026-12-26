@@ -9,7 +9,7 @@ cách apps dùng Google TTS. `android.intent.action.TTS_SERVICE` +
 | Thành phần | Trạng thái |
 | --- | --- |
 | ViZipVoice: tiếng Việt 24 kHz, 33 giọng gốc + 844 biến tấu + clone 3–8 s (khoảng 183 MB gồm vocoder) | ✅ kiến trúc + front-end có test; parity trên trọng số thật chờ job CI `model` |
-| Piper-Vi: tiếng Việt 22,05 kHz, VITS một lượt (khoảng 63 MB) | ✅ như trên |
+| Piper-Vi: tiếng Việt 16 kHz (`vivos` x_low), VITS một lượt (kích thước lấy từ Hub listing) | ✅ như trên |
 | Kokoro: 8 ngôn ngữ, 24 kHz, 54 giọng gốc + 156 biến tấu (khoảng 205 MB) | ✅ như trên |
 | Chế độ Tự động / Chất lượng / Nhanh / Tiết kiệm pin + quick-mode trên màn chính | ✅ xem dưới |
 | Material 3 DayNight và TTFA đo từ PCM đầu tiên | ✅ giao diện và phép đo; chưa có chuẩn latency trên máy thật |
@@ -98,7 +98,8 @@ thermal/pin và chất lượng âm trên từng device trước khi tuyên bố
 ## Acceleration and quantization
 
 * ViZipVoice tải sẵn `text_encoder.int8.onnx` + `fm_decoder.int8.onnx` (INT8) và
-  vocoder float `vocos_24khz.onnx`; Piper-Vi là `vi_VN-vais1000-medium.onnx`
+  vocoder float `vocos_24khz.onnx` (dùng bản trong chính repo model nếu repo có,
+  nếu không thì asset release của k2-fsa); Piper-Vi là `vi_VN-vivos-x_low.onnx`
   (float); Kokoro dùng `model_uint8.onnx`. Đây là asset có sẵn, không phải một cờ
   runtime tự “bật INT8”.
 * Trên Android 8.1+ (API 27) ARM, các graph quantized của ViZipVoice/Kokoro thử

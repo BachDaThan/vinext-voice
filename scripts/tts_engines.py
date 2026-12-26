@@ -5,7 +5,7 @@ The registry (`voices/registry.json`) says *what* to speak; this module says
 *how* to open the engine and hand it the right prompt:
 
     vizipvoice : ViZipVoice NAR + zero-shot clone prompts (3–8 s)
-    piper-vi   : Piper VITS, one pass, ~100 ms/sentence
+    piper-vi   : Piper VITS x_low, 16 kHz, one pass, ~100 ms/sentence
     kokoro     : Kokoro-82M (54 multilingual voices, unchanged)
 
 Weights are looked up in this order, so the same code works on a laptop, in
@@ -39,7 +39,8 @@ from scripts.vizipvoice_engine import (  # noqa: E402
 )
 
 REGISTRY_PATH = REPO / "voices" / "registry.json"
-PIPER_VOICE_FILE = "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx"
+# `rhasspy/piper-voices` ships one Vietnamese voice: vivos/x_low (16 kHz).
+PIPER_VOICE_FILE = "vi/vi_VN/vivos/x_low/vi_VN-vivos-x_low.onnx"
 
 
 def load_registry(path: Path = REGISTRY_PATH) -> Dict[str, Any]:
@@ -126,7 +127,7 @@ def open_piper(threads: int = 2):
     base = require_dir("piper-vi")
     model = base / PIPER_VOICE_FILE.split("/")[-1]
     if not model.is_file():
-        model = next(base.rglob("vi_VN-vais1000-medium.onnx"))
+        model = next(base.rglob("vi_VN-vivos-x_low.onnx"))
     return PiperEngine(model, threads=threads)
 
 

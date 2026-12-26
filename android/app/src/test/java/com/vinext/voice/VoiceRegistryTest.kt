@@ -74,7 +74,7 @@ class VoiceRegistryTest {
         val engines = registry.voices.map { it.engine }.toSet()
         assertEquals(setOf("vizipvoice", "kokoro"), engines)
         assertNotNull("the fast engine has its one speaker", registry.soloVoice("piper-vi"))
-        assertEquals("piper-vi:vais1000", registry.soloVoice("piper-vi")!!.id)
+        assertEquals("piper-vi:vivos", registry.soloVoice("piper-vi")!!.id)
         assertTrue("an engine with a catalogue answers from it",
             registry.soloVoice("vizipvoice") == null)
         assertTrue(registry.voices.all { it.gender in setOf("male", "female") })

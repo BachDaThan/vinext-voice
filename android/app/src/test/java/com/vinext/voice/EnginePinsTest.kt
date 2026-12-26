@@ -33,7 +33,7 @@ class EnginePinsTest {
         assertEquals("MIT", EnginePins.PIPER.license)
         assertEquals("Apache-2.0", EnginePins.VIZIPVOICE.license)
         assertEquals("Apache-2.0", EnginePins.KOKORO.license)
-        assertEquals(22_050, EnginePins.PIPER.sampleRate)
+        assertEquals(16_000, EnginePins.PIPER.sampleRate)
         assertEquals(24_000, EnginePins.VIZIPVOICE.sampleRate)
     }
 
@@ -110,14 +110,22 @@ class EnginePinsTest {
 
     @Test
     fun unknownSizesAreNullNotGuesses() {
-        // `tokens.txt` and the preset directory are not weighed by the Hub
-        // listing; the app must learn them at download time, not invent them.
+        // `tokens.txt` carries the size the project owner reported, but no
+        // hash: the digest supplied for it was 63 hex characters, which is not
+        // a SHA-256, so it stays null and the Hub listing covers it.
         val tokens = EnginePins.VIZIPVOICE.files.single { it.name == "tokens.txt" }
-        assertNull(tokens.size)
+        assertEquals(1_600L, tokens.size)
         assertNull(tokens.sha256)
+        // A preset directory has neither one size nor one weight to hash.
+        val presets = EnginePins.VIZIPVOICE.files.single { it.name == "voices" }
+        assertNull(presets.size)
+        assertNull(presets.sha256)
         assertEquals("the panel must show '?' rather than a guess", "?",
             EngineCatalog.pinnedSize("vizipvoice"))
-        assertEquals("63 MB", EngineCatalog.pinnedSize("piper-vi"))
+        // Piper's sizes are not pinned at all any more: `vivos` is measured by
+        // the Hub listing at download time, so there is no total to invent.
+        assertNull(EnginePins.totalBytes("piper-vi"))
+        assertEquals("?", EngineCatalog.pinnedSize("piper-vi"))
     }
 
     @Test
