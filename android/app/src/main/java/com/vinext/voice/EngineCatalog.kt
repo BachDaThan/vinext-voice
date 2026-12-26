@@ -7,65 +7,120 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * What the control panel can download, and where it really lives:
+ * What the control panel can download, and where it really lives.
  *
- *  - the files each engine opens ([files]), nothing else of their repos;
- *  - byte sizes and SHA-256 come from the HuggingFace model-tree API
- *    (`/api/models/{repo}/tree/{revision}?recursive=1`) at download time;
- *  - licenses come from voices/registry.json (audited in LICENSES.md) and
- *    pass ModelStore's guard on register().
+ *  - the files of each engine come from [EnginePins] (the pinned catalogue that
+ *    the Python side keeps in `voices/model_manifest.json`);
+ *  - a pinned SHA-256 and size are used as-is; when a hash is not pinned yet
+ *    the Hub model-tree API (`/api/models/{repo}/tree/{revision}?recursive=1`)
+ *    supplies it at download time, and a file the Hub cannot describe is an
+ *    error rather than a guess;
+ *  - support assets (the Vocos vocoder) come from their own https URL;
+ *  - licenses come from voices/registry.json (audited in LICENSES.md) and pass
+ *    ModelStore's guard on register().
  *
  * Network happens only on explicit user action, on a background executor.
  */
 object EngineCatalog {
 
     const val HF_API = "https://huggingface.co"
-    const val NANO = "vieneu-nano"
 
-    const val TURBO = "vieneu-turbo"
+    /** ViZipVoice: quality + 3–8 s voice cloning (Apache-2.0, 24 kHz). */
+    const val VIZIPVOICE = "vizipvoice"
+
+    /** Piper VITS: one pass, ~100 ms/sentence (MIT, 22.05 kHz). */
+    const val PIPER = "piper-vi"
+
     const val KOKORO = "kokoro"
 
-    /** In the order of the control panel; the smallest phone can start with the first. */
-    val ENGINES: List<String> = listOf(NANO, TURBO, KOKORO)
+    /** Engine ids in control-panel order (see [EnginePins.ENGINES]). */
+    val ENGINES: List<String> = EnginePins.ENGINES.map { it.id }
+
+    /**
+     * Legacy engine ids of the retired `vieneu-*` pair, mapped onto their
+     * replacements. Only used to migrate stored preferences and voice ids:
+     * nothing downloads them any more.
+     */
+    private val LEGACY: Map<String, String> = mapOf(
+        "vieneu-turbo" to VIZIPVOICE,
+        "vieneu-nano" to PIPER,
+    )
+
+    fun migrateEngineId(engineId: String): String = LEGACY[engineId] ?: engineId
 
     /** A HuggingFace repo at a revision the app was tested with. */
     data class Repo(val id: String, val revision: String)
 
     /** A file the runtime opens; it is stored under the last part of [path]. */
-    data class RepoFile(val repo: Repo, val path: String) {
-        val name: String get() = path.substringAfterLast('/')
-        val url: String get() = "$HF_API/${repo.id}/resolve/${repo.revision}/$path"
+    data class RepoFile(
+        val repo: Repo,
+        val path: String,
+        val size: Long? = null,
+        val sha256: String? = null,
+        val url: String? = null,
+    ) {
+        val name: String get() = path.substringAfterLast('/').ifEmpty { path.trimEnd('/') }
+        val downloadUrl: String get() = url ?: "$HF_API/${repo.id}/resolve/${repo.revision}/$path"
     }
 
-    private val NANO_REPO =
-        Repo("pnnbao-ump/VieNeu-TTS-v3-Nano", "58743fbdfbc6675cfdbe7b6f6d75489660cb16d9")
-    private val TURBO_REPO =
-        Repo("pnnbao-ump/VieNeu-TTS-v3-Turbo", "b5daee790bf7f94da74232259b4d8388dd2b80a7")
-    private val CODEC_REPO = Repo(
-        "OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX", "ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae",
+    private val VIZIPVOICE_REPO = Repo(
+        EnginePins.VIZIPVOICE.repo, EnginePins.VIZIPVOICE.revision,
     )
-    private val KOKORO_REPO =
-        Repo("onnx-community/Kokoro-82M-v1.0-ONNX", "1939ad2a8e416c0acfeecc08a694d14ef25f2231")
+    private val PIPER_REPO = Repo(EnginePins.PIPER.repo, EnginePins.PIPER.revision)
+    private val KOKORO_REPO = Repo(EnginePins.KOKORO.repo, EnginePins.KOKORO.revision)
 
-    /** [voices]: the registry, which names the voice files of Kokoro. */
-    fun files(engineId: String, voices: List<RegistryVoice>): List<RepoFile> = when (engineId) {
-        NANO -> listOf(
-            "text_encoder.onnx", "duration_predictor.onnx", "vector_estimator.onnx",
-            "codec_decoder.onnx", "config.json", "constants.npz",
-        ).map { RepoFile(NANO_REPO, it) }
-        // The 8-bit backbone: a third of the size and faster than float32.
-        TURBO -> listOf(
-            "vieneu_prefill.onnx", "vieneu_decode_step.onnx", "vieneu_acoustic_cached.onnx",
-            "vieneu_backbone_shared.data", "vieneu_v3_heads.npz", "config.json", "tokenizer.json",
-        ).map { RepoFile(TURBO_REPO, "onnx_int8/$it") } + listOf(
-            "moss_audio_tokenizer_decode_step.onnx", "moss_audio_tokenizer_decode_shared.data",
-            "codec_browser_onnx_meta.json",
-        ).map { RepoFile(CODEC_REPO, it) }
-        KOKORO -> listOf(
-            RepoFile(KOKORO_REPO, "onnx/${KokoroSynthesizer.MODEL}"),
-            RepoFile(KOKORO_REPO, "tokenizer.json"),
-        ) + voices.filter { it.engine == KOKORO }.map { RepoFile(KOKORO_REPO, "voices/${it.voice}.bin") }
-        else -> throw IllegalArgumentException("unknown engine $engineId")
+    /**
+     * The files of an engine, exactly as pinned: weights first, then support
+     * assets. [voices] names the Kokoro voice files (they live in the same
+     * repo as the model, one per registry voice).
+     */
+    fun files(engineId: String, voices: List<RegistryVoice>): List<RepoFile> {
+        val engine = EnginePins.of(migrateEngineId(engineId))
+        val repo = when (engine.id) {
+            VIZIPVOICE -> VIZIPVOICE_REPO
+            PIPER -> PIPER_REPO
+            else -> KOKORO_REPO
+        }
+        val pinned = engine.files.map { file ->
+            RepoFile(repo, file.path, file.size, file.sha256)
+        }
+        val support = engine.support.map { asset ->
+            RepoFile(Repo("vinext-voice/support", "pinned"), asset.name, asset.size,
+                asset.sha256, asset.url)
+        }
+        if (engine.id != KOKORO) return pinned + support
+        return pinned + support + voices.filter { it.engine == KOKORO }
+            .map { RepoFile(KOKORO_REPO, "voices/${it.voice}.bin") }
+    }
+
+    /**
+     * A pin may name a **directory** (`voices` for the 30 ViZipVoice prompts):
+     * the Hub has no single URL for a directory, so the pin is expanded through
+     * the repo listing into one entry per real file. A pin with an extension is
+     * already a file and is returned as-is.
+     */
+    fun expand(files: List<RepoFile>, listing: (Repo) -> List<RemoteFile>): List<RepoFile> {
+        val out = ArrayList<RepoFile>(files.size)
+        for (file in files) {
+            val isDirectory = !file.path.substringAfterLast('/').contains('.')
+            if (!isDirectory || file.url != null) {
+                out += file
+                continue
+            }
+            val prefix = file.path.trimEnd('/') + "/"
+            val children = try {
+                listing(file.repo).filter { it.path.startsWith(prefix) }
+            } catch (e: IOException) {
+                // Fail closed: a directory we cannot enumerate is an error, not
+                // "download nothing and pretend".
+                throw IOException("${file.repo.id} has no listing for $prefix", e)
+            }
+            if (children.isEmpty()) throw IOException("${file.repo.id} has no files under $prefix")
+            for (child in children.sortedBy { it.path }) {
+                out += RepoFile(file.repo, child.path, child.size, child.sha256)
+            }
+        }
+        return out
     }
 
     /** Where the voice packs of registry.json live. */
@@ -120,23 +175,38 @@ object EngineCatalog {
         }
     }
 
-    /** The download spec of an engine: exactly its [files], or an IOException. */
+    /**
+     * The download spec of an engine: exactly its [files]. A pinned hash wins;
+     * otherwise the Hub listing must know the file (a 404 is an IOException,
+     * never an unpinned download). [list] is injectable for tests.
+     */
     fun engineSpec(
         engineId: String,
         registry: VoiceRegistry,
         list: (Repo) -> List<RemoteFile> = ::listFiles,
     ): ModelStore.EngineSpec {
-        val files = files(engineId, registry.voices)
-        val listings = files.map { it.repo }.distinct()
-            .associateWith { repo -> list(repo).associateBy { it.path } }
+        val id = migrateEngineId(engineId)
+        val listings = HashMap<Repo, Map<String, RemoteFile>>()
+        fun byPath(repo: Repo): Map<String, RemoteFile> =
+            listings.getOrPut(repo) { list(repo).associateBy { it.path } }
+        // A directory pin is expanded through the same listing, fetched once.
+        val files = expand(files(id, registry.voices)) { repo -> byPath(repo).values.toList() }
         return ModelStore.EngineSpec(
-            id = engineId,
-            license = registry.enginesLicense(engineId).orEmpty(),
-            repoId = files.first().repo.id,
+            id = id,
+            license = registry.enginesLicense(id).orEmpty(),
+            repoId = EnginePins.of(id).repo,
             files = files.map { f ->
-                val remote = listings.getValue(f.repo)[f.path]
-                    ?: throw IOException("${f.repo.id} has no ${f.path}")
-                ModelStore.FileSpec(f.name, f.url, remote.sha256, remote.size)
+                // A pinned hash wins; a file the Hub does not list is an
+                // IOException, never a silent unpinned download.
+                val remote = if (f.url != null) null else
+                    byPath(f.repo)[f.path.trimEnd('/')]
+                        ?: throw IOException("${f.repo.id} has no ${f.path}")
+                ModelStore.FileSpec(
+                    name = f.name,
+                    url = f.downloadUrl,
+                    sha256 = f.sha256 ?: remote?.sha256,
+                    size = f.size ?: remote?.size ?: 0L,
+                )
             },
         )
     }
@@ -147,4 +217,8 @@ object EngineCatalog {
         bytes >= 1_000_000 -> "%.0f MB".format(bytes / 1e6)
         else -> "%.0f KB".format(bytes / 1e3)
     }
+
+    /** Pinned size of an engine for the control panel, or "?" when unknown. */
+    fun pinnedSize(engineId: String): String =
+        EnginePins.totalBytes(migrateEngineId(engineId))?.let(::formatSize) ?: "?"
 }

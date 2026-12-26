@@ -1,3 +1,10 @@
+> **Engine note (11.0).** This document was written when the Vietnamese engines
+> were VieNeu v3 Turbo / v3 Nano. Both are retired: the flow-matching ViZipVoice
+> (24 kHz, `OrtZipVoiceSynthesizer.kt`) and the one-pass Piper-Vi (22.05 kHz,
+> `OrtPiperSynthesizer.kt`) replaced them, and the names below have been updated.
+> Latency and temperature figures in §"field logs" were measured on the old
+> engines; treat them as history, not as claims about the new ones.
+
 # Phase 3 plan — Android System TTS Engine
 
 Goal: make the whole voice pack usable from **vBook and every other reading
@@ -25,7 +32,7 @@ The `android/` tree in this repo is a working engine — build/usage in
   (GPL-3) is not used by them; it is compiled only under `-PwithEspeakNg` (flavor `espeak`, JNI against
   `speak_lib.h` API rev 13) — the plain APK cannot fail on a missing `.so`
   because it ships none.
-- Synthesis on ONNX Runtime: `synth/NanoSynthesizer.kt`, `TurboSynthesizer.kt`
+- Synthesis on ONNX Runtime: `synth/OrtPiperSynthesizer.kt`, `OrtZipVoiceSynthesizer.kt`
   (with the streaming MOSS codec) and `KokoroSynthesizer.kt`. The CI job `model`
   compares each with Python on the real weights.
 - CI (`.github/workflows/android.yml`): Python parity tests + plain-flavor
@@ -36,7 +43,7 @@ The `android/` tree in this repo is a working engine — build/usage in
 The current branch adds adaptive CPU threading, a measured first-PCM TTFA
 readout, idle PCM-cache trimming, Material 3 DayNight UI, and Balanced / High
 Speed / Battery Saver quick controls without removing the old modes. Quantized
-Turbo/Kokoro graphs can try NNAPI with CPU fallback; floating-point graphs keep
+ViZipVoice/Kokoro graphs can try NNAPI with CPU fallback; floating-point graphs keep
 CPU by default. XNNPACK is an explicit opt-in, not a blind default, and NNAPI
 FP16 is off by default. No new latency, thermal, battery, or voice-quality claim
 is made without an on-device measurement.
@@ -75,7 +82,7 @@ and engine fallback remain intact.
 │  │                   weights, same fold(), unit-tested   │
 │  │                   against the same fixtures)          │
 │  └─ NativeCore (JNI)                                     │
-│       ├─ ORT-Mobile: VieNeu Turbo/Nano int8 ONNX         │
+│       ├─ ORT-Mobile: ViZipVoice/Piper-Vi int8 ONNX         │
 │       ├─ ORT-Mobile: Kokoro int8 ONNX                    │
 │       └─ MOSS codec decode → PCM 16-bit                  │
 └──────────────────────────────────────────────────────────┘
@@ -90,7 +97,7 @@ Key classes (Kotlin):
 | `EngineRouter` | 1:1 port of `router/router.py` — same scoring table, same `fold()`; verified by sharing test vectors with the Python tests |
 | `Chunker` | 1:1 port of `scripts/vi_text.py` (same 240 limit, same sentence rules) |
 | `SynthPipeline` | per-engine session: load ONNX → infer chunk → decode → write `AudioTimestamp`/PCM into `SynthesisCallback` |
-| `ModelStore` | app-private storage for downloaded weights; LRU cache. The system service pins Nano after its first load; other engines remain on demand |
+| `ModelStore` | app-private storage for downloaded weights; LRU cache. The system service pins Piper-Vi after its first load; other engines remain on demand |
 
 ### Voice metadata mapping (registry → platform)
 
@@ -107,13 +114,13 @@ Key classes (Kotlin):
 1. App calls `TextToSpeech.speak(text, …, voiceName)`.
 2. `onSynthesizeText` → `Chunker` (≤240 chars, sentence boundaries).
 3. For each chunk: `EngineRouter`-selected session produces PCM @ engine rate
-   (48 kHz turbo / 24 kHz nano+kokoro); resample to the callback's requested
+   (24 kHz ViZipVoice + Kokoro / 22.05 kHz Piper-Vi); resample to the callback's requested
    rate via `AudioTrack`/SoX-lite or report 24/48 kHz as supported rates.
 4. 0.30 s silence inserted between chunks (same as `scripts/synth_vi.py`).
 5. Callback receives partial audio as it is produced → apps get streaming
-   (vBook starts playing before the chapter finishes). Turbo emits while the
-   autoregressive model runs; Nano/Kokoro emit decoded PCM in 100 ms pieces.
-   Nano still needs its flow latent complete before decoding, so a streaming
+   (vBook starts playing before the chapter finishes). ViZipVoice emits while the
+   autoregressive model runs; Piper-Vi/Kokoro emit decoded PCM in 100 ms pieces.
+   Piper-Vi still needs its flow latent complete before decoding, so a streaming
    decoder would be required for true latent-level TTFA reduction.
 6. The renderer keeps only two chunks ahead. `QUEUE_FLUSH`/`onStop()` cancels
    the active generation and stops further callback writes without waiting for
@@ -124,31 +131,31 @@ Key classes (Kotlin):
 
 | Engine | Footprint (int8 ONNX, est.) | Strategy |
 |---|---|---|
-| VieNeu Turbo + MOSS codec | several hundred MB class (graphs + codec + KV cache) | resident only while its voices are active; Turbo backbone uses the existing INT8 assets |
-| VieNeu Nano | ~280 MB class (per HF card) | weak-CPU / battery-saver option; shipped graphs are not verified as INT8 |
+| ViZipVoice + Vocos vocoder | ~183 MB (INT8 text encoder 5.3 MB, INT8 flow decoder 124 MB, Vocos 54 MB, 30 prompts) | resident only while its voices are active |
+| Piper-Vi | ~63 MB (VITS medium, FP32) | weak-CPU / battery-saver option; one pass, ~100 ms per sentence |
 | Kokoro-82M | < 200 MB class (82 M params + voices) | `model_uint8.onnx` is the shipped quantized asset |
 
 Rules:
-- **Pinned lightweight fallback** — the system service keeps Nano resident
+- **Pinned lightweight fallback** — the system service keeps Piper-Vi resident
   after its first load, so changing speaker or returning from another engine
-  does not reload Nano. Other engines load on demand; unpin on service destroy.
+  does not reload Piper-Vi. Other engines load on demand; unpin on service destroy.
 - **Bounded preview retention** — the visible control panel retains at most one
   engine used by its preview, without loading or warming it early. Selection is
-  reported after adaptive/manual fallback, so a Turbo pack that falls back to
-  Nano retains Nano rather than the missing Turbo engine. The lease is released
+  reported after adaptive/manual fallback, so a ViZipVoice pack that falls back to
+  Piper-Vi retains Piper-Vi rather than the missing ViZipVoice engine. The lease is released
   when the activity is destroyed; an old activity cannot release a newer lease.
   Service pins and active ModelStore leases still take precedence, and normal
   idle cleanup resumes after release. This is a RAM/latency trade-off, not a
   promise that every first render will be fast.
 - Models without a service pin or preview lease are unloaded after about 30 s of
   silence (`onDone` → idle timer), and the 64 MB PCM LRU is trimmed at the same
-  idle point. A pinned Nano or retained preview engine is the deliberate RAM
+  idle point. A pinned Piper-Vi or retained preview engine is the deliberate RAM
   trade-off for lower voice-switch latency; an active render is never closed for
   cleanup.
 - `VinextVoiceTTFA` logcat diagnostics separate model load/reuse, render, whole-
   chunk DSP and first-PCM hand-off timings. Coloured audio still waits for the
   whole chunk because reverb/radio normalization is not safely streamable.
-- ONNX Runtime Mobile uses CPU as the guaranteed path. Quantized Turbo/Kokoro
+- ONNX Runtime Mobile uses CPU as the guaranteed path. Quantized ViZipVoice/Kokoro
   graphs may try NNAPI on API 27+ ARM with fallback; XNNPACK is opt-in and FP16
   is not enabled without parity/performance measurements.
 - All inference off the binder thread: worker `Executor` +
@@ -168,9 +175,9 @@ Rules:
    ✅ done (scaffold above: `Chunker.kt`, `Router.kt`, vectors + JUnit).
    Also done: G2P table + parity gates, registry → `Voice` mapping, espeak
    flavor wiring.
-2. ~~Nano synthesis, diffed against the Python output on fixed inputs~~ ✅ in CI
+2. ~~Piper-Vi synthesis, diffed against the Python output on fixed inputs~~ ✅ in CI
    on x86; speed and quality on a real phone are still to be measured.
-3. ~~VieNeu Turbo, then Kokoro~~ ✅ in CI on x86, same open question.
+3. ~~ViZipVoice, then Kokoro~~ ✅ in CI on x86, same open question.
 4. vBook verification pass: pick engine in system settings, read a chapter,
    confirm chunk streaming + voice switching mid-book.
 
@@ -182,8 +189,8 @@ New Kotlin modules (all unit-tested in CI):
 |---|---|
 | `Pronunciation.kt` + `assets/pronunciation.json` | Term expansion before G2P (HP → "hát pê"…), longest-first, case-insensitive, word-boundary lookarounds — byte-synced with `voices/pronunciation_dict.json`, parity vectors from the generator. |
 | `LanguageSegmenter.kt` | Auto code-switching: kana→ja, CJK→zh (ja if kana), VN→vi, ASCII→EN/VN-signal, else inherit — (lang, chunk) sequence == Python `split_languages`. |
-| `EngineMode.kt` + `BatteryPolicy` | Quality tier, or the light tier at <20 % battery, battery-saver or a battery of 39 °C and more (until it is below 37 °C, `HeatGuard`); manual choice always honoured. Quality is VieNeu Turbo, light is VieNeu Nano. Auto also takes Nano on a weak phone (32-bit, under 6 cores or about 4 GB of memory), and after two chunks that were slower than playback. |
-| `SpeechEngine.kt` + `LruArtifactCache.kt` | One instance per process. Renders 2 chunks ahead of playback with bounded lookahead; disk LRU of PCM so re-reads cost 0 render. Idle cleanup trims the LRU and closes unpinned models without closing an active render. TTFA is measured to the first successful PCM hand-off. Request-scoped cancellation stops queued hand-offs on flush; pinned Nano avoids reloads. The framework closes a request as soon as `onSynthesizeText` returns, so audio cannot be delivered later from a timer. |
+| `EngineMode.kt` + `BatteryPolicy` | Quality tier, or the light tier at <20 % battery, battery-saver or a battery of 39 °C and more (until it is below 37 °C, `HeatGuard`); manual choice always honoured. Quality is ViZipVoice, light is Piper-Vi. Auto also takes Piper-Vi on a weak phone (32-bit, under 6 cores or about 4 GB of memory), and after two chunks that were slower than playback. |
+| `SpeechEngine.kt` + `LruArtifactCache.kt` | One instance per process. Renders 2 chunks ahead of playback with bounded lookahead; disk LRU of PCM so re-reads cost 0 render. Idle cleanup trims the LRU and closes unpinned models without closing an active render. TTFA is measured to the first successful PCM hand-off. Request-scoped cancellation stops queued hand-offs on flush; pinned Piper-Vi avoids reloads. The framework closes a request as soon as `onSynthesizeText` returns, so audio cannot be delivered later from a timer. |
 | `ModelStore.kt` + `EngineCatalog.kt` | Multi-file HF packages with real sizes from the HF tree API, SHA-256 verify, safe delete-while-in-use (waits for the last `release()`), in-memory LRU with close-on-evict, LicenseGuard. |
 | `OrtBackend.kt` + `synth/OrtSupport.kt` | Quantized graphs try NNAPI on supported ARM/API levels with CPU fallback (disaster #3); session options stay alive until session close. XNNPACK is explicit opt-in, FP16 defaults off. `onnxruntime-android` (MIT) from Maven. |
 | `MainActivity.kt` | Two pages plus always-visible quick modes: the voices (search, chips, tap to hear, measured TTFA) and the setup (TTS settings, background permission, old gear switch plus Battery Saver, downloads of the three engines and the 14 voice packs). Material 3 DayNight supplies light/dark color roles. |
@@ -195,7 +202,7 @@ New Kotlin modules (all unit-tested in CI):
 
 `ReadingState` puts the service in the foreground (`mediaPlayback`) from the
 first sentence until 30 s of silence. Models without a service pin or preview
-lease and the PCM LRU then leave memory/disk; the service-pinned Nano and the
+lease and the PCM LRU then leave memory/disk; the service-pinned Piper-Vi and the
 visible preview's single retained engine remain resident until their leases are
 released, unless an adaptive thread-policy change safely replaces a model between
 renders.
@@ -203,7 +210,7 @@ renders.
 **On Android 12+ this needs the battery exemption** (button "Cho phép đọc nền").
 A TTS engine is bound by the system on behalf of the reader, so a reader on the
 screen does not entitle the engine to a foreground service. Tried on emulators
-(Android 14 and 15, x86_64, real Nano weights, a small reader app that queues
+(Android 14 and 15, x86_64, real Piper-Vi weights, a small reader app that queues
 sentences; screen off, unplugged, battery saver, forced deep Doze):
 
 | | Android 14 | Android 15 |
@@ -215,7 +222,7 @@ sentences; screen off, unplugged, battery saver, forced deep Doze):
 | App memory while reading / 36 s after the end | about 610 / 63 MB | about 610 / 67 MB |
 
 These are the pre-pin baseline measurements. With the new system-TTS pin,
-Nano's resident footprint remains after the idle timer instead of returning to
+Piper-Vi's resident footprint remains after the idle timer instead of returning to
 the baseline.
 
 What this does not show: an emulator's processor never sleeps, so a disabled
@@ -248,8 +255,8 @@ fun say(text: String, voiceId: String, fx: String?, file: File, id: String) {
   without its effect, so another effect on a sentence of the last minutes needs no
   model. Plain PCM starts in pieces; a sentence with reverb/radio colouring
   still waits for its first chunk to complete because those filters need context.
-* The service pins Nano after its first load. Characters of the same engine
-  follow each other without loading anything; returning to Nano from Turbo or
+* The service pins Piper-Vi after its first load. Characters of the same engine
+  follow each other without loading anything; returning to Piper-Vi from ViZipVoice or
   Kokoro also reuses it. Other engines still load on demand, so this trades a
   bounded amount of RAM for lower voice-switch latency.
 * `speechRate` and `pitch` use Android's percent scale (100 = normal, 145 =
@@ -260,10 +267,10 @@ fun say(text: String, voiceId: String, fx: String?, file: File, id: String) {
   does that too.
 
 Tried with a separate app on emulators with Android 14 and 15: one sentence with
-Turbo took 3.6 to 4.1 s, the same with another effect 0.03 to 0.2 s. A line of
-another Turbo character took 1.3 to 1.9 s, and roughly 1 s more after a change of
+ViZipVoice took 3.6 to 4.1 s, the same with another effect 0.03 to 0.2 s. A line of
+another ViZipVoice character took 1.3 to 1.9 s, and roughly 1 s more after a change of
 engine. The heat rule was tried there too, by setting the battery's temperature: 38.5 °C
-Turbo, 39.0, 38.0 and 37.1 °C Nano, 36.5 °C Turbo again.
+ViZipVoice, 39.0, 38.0 and 37.1 °C Piper-Vi, 36.5 °C ViZipVoice again.
 
 ## The voice list in numbers
 

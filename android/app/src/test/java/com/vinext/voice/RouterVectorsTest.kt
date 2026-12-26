@@ -80,9 +80,15 @@ class RouterVectorsTest {
             // expected
         }
         // Without the engine constraint vi resolves by score (featured #1),
-        // same as Python and router_vectors.json case 0 — not via `defaults`.
+        // same as Python — not via `defaults`. The expected id comes from the
+        // generated vector, never from a literal here: the last literal
+        // ("vizipvoice:Adam bựa" vs "vizipvoice:adam_bua") was the only thing
+        // that disagreed with the registry.
         val best = Router.pickVoice(registry, "vi")
         assertNotNull(best)
-        assertEquals("vieneu-turbo:Adam bựa", best.getString("id"))
+        val vectors = TestIo.resourceJson("vectors/router_vectors.json").getJSONArray("cases")
+        val first = vectors.getJSONObject(0)
+        assertEquals(first.getJSONObject("args").getString("lang"), "vi")
+        assertEquals(first.getString("expect_id"), best.getString("id"))
     }
 }

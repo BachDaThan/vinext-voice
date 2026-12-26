@@ -19,7 +19,7 @@ import kotlin.math.tanh
  * Pitch and speed are not here. Python has to shift finished audio with WSOLA;
  * on the device [SpeechEngine][com.vinext.voice.SpeechEngine] plays the samples
  * faster or slower and asks the model for the right duration instead, which
- * costs nothing; only Turbo needs [TimeStretch] for that.
+ * costs nothing; only ViZipVoice needs [TimeStretch] for that.
  */
 data class VoiceDsp(
     val pitchSemitones: Double = 0.0,

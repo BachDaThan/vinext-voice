@@ -1,5 +1,18 @@
-# Top-level runtime deps. Everything else (onnxruntime, torch, numpy, misaki,
-# huggingface_hub, ...) is pulled transitively by these two packages.
-# Licenses of the full stack: see LICENSES.md.
-vieneu==3.9.0
+# Top-level runtime deps of the Python side (scripts/synth_vi.py,
+# scripts/synth_anime.py, the Kaggle pipeline in docs/kaggle_2_cells.md).
+#
+# The engines changed in 11.0:
+#   vizipvoice — ViZipVoice INT8 (Apache-2.0) runs on onnxruntime + numpy/scipy;
+#                the vocoder is Vocos 24 kHz (MIT), also ONNX.
+#   piper-vi   — Piper VITS via onnxruntime; phonemes come from espeak-ng
+#                (system package: `apt-get install espeak-ng`).
+#   kokoro     — unchanged, Apache-2.0.
+#
+# `vieneu==3.9.0` is gone with the engines it implemented (16-22 s per sentence
+# on a Snapdragon 730); nothing imports it any more. Licenses of the full
+# stack: see LICENSES.md.
+onnxruntime>=1.20
 kokoro==0.9.4
+numpy>=1.26
+scipy>=1.11
+soxr>=0.3

@@ -114,7 +114,7 @@ class NarrativeRouterTest {
 
     // -------------------------------------------------------------- voiceFor
 
-    private fun voice(id: String, engine: String = "vieneu-nano", lang: String = "vi") = SpeechVoice(
+    private fun voice(id: String, engine: String = "piper-vi", lang: String = "vi") = SpeechVoice(
         RegistryVoice(
             id = id, engine = engine, name = id, voice = id, lang = lang,
             gender = null, region = null, style = null, age = null,
@@ -132,14 +132,14 @@ class NarrativeRouterTest {
 
     @Test
     fun narrationKeepsBaseVoice() {
-        val base = voice("vieneu-nano:A")
+        val base = voice("piper-vi:A")
         val picked = AutoCast.voiceFor(AutoCast.Segment(Kind.NARRATION, "…", 3), base, listOf(base), packOf())
         assertEquals(base.id, picked.id)
     }
 
     @Test
     fun thoughtIsBaseVoiceLoweredOneSemitone() {
-        val base = voice("vieneu-nano:A")
+        val base = voice("piper-vi:A")
         val picked = AutoCast.voiceFor(AutoCast.Segment(Kind.THOUGHT, "…", 0), base, listOf(base), packOf())
         assertEquals(base.id, picked.id)
         assertEquals(-1.0, picked.dsp.pitchSemitones, 0.0)
@@ -147,8 +147,8 @@ class NarrativeRouterTest {
 
     @Test
     fun systemPrefersSystemPackVoiceInSamePool() {
-        val base = voice("vieneu-nano:A")
-        val sys = voice("vieneu-nano:Sys")
+        val base = voice("piper-vi:A")
+        val sys = voice("piper-vi:Sys")
         val picked = AutoCast.voiceFor(
             AutoCast.Segment(Kind.SYSTEM, "Hệ thống", -1),
             base, listOf(base, sys), packOf(sys.id to "system"),
@@ -158,7 +158,7 @@ class NarrativeRouterTest {
 
     @Test
     fun systemFallsBackToRadioCopyOfBase() {
-        val base = voice("vieneu-nano:A")
+        val base = voice("piper-vi:A")
         val picked = AutoCast.voiceFor(
             AutoCast.Segment(Kind.SYSTEM, "Hệ thống", -1),
             base, listOf(base), packOf(),
@@ -169,7 +169,7 @@ class NarrativeRouterTest {
 
     @Test
     fun systemVoiceFromAnotherEngineNeverWins() {
-        val base = voice("vieneu-nano:A")
+        val base = voice("piper-vi:A")
         val foreign = voice("kokoro:Sys", engine = "kokoro", lang = "en-US")
         val picked = AutoCast.voiceFor(
             AutoCast.Segment(Kind.SYSTEM, "Hệ thống", -1),
@@ -181,8 +181,8 @@ class NarrativeRouterTest {
 
     @Test
     fun dialoguePickIsDeterministicAndNeverBase() {
-        val base = voice("vieneu-nano:A")
-        val pool = listOf(base, voice("vieneu-nano:B"), voice("vieneu-nano:C"))
+        val base = voice("piper-vi:A")
+        val pool = listOf(base, voice("piper-vi:B"), voice("piper-vi:C"))
         val segment = AutoCast.Segment(Kind.DIALOGUE, "…", 5)
         val first = AutoCast.voiceFor(segment, base, pool, packOf())
         val again = AutoCast.voiceFor(segment, base, pool, packOf())
@@ -196,7 +196,7 @@ class NarrativeRouterTest {
 
     @Test
     fun dialogueWithSingletonPoolKeepsBase() {
-        val base = voice("vieneu-nano:A")
+        val base = voice("piper-vi:A")
         val picked = AutoCast.voiceFor(
             AutoCast.Segment(Kind.DIALOGUE, "…", 0),
             base, listOf(base, voice("kokoro:X", engine = "kokoro", lang = "ja-JP")), packOf(),

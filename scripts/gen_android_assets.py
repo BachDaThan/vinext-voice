@@ -211,8 +211,8 @@ ROUTER_CASES = [
     {"lang": "vi", "gender": "female", "region": "Bac", "style": "tu_nhien"},
     {"lang": "vi", "gender": "male", "region": "trung"},
     {"lang": "vi", "gender": "female", "region": "nam", "style": "doc_truyen"},
-    {"lang": "vi", "engine": "vieneu-turbo"},
-    {"lang": "vi", "engine": "vieneu-nano"},
+    {"lang": "vi", "engine": "vizipvoice"},
+    {"lang": "vi", "engine": "piper-vi"},
     {"lang": "vi", "engine": "kokoro"},                    # -> LookupError
     {"lang": "en"},
     {"lang": "en-US"},
@@ -222,8 +222,8 @@ ROUTER_CASES = [
     {"lang": "ja", "gender": "female"},
     {"lang": "zh"},
     {"lang": "de"},                                        # -> LookupError
-    {"lang": "vi", "prefer": ["vieneu-turbo:Thục Đoan"]},
-    {"lang": "vi", "prefer": ["vieneu-turbo:Trúc Ly"], "gender": "male"},
+    {"lang": "vi", "prefer": ["vizipvoice:Thục Đoan"]},
+    {"lang": "vi", "prefer": ["vizipvoice:Trúc Ly"], "gender": "male"},
     {"lang": "vi", "gender": "other"},                     # unknown soft attr
     {"lang": "es"},
     {"lang": "fr", "gender": "female"},
@@ -231,8 +231,8 @@ ROUTER_CASES = [
     {"lang": "hi", "gender": "male"},
     {"lang": "vi", "style": "tin_tuc"},
     {"lang": "vi", "age": "child"},                        # age dormant
-    {"lang": "vi", "gender": "female", "region": "nam", "style": "tin_tuc", "engine": "vieneu-turbo"},
-    {"lang": "vi", "engine": "vieneu-nano", "gender": "female"},
+    {"lang": "vi", "gender": "female", "region": "nam", "style": "tin_tuc", "engine": "vizipvoice"},
+    {"lang": "vi", "engine": "piper-vi", "gender": "female"},
 ]
 
 CHUNK_CASES = [
@@ -564,6 +564,14 @@ def main(argv: list[str] | None = None) -> int:
             encoding="utf-8")
         print(f"wrote {HARVEST_PATH.relative_to(REPO)}")
         return 0
+    if argv[:1] == ["--router-vectors"]:
+        # Fast path: only the router parity cases, which depend on
+        # voices/registry.json and nothing else. Used after a registry change
+        # so the JVM RouterVectorsTest sees the new engine ids immediately.
+        write_json(TESTRES / "router_vectors.json", gen_router_vectors())
+        print(f"wrote {(TESTRES / 'router_vectors.json').relative_to(REPO)}")
+        return 0
+
     g = g2p_engine()
 
     # 0) orthography round-trip

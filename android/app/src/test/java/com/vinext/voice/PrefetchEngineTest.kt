@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.rules.Timeout
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Collections
@@ -26,6 +27,13 @@ class PrefetchEngineTest {
 
     @get:Rule
     val tmp = TemporaryFolder()
+
+    /** A deadlock fails this test in 90 s and prints the stuck thread. */
+    @get:Rule
+    val hang = Timeout.builder()
+        .withTimeout(90, TimeUnit.SECONDS)
+        .withLookingForStuckThread(true)
+        .build()
 
     private val registry = VoiceRegistry.fromJson(TestIo.asset("voices/registry.json").readText())
 
@@ -97,15 +105,23 @@ class PrefetchEngineTest {
         return engine
     }
 
+    /**
+     * Both engines, as a real phone has them: the default voice of registry.json
+     * is a ViZipVoice one, while some cases force `Tier.PIPER`. Installing only
+     * piper-vi made every `speak(defaultVoice)` fall through a stand-in and made
+     * `prefetch` fail, which is what timed this file out.
+     */
     private fun install(store: ModelStore) {
         val file = File(tmp.root, "src-m.onnx").apply { writeText("x") }
-        store.register(
-            ModelStore.EngineSpec(
-                "vieneu-nano", "Apache-2.0", "test",
-                listOf(ModelStore.FileSpec("m.onnx", file.toURI().toURL().toString())),
-            ),
-        )
-        store.download("vieneu-nano")
+        for (id in listOf("vizipvoice", "piper-vi")) {
+            store.register(
+                ModelStore.EngineSpec(
+                    id, "Apache-2.0", "test",
+                    listOf(ModelStore.FileSpec("m.onnx", file.toURI().toURL().toString())),
+                ),
+            )
+            store.download(id)
+        }
     }
 
     private fun awaitTrue(what: String, timeoutMs: Long = 10_000, condition: () -> Boolean) {
@@ -251,11 +267,15 @@ class PrefetchEngineTest {
     @Test(timeout = 60_000)
     fun nanoFirstPieceIsShortenedAtClauseBoundary() {
         val engine = engine()
-        val nano = engine.voices().first { it.engine == "vieneu-nano" }
+        // registry.json has no piper-vi voices: Piper is the fast_engine of the
+        // Vietnamese ones, so the voice the fast path renders is the stand-in
+        // that voiceFor resolves, not a registry entry of its own.
+        val fast = engine.voiceFor(engine.defaultVoice, BatteryPolicy.Tier.PIPER, adaptive = false)!!
+        assertEquals("piper-vi", fast.engine)
         val text = "Chúng ta cùng nhau đi dạo trong công viên vào buổi chiều hôm nay, " +
             "rồi ghé qua quán cà phê nhỏ ở góc phố để ngồi nghỉ chân một lát."
         val out = Recorder()
-        assertEquals(Outcome.DONE, engine.speak(text, nano, out))
+        assertEquals(Outcome.DONE, engine.speak(text, fast, out, tier = BatteryPolicy.Tier.PIPER))
         assertTrue(fake.chunkTexts.isNotEmpty())
         val first = fake.chunkTexts.first()
         assertTrue(
@@ -280,14 +300,14 @@ class PrefetchEngineTest {
     @Test(timeout = 60_000)
     fun nanoCommaFreeLongSentenceFirstPieceIsCutAtWordBoundary() {
         val engine = engine()
-        val nano = engine.voices().first { it.engine == "vieneu-nano" }
+        val fast = engine.voiceFor(engine.defaultVoice, BatteryPolicy.Tier.PIPER, adaptive = false)!!
         val text = "Chúng tôi lên đường từ sáng sớm khi sương còn trắng phủ khắp các " +
             "con đường nhỏ dẫn lên núi cao và ai cũng hy vọng chuyến đi này sẽ " +
             "mang lại thật nhiều kỷ niệm đẹp cho cả nhóm."
         assertTrue("sentence must be long, is ${text.length}", text.length in 160..200)
         assertFalse("sentence must be comma-free", text.contains(','))
         val out = Recorder()
-        assertEquals(Outcome.DONE, engine.speak(text, nano, out))
+        assertEquals(Outcome.DONE, engine.speak(text, fast, out, tier = BatteryPolicy.Tier.PIPER))
         assertTrue(fake.chunkTexts.size >= 2)
         val first = fake.chunkTexts.first()
         assertTrue(
@@ -307,20 +327,21 @@ class PrefetchEngineTest {
     @Test(timeout = 60_000)
     fun nanoShortUtteranceKeepsSingleFirstChunk() {
         val engine = engine()
-        val nano = engine.voices().first { it.engine == "vieneu-nano" }
-        assertEquals(Outcome.DONE, engine.speak("Xin chào các bạn.", nano, Recorder()))
+        val fast = engine.voiceFor(engine.defaultVoice, BatteryPolicy.Tier.PIPER, adaptive = false)!!
+        assertEquals(Outcome.DONE,
+            engine.speak("Xin chào các bạn.", fast, Recorder(), tier = BatteryPolicy.Tier.PIPER))
         assertEquals(1, fake.chunkTexts.size)
     }
 
     @Test(timeout = 60_000)
     fun autoCastReadsDialogueWithAnotherVoice() {
         val engine = engine()
-        val base = engine.voices().first { it.engine == "vieneu-nano" && it.entry.lang.startsWith("vi") }
+        val base = engine.voices().first { it.entry.lang.startsWith("vi") }
         val text = "Trời đã tối hẳn. \"Ai đó không?\" cô ấy thì thầm trong đêm."
         val out = Recorder()
         assertEquals(
             Outcome.DONE,
-            engine.speak(text, base, out, tier = com.vinext.voice.BatteryPolicy.Tier.NANO, autoCast = true),
+            engine.speak(text, base, out, tier = BatteryPolicy.Tier.PIPER, autoCast = true),
         )
         val dialogueVoices = fake.chunkTexts.zip(fake.voiceIds)
             .filter { it.first.contains("ai đó", ignoreCase = true) }

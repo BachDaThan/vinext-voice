@@ -1,13 +1,16 @@
 package com.vinext.voice
 
 import com.vinext.voice.g2p.G2p
+import com.vinext.voice.synth.CharTokenizer
+import com.vinext.voice.synth.CloneStore
 import com.vinext.voice.synth.KokoroSynthesizer
-import com.vinext.voice.synth.NanoSynthesizer
-import com.vinext.voice.synth.NanoVoices
+import com.vinext.voice.synth.OrtPiperSynthesizer
+import com.vinext.voice.synth.OrtZipVoiceSynthesizer
 import com.vinext.voice.synth.Pcm
 import com.vinext.voice.synth.TimeStretch
-import com.vinext.voice.synth.TurboSynthesizer
-import com.vinext.voice.synth.TurboVoices
+import com.vinext.voice.synth.ZipVoiceVoices
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 /** An engine whose weights are in memory. */
 interface SpeechModel : AutoCloseable {
@@ -39,9 +42,9 @@ interface SpeechModel : AutoCloseable {
 }
 
 /** Emit decoded PCM in small pieces so a callback can start playing while the
- *  rest of the chunk is still being copied/queued. The sample rate of both
- *  Nano and Kokoro is 24 kHz; 100 ms keeps the first piece short without
- *  creating thousands of Binder calls. */
+ *  rest of the chunk is still being copied/queued. 2400 samples is 100 ms at
+ *  24 kHz (ViZipVoice, Kokoro) and 109 ms at 22.05 kHz (Piper-Vi), which keeps
+ *  the first piece short without creating thousands of Binder calls. */
 internal fun emitChunked(
     wav: FloatArray,
     cancelled: () -> Boolean,
@@ -63,22 +66,24 @@ internal fun emitChunked(
     return true
 }
 
-class NanoModel(
-    private val synthesizer: NanoSynthesizer,
+/**
+ * Piper-Vi: one VITS pass at 22.05 kHz. The phone's G2P supplies IPA with tone
+ * digits; tempo is expressed as the model's own `length_scale`, so no resampler
+ * or stretcher sits on the latency path (~100 ms per sentence).
+ */
+class PiperModel(
+    private val synthesizer: OrtPiperSynthesizer,
     private val g2p: G2p,
-    private val presets: NanoVoices,
 ) : SpeechModel {
     override fun render(request: SpeechModel.Request, emit: (FloatArray) -> Unit): Boolean {
+        val ipa = g2p.convert(request.text)
+        if (request.cancelled() || ipa.isBlank()) return !request.cancelled()
+        // 2.0x = half the length scale; clamp so a 3x setting cannot make the
+        // graph emit an empty mel.
+        val lengthScale = (1.0 / request.tempo.coerceIn(0.5, 3.0)).toFloat()
         val wav = synthesizer.synthesize(
-            g2p.convert(request.text),
-            checkNotNull(presets[request.voice.voice]) { "no preset ${request.voice.voice}" },
-            request.tempo,
-            if (request.light) NanoSynthesizer.Quality.FAST else NanoSynthesizer.Quality.HIGH,
-            request.cancelled,
+            ipa, lengthScale = lengthScale, cancelled = request.cancelled,
         ) ?: return false
-        // The flow matcher must finish its latent before Nano's decoder can
-        // produce samples. Once decoded, do not hold the whole PCM chunk back
-        // from the callback; true latent streaming needs a streaming decoder.
         return emitChunked(wav, request.cancelled, emit)
     }
 
@@ -87,32 +92,73 @@ class NanoModel(
     override fun close() = synthesizer.close()
 }
 
-/** Turbo speaks at its own tempo, so its output is stretched. */
-class TurboModel(
-    private val synthesizer: TurboSynthesizer,
-    private val g2p: G2p,
-    private val presets: TurboVoices,
+/**
+ * ViZipVoice: near-natural prosody plus instant cloning. The prompt (30 shipped
+ * presets or the user's own 3–8 s clip) is mel-encoded once and cached per
+ * voice: computing it is a full STFT of the reference, which is cheap next to a
+ * single decoder step but pointless to repeat for every sentence of a chapter.
+ *
+ * Text is *not* phonemized — the model is character-based — so the normalized
+ * Vietnamese sentence goes straight to the tokenizer.
+ */
+class ZipVoiceModel(
+    private val synthesizer: OrtZipVoiceSynthesizer,
+    private val presets: ZipVoiceVoices,
+    private val tokenizer: CharTokenizer,
+    private val clones: CloneStore? = null,
 ) : SpeechModel {
-    override fun render(request: SpeechModel.Request, emit: (FloatArray) -> Unit): Boolean {
-        val stretch = TimeStretch(request.tempo, TurboSynthesizer.SAMPLE_RATE)
-        var speaking = false
-        fun pass(wav: FloatArray) {
-            if (speaking) {
-                if (wav.isNotEmpty()) emit(wav)
-                return
+
+    private val prompts = ConcurrentHashMap<String, ZipVoiceVoices.Prompt>()
+
+    /** Resolve the prompt of [voice]; presets by index, clones by name. */
+    internal fun promptFor(voice: RegistryVoice): ZipVoiceVoices.Prompt {
+        val key = voice.voice.ifEmpty { voice.id }
+        prompts[key]?.let { return it }
+        val prompt = buildPrompt(voice, key)
+            ?: throw IllegalStateException("no reference clip for voice $key")
+        return prompts.putIfAbsent(key, prompt) ?: prompt
+    }
+
+    private fun buildPrompt(voice: RegistryVoice, key: String): ZipVoiceVoices.Prompt? {
+        val index = voice.presetIndex
+        val clip = if (index != null) presets.clipAt(index) else clones?.file(key)
+        val transcript = if (index != null) presets.transcriptAt(index)
+        else readTranscript(clones?.transcriptFile(key))
+        if (clip == null || transcript.isBlank()) return null
+        return ZipVoiceVoices.prompt(clip, key, transcript)?.also { cached ->
+            if (voice.clone && index == null) {
+                // A clone that no longer validates (deleted or truncated file)
+                // must not be silently replaced by preset 0: it fails here.
+                check(cached.frames > 0) { "clone $key is empty" }
             }
-            // Silence before the first sound is up to SpeechEngine.
-            val start = Pcm.leadingSilence(wav, TurboSynthesizer.SAMPLE_RATE) ?: return
-            speaking = true
-            emit(if (start == 0) wav else wav.copyOfRange(start, wav.size))
         }
-        val done = synthesizer.synthesize(
-            g2p.convert(request.text),
-            checkNotNull(presets[request.voice.voice]) { "no preset ${request.voice.voice}" },
-            cancelled = request.cancelled,
-        ) { pass(stretch.push(it)) }
-        if (done) pass(stretch.finish())
-        return done
+    }
+
+    private fun readTranscript(file: File?): String =
+        if (file != null && file.isFile) file.readText().trim() else ""
+
+    override fun render(request: SpeechModel.Request, emit: (FloatArray) -> Unit): Boolean {
+        val prompt = promptFor(request.voice)
+        val text = OrtZipVoiceSynthesizer.text(request.text)
+        if (text.isBlank()) return !request.cancelled()
+        // The flow matcher runs at its own tempo, so the user's speed setting is
+        // applied by the stretcher (same approach the retired engine used).
+        val stretch = TimeStretch(request.tempo, OrtZipVoiceSynthesizer.SAMPLE_RATE)
+        val steps = if (request.light) OrtZipVoiceSynthesizer.STEPS_FAST
+        else OrtZipVoiceSynthesizer.STEPS_DEFAULT
+        val wav = synthesizer.synthesize(
+            text, prompt, tokenizer, steps = steps, cancelled = request.cancelled,
+        ) ?: return false
+        // Drop the lead-in silence here: the engine cannot know where the first
+        // word starts, and SpeechEngine starts playing at the first sample.
+        val start = Pcm.leadingSilence(wav, OrtZipVoiceSynthesizer.SAMPLE_RATE) ?: return true
+        val trimmed = if (start == 0) wav else wav.copyOfRange(start, wav.size)
+        if (request.cancelled()) return false
+        // The stretcher buffers, so its tail has to be flushed before returning.
+        for (piece in arrayOf(stretch.push(trimmed), stretch.finish())) {
+            if (piece.isNotEmpty()) emit(piece)
+        }
+        return !request.cancelled()
     }
 
     override fun terminate() = synthesizer.terminate()

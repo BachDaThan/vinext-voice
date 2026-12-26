@@ -6,7 +6,8 @@ package com.vinext.voice
  *
  * Same order and limits as the VieNeu SDK (`normalize_to_chunks_v3_with_gaps`):
  * split into sentences first, normalize each, then pack by normalized length.
- * Nano was trained on clips up to 15 s, hence the short chunks.
+ * ViZipVoice is a non-autoregressive flow matcher, so a chunk is one decoder
+ * pass; chunks stay short so a pause never waits for a whole paragraph.
  */
 object SpeechPlan {
 

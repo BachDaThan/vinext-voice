@@ -21,6 +21,16 @@ jobs:
         run: pip install pytest sea-g2p numpy scipy soxr
       - name: Python tests
         run: python -m pytest tests/ -q
+      - name: Generated data is current (registry, packs, OTA manifest, vectors)
+        run: |
+          python3 scripts/gen_registry.py
+          python3 scripts/gen_packs.py
+          python3 scripts/gen_ota_manifest.py
+          python3 scripts/gen_android_assets.py --router-vectors
+          git diff --exit-code -- voices/ android/app/src/main/assets             android/app/src/test/resources || {
+            echo "::error::generated files are stale - run the generators and commit";             git diff --stat; exit 1; }
+      - name: Model manifest and EnginePins agree
+        run: python3 -m pytest tests/test_models_manifest.py tests/test_ota_manifest.py -q
 
   android-unit-tests:
     # Compile + JUnit parity gate. The plain flavor builds with ZERO native
@@ -42,10 +52,39 @@ jobs:
       - name: Kotlin structural pre-gate (no compiler needed)
         run: python3 scripts/check_kotlin_structure.py
       - name: Unit tests (plain flavor)
-        run: gradle -p android testPlainDebugUnitTest 2>&1 | tee tests.log
+        # 25 minutes: the whole suite takes ~80 s, so a timeout here means a
+        # test hung rather than that the runner is slow. The test classes that
+        # drive threads carry a 90 s Timeout rule that prints the stuck thread,
+        # and the Report step below names the last test that started.
+        timeout-minutes: 25
+        run: gradle -p android testPlainDebugUnitTest --stacktrace 2>&1 | tee tests.log
       - name: Report
         if: failure()
-        run: tail -n 60 tests.log | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::error title=log::/'
+        run: |
+          # The job log cannot be downloaded here and a check run keeps only its
+          # first ten annotations, so print the JUnit failures first: one short
+          # line per failing test, message included.
+          python3 - <<'EOF' || true
+          import glob, xml.etree.ElementTree as ET
+          rows = []
+          for f in sorted(glob.glob('android/app/build/test-results/**/*.xml', recursive=True)):
+              try:
+                  root = ET.parse(f).getroot()
+              except Exception:
+                  continue
+              for tc in root.iter('testcase'):
+                  for fail in list(tc.findall('failure')) + list(tc.findall('error')):
+                      msg = (fail.get('message') or fail.text or '').strip().splitlines()
+                      cls = (tc.get('classname') or '').split('.')[-1]
+                      rows.append(f"{cls}.{tc.get('name')}: {msg[0] if msg else ''}"[:230])
+          for row in rows[:9]:
+              print(f"::error title=junit::{row}".replace('%', '%25'))
+          print(f"::error title=junit-count:: {len(rows)} failing tests")
+          EOF
+          if [ -f tests.log ]; then
+            grep -E '^e: |error: |FAILED|Caused by:|Execution failed for task|No tests found' tests.log \
+              | head -n 6 | sed 's/%/%25/g; s/^/::error title=gradle::/' || true
+          fi
       - name: Assemble plain APK (no NDK required)
         run: gradle -p android assemblePlainDebug
       - name: Check that old Android versions have every call
@@ -60,7 +99,7 @@ jobs:
       - name: Check what is in the APK
         run: |
           unzip -l android/app/build/outputs/apk/plain/debug/app-plain-debug.apk > apk.txt
-          for f in NOTICE.txt g2p/{en_us,en_gb,ja,zh}.dict g2p/ja_costs.bin voices/{nano,turbo}_voices.bin; do
+          for f in NOTICE.txt g2p/{en_us,en_gb,ja,zh}.dict g2p/ja_costs.bin voices/registry.json; do
             grep -q " assets/$f$" apk.txt || { echo "::error::missing $f"; exit 1; }
           done
           # ONNX Runtime is the only native code; espeak-ng (GPL-3) must not be here.
@@ -110,6 +149,18 @@ jobs:
           packages: "ndk;26.1.10909125 cmake;3.22.1"
       - name: Assemble APK with the native ViNext core
         run: gradle -p android assemblePlainDebug -PwithNativeCore --no-daemon 2>&1 | tee native-apk.log
+      - name: Report a failed native build
+        if: failure()
+        run: |
+          # CMake/NDK errors are otherwise invisible: this job had no reporter,
+          # and its log archive is what the annotation pipeline reads. A plain
+          # `tail` is not enough - a Gradle stack trace is longer than the
+          # annotation limit - so print the cause lines and a little context.
+          for f in native-apk.log native-release.log; do
+            [ -f "$f" ] || continue
+            { grep -nE "C/C\+\+:|error:|CMake Error|ninja: build stopped|What went wrong|Execution failed for task|^e: |Unresolved|undefined reference" -A 4 "$f" | head -n 60 || true
+            } | sed -z 's/%/%25/g; s/\n/%0A/g; s/^/::error title='"$f"'::/'
+          done
       - name: Verify the native core is inside the APK
         run: |
           APK=android/app/build/outputs/apk/plain/debug/app-plain-debug.apk
@@ -156,17 +207,22 @@ jobs:
   model:
     # The real weights: the Kotlin port must render the same audio as Python.
     # The WAV files it reads aloud are uploaded for listening.
+    #
+    # Only Kokoro runs here today. The 11.0 engines need two things first, and
+    # both are tracked in the README/report rather than faked here:
+    #   * vizipvoice: the flow matcher starts from Gaussian noise, so a
+    #     sample-exact comparison needs the same noise on both sides (an
+    #     injectable seed/noise API, not a Kotlin/Python RNG guess);
+    #   * piper-vi + vizipvoice weights still have no pinned SHA-256 in
+    #     voices/model_manifest.json (huggingface.co is unreachable from the
+    #     sandbox that wrote them), and ModelStore only enforces what is pinned.
+    # When those land, add matrix rows vizipvoice/VizipVoiceModelParityTest and
+    # piper/PiperModelParityTest with their own *_reference.py.
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - engine: nano
-            test: NanoModelParityTest
-            packages: sea-g2p==0.13.0
-          - engine: turbo
-            test: TurboModelParityTest
-            packages: sea-g2p==0.13.0 tokenizers==0.22.1
           - engine: kokoro
             test: KokoroModelParityTest
             packages: ""
@@ -189,7 +245,6 @@ jobs:
           gradle-version: "8.9"
       - name: Render the reference with Python
         run: |
-          pip install --no-deps vieneu==3.9.0
           pip install numpy onnxruntime==1.20.0 huggingface_hub ${{ matrix.packages }}
           python scripts/${{ matrix.engine }}_reference.py "$VINEXT_MODEL_DIR" 2>&1 | tee model.log
       - name: Compare the Kotlin port

@@ -1,0 +1,472 @@
+{
+  "schema": "vinext-voice.vizipvoice/1",
+  "note": "Vietnamese speaker roster carried over from the retired vieneu-turbo / vieneu-nano engines. 36 legacy entries collapse to 33 unique speakers (three were byte-identical duplicates across the two engines); every legacy id is preserved in \"aliases\" so stored preferences still resolve. \"preset_index\" binds a speaker to one of the 30 reference voices shipped in ViZipVoice-ONNX-INT8/voices/; \"voice\" is the stable in-app key and also the key of a 3-8 s clone clip once the user records one.",
+  "source": "contextboxai/ViZipvoice (Apache-2.0) + BachDaThan/ViZipVoice-ONNX-INT8",
+  "voices": [
+    {
+      "name": "Adam",
+      "voice": "adam",
+      "gender": "male",
+      "region": "nam",
+      "style": "tu_nhien",
+      "age": null,
+      "description": "Nam · Nam · Giọng đọc tự nhiên",
+      "featured": null,
+      "aliases": [
+        "vieneu-nano:Adam",
+        "vieneu-turbo:Adam"
+      ],
+      "preset_index": 0
+    },
+    {
+      "name": "Adam bựa",
+      "voice": "adam_bua",
+      "gender": "male",
+      "region": "bac",
+      "style": "tu_nhien",
+      "age": null,
+      "description": "Nam · Bắc · Phong cách tự nhiên",
+      "featured": 1,
+      "aliases": [
+        "vieneu-turbo:Adam bựa"
+      ],
+      "preset_index": 1
+    },
+    {
+      "name": "Ái Hân",
+      "voice": "ai_han",
+      "gender": "female",
+      "region": "nam",
+      "style": "tin_tuc",
+      "age": null,
+      "description": "Nữ · Nam · Phong cách tin tức",
+      "featured": null,
+      "aliases": [
+        "vieneu-nano:Ái Hân"
+      ],
+      "preset_index": 2
+    },
+    {
+      "name": "Anh Khôi",
+      "voice": "anh_khoi",
+      "gender": "male",
+      "region": "bac",
+      "style": "doc_truyen",
+      "age": null,
+      "description": "Nam · Bắc · Phong cách kể chuyện",
+      "featured": null,
+      "aliases": [
+        "vieneu-nano:Anh Khôi"
+      ],
+      "preset_index": 3
+    },
+    {
+      "name": "Đoan Trang",
+      "voice": "doan_trang",
+      "gender": "female",
+      "region": "bac",
+      "style": "tu_nhien",
+      "age": null,
+      "description": "Nữ · Bắc · Phong cách tự nhiên",
+      "featured": null,
+      "aliases": [
+        "vieneu-turbo:Đoan Trang"
+      ],
+      "preset_index": 4
+    },
+    {
+      "name": "Đức Trí",
+      "voice": "duc_tri",
+      "gender": "male",
+      "region": "nam",
+      "style": "doc_truyen",
+      "age": null,
+      "description": "Nam · Nam · Phong cách đọc truyện",
+      "featured": null,
+      "aliases": [
+        "vieneu-turbo:Đức Trí"
+      ],
+      "preset_index": 5
+    },
+    {
+      "name": "Đức Trí (Bắc)",
+      "voice": "duc_tri_bac",
+      "gender": "male",
+      "region": "bac",
+      "style": "doc_truyen",
+      "age": null,
+      "description": "Nam · Bắc · Phong cách đọc truyện",
+      "featured": null,
+      "aliases": [
+        "vieneu-nano:Đức Trí"
+      ],
+      "preset_index": 6
+    },
+    {
+      "name": "Hải Đăng",
+      "voice": "hai_dang",
+      "gender": "male",
+      "region": "bac",
+      "style": "tu_nhien",
+      "age": null,
+      "description": "Nam · Bắc · Phong cách tự nhiên",
+      "featured": 5,
+      "aliases": [
+        "vieneu-turbo:Hải Đăng"
+      ],
+      "preset_index": 7
+    },
+    {
+      "name": "Hữu Quân",
+      "voice": "huu_quan",
+      "gender": "male",
+      "region": "bac",
+      "style": "tin_tuc",
+      "age": null,
+      "description": "Nam · Bắc · Phong cách tin tức",
+      "featured": null,
+      "aliases": [
+        "vieneu-nano:Hữu Quân"
+      ],
+      "preset_index": 8
+    },
+    {
+      "name": "Kim Thanh",
+      "voice": "kim_thanh",
+      "gender": "female",
+      "region": "nam",
+      "style": "doc_truyen",
+      "age": null,
+      "description": "Nữ · Nam · Phong cách đọc truyện",
+      "featured": null,
+      "aliases": [
+        "vieneu-turbo:Kim Thanh"
+      ],
+      "preset_index": 9
+    },
+    {
+      "name": "Mai Anh",
+      "voice": "mai_anh",
+      "gender": "female",
+      "region": "bac",
+      "style": "tin_tuc",
+      "age": null,
+      "description": "Nữ · Bắc · Phong cách tin tức",
+      "featured": 4,
+      "aliases": [
+        "vieneu-nano:Mai Anh",
+        "vieneu-turbo:Mai Anh"
+      ],
+      "preset_index": 10
+    },
+    {
+      "name": "Mạnh Dũng",
+      "voice": "manh_dung",
+      "gender": "male",
+      "region": "bac",
+      "style": "tu_nhien",
+      "age": null,
+      "description": "Nam · Bắc · Phong cách tự nhiên",
+      "featured": null,
+      "aliases": [
+        "vieneu-nano:Mạnh Dũng"
+      ],
+      "preset_index": 11
+    },
+    {
+      "name": "Minh Đức",
+      "voice": "minh_duc",
+      "gender": "male",
+      "region": "bac",
+      "style": "tin_tuc",
+      "age": null,
+      "description": "Nam · Bắc · Phong cách tin tức",
+      "featured": null,
+      "aliases": [
+        "vieneu-turbo:Minh Đức"
+      ],
+      "preset_index": 12
+    },
+    {
+      "name": "Minh Quân",
+      "voice": "minh_quan",
+      "gender": "male",
+      "region": "bac",
+      "style": "tu_nhien",
+      "age": null,
+      "description": "Nam · Bắc · Phong cách tự nhiên",
+      "featured": null,
+      "aliases": [
+        "vieneu-nano:Minh Quân"
+      ],
+      "preset_index": 13
+    },
+    {
+      "name": "Minh Triết",
+      "voice": "minh_triet",
+      "gender": "male",
+      "region": "nam",
+      "style": "tin_tuc",
+      "age": null,
+      "description": "Nam · Nam · Phong cách tin tức",
+      "featured": null,
+      "aliases": [
+        "vieneu-turbo:Minh Triết"
+      ],
+      "preset_index": 14
+    },
+    {
+      "name": "Mỹ Duyên",
+      "voice": "my_duyen",
+      "gender": "female",
+      "region": "nam",
+      "style": "doc_truyen",
+      "age": null,
+      "description": "Nữ · Nam · Phong cách đọc truyện",
+      "featured": null,
+      "aliases": [
+        "vieneu-turbo:Mỹ Duyên"
+      ],
+      "preset_index": 15
+    },
+    {
+      "name": "Mỹ Duyên (Bắc)",
+      "voice": "my_duyen_bac",
+      "gender": "female",
+      "region": "bac",
+      "style": "doc_truyen",
+      "age": null,
+      "description": "Nữ · Bắc · Phong cách đọc truyện",
+      "featured": null,
+      "aliases": [
+        "vieneu-nano:Mỹ Duyên"
+      ],
+      "preset_index": 16
+    },
+    {
+      "name": "Ngọc Huyền",
+      "voice": "ngoc_huyen",
+      "gender": "female",
+      "region": "bac",
+      "style": "tu_nhien",
+      "age": null,
+      "description": "Nữ · Bắc · Giọng đọc tự nhiên",
+      "featured": 8,
+      "aliases": [
+        "vieneu-turbo:Ngọc Huyền"
+      ],
+      "preset_index": 17
+    },
+    {
+      "name": "Ngọc Linh",
+      "voice": "ngoc_linh",
+      "gender": "female",
+      "region": "bac",
+      "style": "doc_truyen",
+      "age": null,
+      "description": "Nữ · Bắc · Phong cách kể chuyện",
+      "featured": null,
+      "aliases": [
+        "vieneu-turbo:Ngọc Linh"
+      ],
+      "preset_index": 18
+    },
+    {
+      "name": "Ngọc Trân",
+      "voice": "ngoc_tran",
+      "gender": "female",
+      "region": "trung",
+      "style": "tu_nhien",
+      "age": null,
+      "description": "Nữ · Trung · Phong cách tự nhiên",
+      "featured": 10,
+      "aliases": [
+        "vieneu-turbo:Ngọc Trân"
+      ],
+      "preset_index": 19
+    },
+    {
+      "name": "Phạm Tuyên",
+      "voice": "pham_tuyen",
+      "gender": "male",
+      "region": "bac",
+      "style": "tu_nhien",
+      "age": null,
+      "description": "Nam · Bắc · Phong cách tự nhiên",
+      "featured": null,
+      "aliases": [
+        "vieneu-turbo:Phạm Tuyên"
+      ],
+      "preset_index": 20
+    },
+    {
+      "name": "Quang Sơn",
+      "voice": "quang_son",
+      "gender": "male",
+      "region": "trung",
+      "style": "tu_nhien",
+      "age": null,
+      "description": "Nam · Trung · Phong cách tự nhiên",
+      "featured": 9,
+      "aliases": [
+        "vieneu-turbo:Quang Sơn"
+      ],
+      "preset_index": 21
+    },
+    {
+      "name": "Quốc Tuấn",
+      "voice": "quoc_tuan",
+      "gender": "male",
+      "region": "bac",
+      "style": "tu_nhien",
+      "age": null,
+      "description": "Nam · Bắc · Phong cách tự nhiên",
+      "featured": null,
+      "aliases": [
+        "vieneu-turbo:Quốc Tuấn"
+      ],
+      "preset_index": 22
+    },
+    {
+      "name": "Quỳnh Anh",
+      "voice": "quynh_anh",
+      "gender": "female",
+      "region": "bac",
+      "style": "doc_truyen",
+      "age": null,
+      "description": "Nữ · Bắc · Phong cách đọc truyện",
+      "featured": null,
+      "aliases": [
+        "vieneu-turbo:Quỳnh Anh"
+      ],
+      "preset_index": 23
+    },
+    {
+      "name": "Thái Sơn",
+      "voice": "thai_son",
+      "gender": "male",
+      "region": "nam",
+      "style": "doc_truyen",
+      "age": null,
+      "description": "Nam · Nam · Phong cách kể chuyện",
+      "featured": null,
+      "aliases": [
+        "vieneu-turbo:Thái Sơn"
+      ],
+      "preset_index": 24
+    },
+    {
+      "name": "Thanh Bình",
+      "voice": "thanh_binh",
+      "gender": "male",
+      "region": "bac",
+      "style": "doc_truyen",
+      "age": null,
+      "description": "Nam · Bắc · Phong cách kể chuyện",
+      "featured": null,
+      "aliases": [
+        "vieneu-turbo:Thanh Bình"
+      ],
+      "preset_index": 25
+    },
+    {
+      "name": "Thiện Minh",
+      "voice": "thien_minh",
+      "gender": "male",
+      "region": "bac",
+      "style": "doc_truyen",
+      "age": null,
+      "description": "Nam · Bắc · Phong cách kể chuyện",
+      "featured": 3,
+      "aliases": [
+        "vieneu-turbo:Thiện Minh"
+      ],
+      "preset_index": 26
+    },
+    {
+      "name": "Thiền Tâm Đức",
+      "voice": "thien_tam_duc",
+      "gender": "male",
+      "region": "bac",
+      "style": "doc_truyen",
+      "age": null,
+      "description": "Nam · Bắc · Phong cách kể chuyện",
+      "featured": 7,
+      "aliases": [
+        "vieneu-turbo:Thiền Tâm Đức"
+      ],
+      "preset_index": 27
+    },
+    {
+      "name": "Thục Đoan",
+      "voice": "thuc_doan",
+      "gender": "female",
+      "region": "nam",
+      "style": "doc_truyen",
+      "age": null,
+      "description": "Nữ · Nam · Phong cách kể chuyện",
+      "featured": null,
+      "aliases": [
+        "vieneu-turbo:Thục Đoan"
+      ],
+      "preset_index": 28
+    },
+    {
+      "name": "Thùy Dung",
+      "voice": "thuy_dung",
+      "gender": "female",
+      "region": "nam",
+      "style": "tin_tuc",
+      "age": null,
+      "description": "Nữ · Nam · Phong cách tin tức",
+      "featured": 6,
+      "aliases": [
+        "vieneu-turbo:Thùy Dung"
+      ],
+      "preset_index": 29
+    },
+    {
+      "name": "Trúc Ly",
+      "voice": "truc_ly",
+      "gender": "female",
+      "region": "bac",
+      "style": "tu_nhien",
+      "age": null,
+      "description": "Nữ · Bắc · Phong cách tự nhiên",
+      "featured": 2,
+      "aliases": [
+        "vieneu-nano:Trúc Ly",
+        "vieneu-turbo:Trúc Ly"
+      ],
+      "preset_index": 0
+    },
+    {
+      "name": "Xuân Tiên",
+      "voice": "xuan_tien",
+      "gender": "female",
+      "region": "bac",
+      "style": "tin_tuc",
+      "age": null,
+      "description": "Nữ · Bắc · Phong cách tin tức",
+      "featured": null,
+      "aliases": [
+        "vieneu-nano:Xuân Tiên"
+      ],
+      "preset_index": 1
+    },
+    {
+      "name": "Xuân Vĩnh",
+      "voice": "xuan_vinh",
+      "gender": "male",
+      "region": "bac",
+      "style": "tu_nhien",
+      "age": null,
+      "description": "Nam · Bắc · Phong cách tự nhiên",
+      "featured": null,
+      "aliases": [
+        "vieneu-turbo:Xuân Vĩnh"
+      ],
+      "preset_index": 2
+    }
+  ]
+}

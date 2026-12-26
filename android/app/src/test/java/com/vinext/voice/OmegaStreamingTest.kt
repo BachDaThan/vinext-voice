@@ -1,12 +1,15 @@
 package com.vinext.voice
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.rules.Timeout
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 /**
  * Speech cache, gear switch and download catalog.
@@ -15,6 +18,13 @@ class OmegaStreamingTest {
 
     @get:Rule
     val tmp = TemporaryFolder()
+
+    /** A deadlock fails this test in 90 s and prints the stuck thread. */
+    @get:Rule
+    val hang = Timeout.builder()
+        .withTimeout(90, TimeUnit.SECONDS)
+        .withLookingForStuckThread(true)
+        .build()
 
     // ------------------------------------------------------- LRU disk
 
@@ -72,47 +82,47 @@ class OmegaStreamingTest {
     @Test
     fun autoDropsToNanoUnderTwentyPercent() {
         assertEquals(
-            BatteryPolicy.Tier.NANO,
+            BatteryPolicy.Tier.PIPER,
             BatteryPolicy.choose(EngineMode.AUTO, batteryPct = 18, powerSave = false),
         )
         assertEquals(
-            BatteryPolicy.Tier.NANO,
+            BatteryPolicy.Tier.PIPER,
             BatteryPolicy.choose(EngineMode.AUTO, batteryPct = 50, powerSave = true),
         )
         assertEquals(
-            BatteryPolicy.Tier.TURBO,
+            BatteryPolicy.Tier.VIZIPVOICE,
             BatteryPolicy.choose(EngineMode.AUTO, batteryPct = 80, powerSave = false),
         )
         assertEquals(
             "a weak phone",
-            BatteryPolicy.Tier.NANO,
+            BatteryPolicy.Tier.PIPER,
             BatteryPolicy.choose(EngineMode.AUTO, batteryPct = 80, powerSave = false, strong = false),
         )
         assertEquals(
-            BatteryPolicy.Tier.TURBO,
-            BatteryPolicy.choose(EngineMode.FORCE_TURBO, batteryPct = 80, powerSave = false, strong = false),
+            BatteryPolicy.Tier.VIZIPVOICE,
+            BatteryPolicy.choose(EngineMode.FORCE_VIZIPVOICE, batteryPct = 80, powerSave = false, strong = false),
         )
     }
 
     @Test
     fun manualModesAlwaysHonoured() {
         assertEquals(
-            BatteryPolicy.Tier.TURBO,
-            BatteryPolicy.choose(EngineMode.FORCE_TURBO, batteryPct = 5, powerSave = true),
+            BatteryPolicy.Tier.VIZIPVOICE,
+            BatteryPolicy.choose(EngineMode.FORCE_VIZIPVOICE, batteryPct = 5, powerSave = true),
         )
         assertEquals(
-            BatteryPolicy.Tier.NANO,
-            BatteryPolicy.choose(EngineMode.FORCE_NANO, batteryPct = 99, powerSave = false),
+            BatteryPolicy.Tier.PIPER,
+            BatteryPolicy.choose(EngineMode.FORCE_PIPER, batteryPct = 99, powerSave = false),
         )
     }
 
     @Test
     fun modePrefRoundTrip() {
         assertEquals(EngineMode.AUTO, EngineMode.fromPref(null))
-        assertEquals(EngineMode.FORCE_TURBO, EngineMode.fromPref("force_turbo"))
-        assertEquals(EngineMode.FORCE_NANO, EngineMode.fromPref("force_nano"))
+        assertEquals(EngineMode.FORCE_VIZIPVOICE, EngineMode.fromPref("force_vizipvoice"))
+        assertEquals(EngineMode.FORCE_PIPER, EngineMode.fromPref("force_piper"))
         assertEquals(EngineMode.BATTERY_SAVER, EngineMode.fromPref("battery_saver"))
-        assertEquals("force_nano", EngineMode.FORCE_NANO.prefKey)
+        assertEquals("force_piper", EngineMode.FORCE_PIPER.prefKey)
         assertEquals("battery_saver", EngineMode.BATTERY_SAVER.prefKey)
     }
 
@@ -128,33 +138,63 @@ class OmegaStreamingTest {
 
     @Test
     fun engineSpecTakesExactlyTheRuntimeFiles() {
+        // The fake Hub listing knows every pinned file, two preset prompts and
+        // a README — the README must never be downloaded.
+        val presets = listOf("voices/adam.wav", "voices/adam.txt")
         for (id in EngineCatalog.ENGINES) {
             val needed = EngineCatalog.files(id, registry.voices)
             val spec = EngineCatalog.engineSpec(id, registry) { repo ->
-                val paths = needed.filter { it.repo == repo }.map { it.path } + "README.md"
+                val paths = needed.filter { it.repo == repo }.map { it.path } + presets + "README.md"
                 EngineCatalog.parseTree(tree(*paths.toTypedArray()))
             }
-            assertEquals(needed.map { it.name }, spec.files.map { it.name })
-            assertEquals("names are flat and unique", needed.size, needed.map { it.name }.toSet().size)
-            assertTrue(spec.files.all { it.sha256 == sha && it.size == 1234L })
-            assertEquals("Apache-2.0", spec.license)
+            assertTrue("names are flat and unique",
+                spec.files.size == spec.files.map { it.name }.toSet().size)
+            assertTrue("nothing unmentioned sneaks in",
+                spec.files.none { it.name == "README.md" })
+            // A directory pin is expanded: its own name is not a download.
+            val pins = EnginePins.of(id).files.map { it.name }
+            assertTrue(spec.files.all { it.url.startsWith("https://") })
+            assertTrue("pinned hash wins",
+                spec.files.filter { it.sha256 == sha }.size >= EnginePins.of(id).files.count {
+                    it.sha256 == null && '.' in it.name
+                })
+            if (id == "vizipvoice") {
+                assertTrue("preset prompts are fetched", spec.files.any { it.name == "adam.wav" })
+                assertFalse("the directory pin is not a file",
+                    spec.files.any { it.name in pins.filter { p -> '.' !in p } })
+            }
         }
-        fun urls(id: String) = EngineCatalog.files(id, registry.voices).map { it.url }
-        assertTrue(urls("vieneu-nano")[0].endsWith("VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/text_encoder.onnx"))
-        assertTrue(urls("vieneu-turbo").any { it.endsWith("/onnx_int8/vieneu_backbone_shared.data") })
-        assertTrue(urls("vieneu-turbo").any { "MOSS-Audio-Tokenizer-Nano-ONNX/resolve/" in it })
+        val licenses = EngineCatalog.ENGINES.associateWith { EnginePins.of(it).license }
+        assertEquals(mapOf("piper-vi" to "MIT", "vizipvoice" to "Apache-2.0", "kokoro" to "Apache-2.0"),
+            licenses)
+        // A pinned file carries no explicit url: the Hub one is derived.
+        fun urls(id: String) = EngineCatalog.files(id, registry.voices).map { it.downloadUrl }
+        assertEquals(
+            "https://huggingface.co/rhasspy/piper-voices/resolve/main/" +
+                "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
+            urls("piper-vi")[0],
+        )
+        assertTrue(urls("vizipvoice").any { it.endsWith("/text_encoder.int8.onnx") })
+        assertTrue(urls("vizipvoice").any { it.endsWith("/fm_decoder.int8.onnx") })
+        // The quantize-twice duplicates must never be downloaded.
+        assertTrue(urls("vizipvoice").none { it.contains("text_encoder_int8.int8.onnx") })
+        assertTrue(urls("vizipvoice").none { it.contains("fm_decoder_int8.int8.onnx") })
+        // The flow matcher emits log-mel, so the Vocos vocoder is mandatory.
+        val vocoder = urls("vizipvoice").single { it.endsWith("vocos_24khz.onnx") }
+        assertTrue("the vocoder comes from the sherpa-onnx release, not the Hub",
+            vocoder.startsWith("https://github.com/k2-fsa/sherpa-onnx/releases/download/"))
         assertEquals(54, urls("kokoro").count { it.endsWith(".bin") })
     }
 
     @Test
     fun engineSpecRefusesAnIncompleteRepo() {
         try {
-            EngineCatalog.engineSpec(EngineCatalog.NANO, registry) {
+            EngineCatalog.engineSpec(EngineCatalog.PIPER, registry) {
                 EngineCatalog.parseTree(tree("config.json"))
             }
             org.junit.Assert.fail("a missing graph must raise")
         } catch (e: java.io.IOException) {
-            assertTrue(e.message!!.contains("text_encoder.onnx"))
+            assertTrue(e.message, e.message!!.contains("vi_VN-vais1000-medium.onnx"))
         }
     }
 

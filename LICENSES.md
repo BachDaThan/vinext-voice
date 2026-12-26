@@ -16,12 +16,12 @@ below. Re-check before any binary redistribution.
 
 | Component | Source | License | Notes / obligations |
 |---|---|---|---|
-| VieNeu-TTS v3 Turbo (weights, ONNX graphs, `voices.json`, preset voices) | `pnnbao-ump/VieNeu-TTS-v3-Turbo` (HF) + PyPI `vieneu` 3.9.0 | **Apache-2.0** | PyPI METADATA declares Apache-2.0; HF model card confirms weights + preset voices + commercial audio use. Speakers consented (per model card). Keep license + NOTICE when redistributing. |
-| VieNeu-TTS v3 Nano (ONNX, preset voices) | `pnnbao-ump/VieNeu-TTS-v3-Nano` | **Apache-2.0** | Same terms as Turbo. |
-| MOSS Audio Tokenizer Nano (audio codec used by Turbo) | `OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano` (HF); code: `OpenMOSS/MOSS-Audio-Tokenizer` (GitHub) | **Apache-2.0** | GitHub repo license verified Apache-2.0; the HF repo `MOSS-Audio-Tokenizer-Nano-ONNX`, which the Android app downloads, is tagged Apache-2.0 too. |
+| ViZipVoice INT8 (weights, `tokens.txt`, `model.json`, 30 preset prompts) | `BachDaThan/ViZipVoice-ONNX-INT8` (HF, downloaded by the app and by `scripts/download_models.py`) ← fine-tuned from `contextboxai/ViZipvoice` ← `k2-fsa/ZipVoice` | **Apache-2.0** | Verified Apache-2.0 on the upstream model card and on the ONNX conversion. The 30 reference prompts are part of the package (Apache-2.0); cloning a **real person** from any clip still needs that person's consent. Keep license + NOTICE when redistributing. |
+| Vocos 24 kHz vocoder (`vocos_24khz.onnx`, **required**: the flow matcher emits 100-bin log-mel) | `k2-fsa/sherpa-onnx` release `vocoder-models`; upstream `charactr/vocos-mel-24khz` | **MIT** | Downloaded from GitHub Releases, pinned by size (54,157,409 B) and SHA-256 (`bcb3b970…d3cc0`) in `voices/model_manifest.json` and `EnginePins.kt`. Without it the engine cannot make a single sample. |
+| Piper-Vi `vi_VN-vais1000-medium` (one-pass VITS, 22.05 kHz) | `rhasspy/piper-voices` → `vi/vi_VN/vais1000/medium/` | **MIT** for the piper engine code; the **`vais1000` dataset is CC-BY-4.0** and needs a credit line to VAIS | The published voice card carries the dataset license, which is what the weights inherit: ship the VAIS credit in-app (Settings → Giấy phép) and in this file. Both MIT and CC-BY-4.0 pass the repository's license guard (`tests/test_voice_packs.py`). |
 | Kokoro-82M (weights + all voices) | `hexgrad/Kokoro-82M` (HF) + PyPI `kokoro` 0.9.4 | **Apache-2.0** | Declared Apache on PyPI + GitHub README ("Apache-licensed weights"). The Android app downloads the ONNX conversion `onnx-community/Kokoro-82M-v1.0-ONNX`, tagged Apache-2.0. |
 | misaki (G2P used by Kokoro) | PyPI `misaki` 0.9.4 | **Apache-2.0** | Verified via PyPI classifiers. |
-| sea-g2p (Vietnamese G2P used by VieNeu) | PyPI `sea-g2p` 0.13.0 | **Apache-2.0** | Verified via PyPI classifiers. |
+| sea-g2p (Vietnamese G2P reference used to build the syllable table) | PyPI `sea-g2p` 0.13.0 | **Apache-2.0** | Verified via PyPI classifiers. |
 | onnxruntime | PyPI (`com.microsoft.onnxruntime:onnxruntime-android` for the Android app) | **MIT** | Verified via PyPI; Maven Central artifact carries the same MIT license. |
 | AndroidX RecyclerView 1.3.2 (and the AndroidX libraries it needs, among them the Kotlin standard library) | Google Maven `androidx.recyclerview:recyclerview` | **Apache-2.0** | The voice list of the Android app. |
 | OpenVoice V2 (tone-color conversion, `scripts/voice_convert.py`) | `myshell-ai/OpenVoice` (GitHub) | **MIT** | Code+weights MIT per upstream repo. The converter checkpoint is fetched at runtime by `download_models.py` (`FETCH["openvoice"]`), never vendored. |
@@ -41,7 +41,7 @@ which the APK contains as `assets/NOTICE.txt`.
 
 | File | Made from | License |
 |---|---|---|
-| `voices/nano_voices.bin`, `voices/turbo_voices.bin` | preset voices in PyPI `vieneu` 3.9.0 (`scripts/gen_nano_assets.py`, `gen_turbo_assets.py`) | **Apache-2.0** |
+| `voices/registry.json`, `voices/ota_manifest.json` | generated from the engine packages (`scripts/gen_registry.py`, `scripts/gen_ota_manifest.py`) | **MIT** (metadata only — no weights, no audio) |
 | `g2p/vi_syllables.json.gz` | output of `sea-g2p` (`scripts/gen_android_assets.py`) | **Apache-2.0** |
 | `g2p/en_us.dict`, `g2p/en_gb.dict`, `g2p/en_*_letters.dict` | dictionaries of `misaki` 0.9.4 (`scripts/gen_kokoro_assets.py`); the letter tables are learned from them | **Apache-2.0** |
 | `g2p/zh.dict` | word list of `jieba` 0.42.1, readings of `pypinyin` 0.56.0, IPA table of `misaki` | **MIT**, **MIT**, **Apache-2.0** |
@@ -61,7 +61,8 @@ code, rules, dictionary or output is in this repo or in the `plain` APK.
 | soundfile / libsndfile | BSD-3-Clause / LGPL-2.1 (libsndfile) |
 | soxr (python-soxr wraps libsoxr) | Wrapper: see `dofuuz/python-soxr` (NOASSERTION on GitHub); libsoxr: LGPL-2.1 — pip-installed, not bundled here |
 | librosa | ISC |
-| gradio (pulled by vieneu) | Apache-2.0 |
+| onnxruntime (Python side and `onnxruntime-android`) | MIT |
+| espeak-ng (Piper phonemes; system binary called as a separate process) | GPL-3.0 — same rule as the Kokoro row above: installed by the user, never bundled, never linked |
 | tokenizers, kaldi-native-fbank, huggingface_hub | Apache-2.0 / MIT / Apache-2.0 upstream |
 | **espeak-ng** (system binary, needed by Kokoro fallback) | **GPL-3.0** — installed by the *user* via apt/brew; this repo does not redistribute it. A mere runtime dependency installed by the user does not extend our MIT license. If you ever bundle a binary release containing espeak-ng, that product must comply with GPL-3.0. The optional Android flavor `espeak` (`gradle -PwithEspeakNg`, see `android/README.md`) **does** compile espeak-ng into that APK at the user's own build time — such an APK is a GPL-3.0 product; the default `plain` APK contains no espeak code. |
 
@@ -69,17 +70,17 @@ code, rules, dictionary or output is in this repo or in the `plain` APK.
 
 | Candidate | License verdict | Status |
 |---|---|---|
-| `itoolsjp/Style-Bert-VITS2-Voice-Assets` — 6 anime-style character voices built from **synthetic** (Qwen3-TTS) corpus | Card permits personal + commercial use (video, indie games, embedding into systems); bans: selling the model, impersonating real persons, defamation | **Approved for phase 2** — as reference clips for the VieNeu cloning path (`synth_anime.py --ref`); the Style-Bert-VITS2 *engine* is AGPL-3.0: keep it as a separate, un-linked component (own process + own license file), never compiled into the MIT core. |
+| `itoolsjp/Style-Bert-VITS2-Voice-Assets` — 6 anime-style character voices built from **synthetic** (Qwen3-TTS) corpus | Card permits personal + commercial use (video, indie games, embedding into systems); bans: selling the model, impersonating real persons, defamation | **Approved for phase 2** — as reference clips for the ViZipVoice cloning path (`synth_anime.py --ref`); the Style-Bert-VITS2 *engine* is AGPL-3.0: keep it as a separate, un-linked component (own process + own license file), never compiled into the MIT core. |
 | **RVC** (`RVC-Project/Retrieval-based-Voice-Conversion-WebUI`) — anime voice-conversion post-step (docs/ANIME.md §5) | **MIT** | **Approved for phase 2** — external tool, not bundled; each trained model's license checked at use time. |
-| Piper `vits-piper-vi_VN-vais1000-medium` (Vietnamese backup voice) | **CC-BY-4.0** — must credit VAIS | Approved with credit line in-app + in LICENSES.md when added. |
-| Voice cloning (VieNeu `ref_audio`) of **your own / consented** voice or clips you have rights to | Apache-2.0 covers the mechanism | OK. Never clone a real person without consent. |
+| Piper-Vi `vits-piper-vi_VN-vais1000-medium` (fast engine) | engine **MIT**, dataset **CC-BY-4.0** (credit VAIS) | **Shipped in 11.0** as `piper-vi`; credit line in-app and in §2. |
+| Voice cloning (ViZipVoice 3–8 s `ref_audio` prompt, `OrtZipVoiceSynthesizer` / `ZipVoiceVoices`) of **your own / consented** voice or clips you have rights to | Apache-2.0 covers the mechanism | OK. Never clone a real person without consent; the app validates the clip before it is stored. |
 | Qwen3-TTS **VoiceDesign prompt workflow** (documented in `scripts/voice_fx.py` module docs as an emotion-preset design reference) | **Apache-2.0** — license claim supplied by the project owner; **re-verify on the official model card before any use beyond documentation** | Reference only: no Qwen3 code, weights, or prompts are bundled; the presets in `voice_fx.py` are original DSP recipes. |
 
 ## 6. Excluded — do NOT bundle (checked, rejected)
 
 | Model / path | Why excluded |
 |---|---|
-| VieNeu **0.3B GGUF** (`pnnbao-ump/VieNeu-TTS-0.3B-q4-gguf`, default of legacy `mode="standard"`) | **CC-BY-NC-4.0** — non-commercial. Our scripts pin `mode="v3turbo"/"v3nano"` only. |
+| VieNeu **0.3B GGUF** (`pnnbao-ump/VieNeu-TTS-0.3B-q4-gguf`) | **CC-BY-NC-4.0** — non-commercial. Also 16–22 s per sentence on a Snapdragon 730; retired in 11.0. |
 | VieNeu **v4** (near-perfect cloning) | **Proprietary** — closed source, only via vieneu.io API; never bundled. |
 | Meta MMS TTS | CC-BY-NC-4.0 |
 | **Seed-VC** (zero-shot voice conversion) | **GPL-3.0** — incompatible with packaging this MIT repo. |
@@ -87,7 +88,7 @@ code, rules, dictionary or output is in this repo or in the `plain` APK.
 | **XTTS / viXTTS** (Coqui-based VN cloning) | CPML license — non-commercial |
 | `spow12/visual_novel_tts` (real VN-game character voices) | Research/personal only + game-asset copyright |
 | Cloning real seiyuu / anime characters / public figures **without rights** | Impersonation + copyright risk regardless of engine license (consented/own clips are fine — see §5) |
-| Piper voices with unconfirmed dataset licenses | Check each voice's dataset license before adding (only `vais1000` CC-BY-4.0 verified so far) |
+| Piper voices with unconfirmed dataset licenses | Check each voice's dataset license before adding (only `vais1000`, CC-BY-4.0, is verified) |
 | Bert-VITS2 (engine) | AGPL-3.0 + unmaintained |
 | Kokoro `0.3B`-class or other CC-BY-NC forks | Non-commercial |
 

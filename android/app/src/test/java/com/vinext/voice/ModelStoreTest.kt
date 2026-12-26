@@ -9,7 +9,9 @@ import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.rules.Timeout
 import java.io.File
+import java.util.concurrent.TimeUnit
 import java.net.URL
 
 /**
@@ -22,13 +24,20 @@ class ModelStoreTest {
     @get:Rule
     val tmp = TemporaryFolder()
 
+    /** A deadlock fails this test in 90 s and prints the stuck thread. */
+    @get:Rule
+    val hang = Timeout.builder()
+        .withTimeout(90, TimeUnit.SECONDS)
+        .withLookingForStuckThread(true)
+        .build()
+
     private fun fileUrl(file: File): String = file.toURI().toURL().toString()
 
     private fun payload(name: String, bytes: ByteArray): File =
         tmp.newFile(name).also { it.writeBytes(bytes) }
 
     private fun spec(
-        id: String = "vieneu-nano",
+        id: String = "piper-vi",
         license: String = "Apache-2.0",
         files: List<ModelStore.FileSpec>,
     ) = ModelStore.EngineSpec(
@@ -89,10 +98,10 @@ class ModelStoreTest {
         ModelStore(root).apply {
             register(spec(files = files))
             try {
-                download("vieneu-nano")
+                download("piper-vi")
                 fail("the second file is not there")
             } catch (e: java.io.IOException) {
-                assertEquals(ModelStore.State.NOT_DOWNLOADED, state("vieneu-nano"))
+                assertEquals(ModelStore.State.NOT_DOWNLOADED, state("piper-vi"))
             }
         }
 
@@ -101,10 +110,10 @@ class ModelStoreTest {
         missing.writeBytes(second)
         val store = ModelStore(root).apply { register(spec(files = files)) }
         var last = 0L to 0L
-        store.download("vieneu-nano") { done, total -> last = done to total }
-        assertEquals(ModelStore.State.READY, store.state("vieneu-nano"))
+        store.download("piper-vi") { done, total -> last = done to total }
+        assertEquals(ModelStore.State.READY, store.state("piper-vi"))
         assertEquals(8000L to 8000L, last)
-        assertTrue(first.contentEquals(File(store.dirFor("vieneu-nano"), "a.onnx").readBytes()))
+        assertTrue(first.contentEquals(File(store.dirFor("piper-vi"), "a.onnx").readBytes()))
     }
 
     @Test
@@ -113,10 +122,10 @@ class ModelStoreTest {
         val sha = java.security.MessageDigest.getInstance("SHA-256").digest(good).joinToString("") { "%02x".format(it) }
         val store = ModelStore(File(tmp.root, "models"))
         store.register(spec(files = listOf(ModelStore.FileSpec("a.onnx", fileUrl(payload("a.bin", good)), sha, 4000))))
-        val dest = File(store.dirFor("vieneu-nano"), "a.onnx")
+        val dest = File(store.dirFor("piper-vi"), "a.onnx")
         dest.parentFile!!.mkdirs()
         dest.writeBytes(ByteArray(4000))
-        store.download("vieneu-nano")
+        store.download("piper-vi")
         assertTrue(good.contentEquals(dest.readBytes()))
     }
 
@@ -136,14 +145,14 @@ class ModelStoreTest {
             ),
         )
         val progress = ArrayList<Pair<Long, Long>>()
-        store.download("vieneu-nano") { d, t -> progress.add(d to t) }
+        store.download("piper-vi") { d, t -> progress.add(d to t) }
 
-        assertEquals(ModelStore.State.READY, store.state("vieneu-nano"))
-        assertEquals(body.size.toLong(), store.sizeBytes("vieneu-nano"))
+        assertEquals(ModelStore.State.READY, store.state("piper-vi"))
+        assertEquals(body.size.toLong(), store.sizeBytes("piper-vi"))
         assertTrue("progress reported", progress.isNotEmpty())
         assertEquals(body.size.toLong(), progress.last().first)
         // no .part leftovers
-        val dir = File(tmp.root, "models/vieneu-nano")
+        val dir = File(tmp.root, "models/piper-vi")
         assertTrue(dir.listFiles()!!.none { it.name.endsWith(".part") })
     }
 
@@ -162,12 +171,12 @@ class ModelStoreTest {
             ),
         )
         try {
-            store.download("vieneu-nano")
+            store.download("piper-vi")
             fail("sha mismatch must raise")
         } catch (e: ModelStore.StoreException) {
             assertTrue(e.message!!.contains("SHA-256 mismatch"))
         }
-        assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("vieneu-nano"))
+        assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("piper-vi"))
     }
 
     // ---------------------------------------------------- disaster #2
@@ -180,31 +189,31 @@ class ModelStoreTest {
         store.register(
             spec(files = listOf(ModelStore.FileSpec("u.onnx", fileUrl(src)))),
         )
-        store.download("vieneu-nano")
-        assertEquals(ModelStore.State.READY, store.state("vieneu-nano"))
+        store.download("piper-vi")
+        assertEquals(ModelStore.State.READY, store.state("piper-vi"))
 
         // service takes a session (playback started)
-        assertTrue(store.acquire("vieneu-nano"))
-        assertEquals(ModelStore.State.IN_USE, store.state("vieneu-nano"))
+        assertTrue(store.acquire("piper-vi"))
+        assertEquals(ModelStore.State.IN_USE, store.state("piper-vi"))
 
         // user taps "Gỡ / Xóa dữ liệu" DURING playback
         var deleted: Boolean? = null
         val t = Thread {
-            deleted = store.delete("vieneu-nano")
+            deleted = store.delete("piper-vi")
         }
         t.start()
         Thread.sleep(150)
         // delete must be waiting, not yanking files from the session
         assertNull("delete should still be blocked", deleted)
-        assertTrue(File(tmp.root, "models/vieneu-nano/u.onnx").exists())
-        assertEquals(ModelStore.State.DELETING, store.state("vieneu-nano"))
+        assertTrue(File(tmp.root, "models/piper-vi/u.onnx").exists())
+        assertEquals(ModelStore.State.DELETING, store.state("piper-vi"))
 
         // playback finishes -> the wipe completes
-        store.release("vieneu-nano")
+        store.release("piper-vi")
         t.join(5_000)
         assertEquals(true, deleted)
-        assertFalse(File(tmp.root, "models/vieneu-nano").exists())
-        assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("vieneu-nano"))
+        assertFalse(File(tmp.root, "models/piper-vi").exists())
+        assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("piper-vi"))
     }
 
     @Test
@@ -212,10 +221,10 @@ class ModelStoreTest {
         val store = ModelStore(File(tmp.root, "models"))
         val src = payload("i.onnx", byteArrayOf(9))
         store.register(spec(files = listOf(ModelStore.FileSpec("i.onnx", fileUrl(src)))))
-        store.download("vieneu-nano")
-        assertTrue(store.delete("vieneu-nano"))
-        assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("vieneu-nano"))
-        assertFalse(File(tmp.root, "models/vieneu-nano").exists())
+        store.download("piper-vi")
+        assertTrue(store.delete("piper-vi"))
+        assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("piper-vi"))
+        assertFalse(File(tmp.root, "models/piper-vi").exists())
     }
 
     @Test
@@ -223,14 +232,14 @@ class ModelStoreTest {
         val store = ModelStore(File(tmp.root, "models"))
         val src = payload("d.onnx", byteArrayOf(4))
         store.register(spec(files = listOf(ModelStore.FileSpec("d.onnx", fileUrl(src)))))
-        store.download("vieneu-nano")
-        assertTrue(store.acquire("vieneu-nano"))
-        assertTrue(store.acquire("vieneu-nano"))
-        assertFalse("busy: second delete must not wipe", store.delete("vieneu-nano"))
-        store.release("vieneu-nano")
-        assertFalse("still one user", store.delete("vieneu-nano"))
-        store.release("vieneu-nano")
-        assertTrue(store.delete("vieneu-nano"))
+        store.download("piper-vi")
+        assertTrue(store.acquire("piper-vi"))
+        assertTrue(store.acquire("piper-vi"))
+        assertFalse("busy: second delete must not wipe", store.delete("piper-vi"))
+        store.release("piper-vi")
+        assertFalse("still one user", store.delete("piper-vi"))
+        store.release("piper-vi")
+        assertTrue(store.delete("piper-vi"))
     }
 
     @Test
@@ -243,23 +252,23 @@ class ModelStoreTest {
             spec(files = listOf(ModelStore.FileSpec("cycle.bin", fileUrl(src)))),
         )
         for (cycle in 1..3) {
-            store.download("vieneu-nano")
+            store.download("piper-vi")
             assertEquals("cycle $cycle ready",
-                ModelStore.State.READY, store.state("vieneu-nano"))
-            assertTrue("cycle $cycle acquire", store.acquire("vieneu-nano"))
+                ModelStore.State.READY, store.state("piper-vi"))
+            assertTrue("cycle $cycle acquire", store.acquire("piper-vi"))
 
             var deleted: Boolean? = null
-            val t = Thread { deleted = store.delete("vieneu-nano") }
+            val t = Thread { deleted = store.delete("piper-vi") }
             t.start()
             Thread.sleep(80)
             assertNull("cycle $cycle delete blocked while in use", deleted)
-            assertTrue(File(tmp.root, "models/vieneu-nano/cycle.bin").exists())
+            assertTrue(File(tmp.root, "models/piper-vi/cycle.bin").exists())
 
-            store.release("vieneu-nano")
+            store.release("piper-vi")
             t.join(5_000)
             assertEquals("cycle $cycle deleted", true, deleted)
             assertEquals("cycle $cycle reset",
-                ModelStore.State.NOT_DOWNLOADED, store.state("vieneu-nano"))
+                ModelStore.State.NOT_DOWNLOADED, store.state("piper-vi"))
         }
     }
 
@@ -298,16 +307,16 @@ class ModelStoreTest {
         val file = payload("weights.bin", ByteArray(5000) { 3 })
         ModelStore(root).apply {
             register(spec(files = listOf(ModelStore.FileSpec("m.onnx", fileUrl(file)))))
-            download("vieneu-nano")
+            download("piper-vi")
         }
 
         val restarted = ModelStore(root)
-        assertEquals(ModelStore.State.READY, restarted.state("vieneu-nano"))
-        assertEquals(5000L, restarted.sizeBytes("vieneu-nano"))
-        assertTrue(restarted.acquire("vieneu-nano"))
-        restarted.release("vieneu-nano")
-        assertTrue(restarted.delete("vieneu-nano"))
-        assertEquals(ModelStore.State.NOT_DOWNLOADED, ModelStore(root).state("vieneu-nano"))
+        assertEquals(ModelStore.State.READY, restarted.state("piper-vi"))
+        assertEquals(5000L, restarted.sizeBytes("piper-vi"))
+        assertTrue(restarted.acquire("piper-vi"))
+        restarted.release("piper-vi")
+        assertTrue(restarted.delete("piper-vi"))
+        assertEquals(ModelStore.State.NOT_DOWNLOADED, ModelStore(root).state("piper-vi"))
     }
 
     @Test
@@ -316,10 +325,10 @@ class ModelStoreTest {
         val file = payload("weights2.bin", ByteArray(5000))
         ModelStore(root).apply {
             register(spec(files = listOf(ModelStore.FileSpec("m.onnx", fileUrl(file)))))
-            download("vieneu-nano")
+            download("piper-vi")
         }
-        File(root, "vieneu-nano/m.onnx").writeBytes(ByteArray(100))
-        assertEquals(ModelStore.State.NOT_DOWNLOADED, ModelStore(root).state("vieneu-nano"))
+        File(root, "piper-vi/m.onnx").writeBytes(ByteArray(100))
+        assertEquals(ModelStore.State.NOT_DOWNLOADED, ModelStore(root).state("piper-vi"))
     }
 
     @Test
@@ -330,12 +339,12 @@ class ModelStoreTest {
             spec(files = listOf(ModelStore.FileSpec("m.onnx", fileUrl(file), size = 5000))),
         )
         try {
-            store.download("vieneu-nano")
+            store.download("piper-vi")
             fail("a short file must raise")
         } catch (e: ModelStore.StoreException) {
             assertTrue(e.message!!.contains("100 of 5000"))
         }
-        assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("vieneu-nano"))
+        assertEquals(ModelStore.State.NOT_DOWNLOADED, store.state("piper-vi"))
     }
 
     /** Serves [bytes] over HTTP, all but the first 1000 only after [go]. */

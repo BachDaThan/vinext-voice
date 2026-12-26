@@ -24,7 +24,8 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 
 /**
- * The directory written by scripts/{nano,turbo,kokoro}_reference.py: weights,
+ * The directory written by scripts/{vizipvoice,piper}_reference.py and
+ * scripts/kokoro_reference.py: weights,
  * test cases and the audio Python made of them. It is given in
  * VINEXT_MODEL_DIR by the `model` jobs in GitHub Actions; elsewhere the test is
  * skipped, because the weights are not in the repository.
@@ -87,7 +88,7 @@ class RealModel {
     }
 
     /** Speak [text] through [engine]; the WAV file becomes a CI artifact. */
-    fun read(engine: SpeechEngine, text: String, voiceId: String, name: String, tier: Tier = Tier.TURBO, rate: Double = 1.0): Double {
+    fun read(engine: SpeechEngine, text: String, voiceId: String, name: String, tier: Tier = Tier.VIZIPVOICE, rate: Double = 1.0): Double {
         val recorded = ByteArrayOutputStream()
         var playedAt = 0
         var firstSound = 0L

@@ -1,0 +1,95 @@
+{
+  "schema": "vinext-voice.ota/1",
+  "files": [
+    {
+      "path": "voices/registry.json",
+      "kind": "registry",
+      "bytes": 38206,
+      "sha256": "578e9d2d824accc0ec76f408395aebf3ab18ee26a6bc6c144711a2904d5054cc"
+    },
+    {
+      "path": "voices/packs/pack_1.json",
+      "kind": "pack",
+      "bytes": 30867,
+      "sha256": "42ce0b178a6f7000bf2e85bffc8cb1122cff3ef8685c0a79ef44af891d2b3c6e"
+    },
+    {
+      "path": "voices/packs/pack_10.json",
+      "kind": "pack",
+      "bytes": 28692,
+      "sha256": "8e01ea8dd9ffc1cb284c359ef626b03e79dc9274e507b62fb189f09116bd9114"
+    },
+    {
+      "path": "voices/packs/pack_11.json",
+      "kind": "pack",
+      "bytes": 28484,
+      "sha256": "fc1cac610de2bde359555e5380d682dcde165ea494ff0edc4f8ca0143e46f815"
+    },
+    {
+      "path": "voices/packs/pack_12.json",
+      "kind": "pack",
+      "bytes": 24948,
+      "sha256": "e82ae92e7776cc16707b5cea555e559291406d4b824fea6b229dbdfafaa8e1f9"
+    },
+    {
+      "path": "voices/packs/pack_13.json",
+      "kind": "pack",
+      "bytes": 23638,
+      "sha256": "abe073916b1cc0c44a78be9cd6b744b1c27fe70971843b4e79e9a473c41352c4"
+    },
+    {
+      "path": "voices/packs/pack_14.json",
+      "kind": "pack",
+      "bytes": 21689,
+      "sha256": "2215b7afdf2c5b9f0f8a82ad09421cfe20a473d5f2b30a8eacaa2fa6c72bf8aa"
+    },
+    {
+      "path": "voices/packs/pack_2.json",
+      "kind": "pack",
+      "bytes": 27701,
+      "sha256": "7dc76af03772cb3144dadc9f75a573c3959dc9c4bf11069385ffd67bf126bbf5"
+    },
+    {
+      "path": "voices/packs/pack_3.json",
+      "kind": "pack",
+      "bytes": 31961,
+      "sha256": "09930d53929de9fbd7d2b40b9269138b1617f8efa145a600bcf7a9ea935b7a9c"
+    },
+    {
+      "path": "voices/packs/pack_4.json",
+      "kind": "pack",
+      "bytes": 24024,
+      "sha256": "b007e59fa47b9bc0f2f029148c4ab2adc3365b93465d235ca7abfdf901ca6563"
+    },
+    {
+      "path": "voices/packs/pack_5.json",
+      "kind": "pack",
+      "bytes": 26049,
+      "sha256": "9eec8454aaac379563bf086ad9220202f917f61fc858a5dec86218a178fa7055"
+    },
+    {
+      "path": "voices/packs/pack_6.json",
+      "kind": "pack",
+      "bytes": 38263,
+      "sha256": "4856761ff9cab39c01545d4f31f4e675bcbd4b8979989b1bf62cc7a85ba84793"
+    },
+    {
+      "path": "voices/packs/pack_7.json",
+      "kind": "pack",
+      "bytes": 27370,
+      "sha256": "a3c1b6d8ddebbbd851d76f46938a8d4082a1761c75021c070c4a6713a68a3981"
+    },
+    {
+      "path": "voices/packs/pack_8.json",
+      "kind": "pack",
+      "bytes": 28447,
+      "sha256": "54b7aeb541d24312359189e822b57ad47252f5f24aa7149d0f79d860bd811b0f"
+    },
+    {
+      "path": "voices/packs/pack_9.json",
+      "kind": "pack",
+      "bytes": 27845,
+      "sha256": "401a9a8e8a2d684a367ad84005c7c68f80b65c9c6d5629f0acc0d231aaf38f4c"
+    }
+  ]
+}

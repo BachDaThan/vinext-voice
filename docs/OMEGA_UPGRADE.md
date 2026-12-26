@@ -1,5 +1,11 @@
 # OMEGA upgrade — design notes & verification map
 
+> **Lịch sử (10.x).** Tài liệu này ghi lại pass Omega của dòng 10.x: tên
+> engine `Turbo`/`Nano` ở đây là tên cũ, đã nghỉ từ 11.0 và được thay
+> bằng `vizipvoice` (ViZipVoice) + `piper-vi` (Piper-Vi). Đọc để hiểu
+> *vì sao* các quyết định đó ra đời; trạng thái hiện tại nằm ở
+> `README.md`, `docs/ANDROID_TTS.md` và `docs/ROUTER.md`.
+
 Implements the OMEGA directive in three slices (PR1 UI, PR2 downloads,
 PR3 engine/native), on top of the completed SpeechEngine
 concurrency/cache/ORT cleanup. Architecture stays Kotlin + XML/Views +

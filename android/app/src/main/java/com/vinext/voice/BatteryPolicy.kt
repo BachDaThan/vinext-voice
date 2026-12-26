@@ -1,6 +1,6 @@
 package com.vinext.voice
 
-/** Turbo or Nano, from the user's gear and the state of the phone. */
+/** ViZipVoice or Piper-Vi, from the user's gear and the state of the phone. */
 object BatteryPolicy {
 
     /** Below this percentage AUTO drops a rung (user's spec: < 20%). */
@@ -9,13 +9,13 @@ object BatteryPolicy {
     /** From here on AUTO drops a rung too (user's spec: >= 39 °C). */
     const val HOT_TENTHS = 390
 
-    /** Turbo comes back below this, see [HeatGuard]. */
+    /** ViZipVoice comes back below this, see [HeatGuard]. */
     const val COOL_TENTHS = 370
 
-    enum class Tier { TURBO, NANO }
+    enum class Tier { VIZIPVOICE, PIPER }
 
     /**
-     * [strong]: the phone has the memory and cores Turbo needs.
+     * [strong]: the phone has the memory and cores ViZipVoice needs.
      * [hot]: the battery is too warm, by [HeatGuard].
      */
     fun choose(
@@ -26,17 +26,17 @@ object BatteryPolicy {
         hot: Boolean = false,
     ): Tier =
         when (mode) {
-            EngineMode.FORCE_TURBO -> Tier.TURBO
-            EngineMode.FORCE_NANO, EngineMode.BATTERY_SAVER -> Tier.NANO
+            EngineMode.FORCE_VIZIPVOICE -> Tier.VIZIPVOICE
+            EngineMode.FORCE_PIPER, EngineMode.BATTERY_SAVER -> Tier.PIPER
             EngineMode.AUTO -> {
                 val lowBattery = batteryPct != null && batteryPct < LOW_BATTERY_PCT
-                if (lowBattery || powerSave || hot || !strong) Tier.NANO else Tier.TURBO
+                if (lowBattery || powerSave || hot || !strong) Tier.PIPER else Tier.VIZIPVOICE
             }
         }
 }
 
 /**
- * Whether the battery is too warm for Turbo.
+ * Whether the battery is too warm for the flow-matching engine.
  *
  * Hot from 39 °C until it has cooled below 37 °C. With one threshold a battery
  * hovering around it would change the engine, and often the speaker, every few

@@ -10,7 +10,7 @@ import java.io.File
 import java.util.Base64
 import kotlin.math.sin
 
-/** Pcm and VoiceDsp against Python (scripts/gen_nano_assets.py), plus the voice file. */
+/** Pcm and VoiceDsp against the Python reference (scripts/voice_fx.py vectors). */
 class SynthVectorsTest {
 
     private val vectors = TestIo.resourceJson("vectors/synth_vectors.json")
@@ -72,18 +72,32 @@ class SynthVectorsTest {
     }
 
     @Test
-    fun shippedVoicesCoverTheRegistry() {
-        val voices = NanoVoices.parse(TestIo.asset("voices/nano_voices.bin").readBytes())
-        val registry = TestIo.assetJson("voices/registry.json").getJSONArray("voices")
-        val wanted = (0 until registry.length()).map { registry.getJSONObject(it) }
-            .filter { it.getString("engine") == "vieneu-nano" }.map { it.getString("voice") }
-        assertEquals(11, wanted.size)
-        assertEquals(wanted.toSet(), voices.names)
-        for (name in wanted) {
-            val v = voices[name]!!
-            assertEquals(192, v.speaker.size)
-            assertEquals(50 * 256, v.style.size)
-            assertTrue(v.speaker.any { it != 0f } && v.style.all { it.isFinite() })
+    fun theVietnameseVoicesMatchTheNewEngines() {
+        // Piper-Vi is a single speaker, declared once in `engines` (its
+        // default_voice and the file the package ships) rather than repeated
+        // as a row of `voices`.
+        val root = TestIo.assetJson("voices/registry.json")
+        val registry = root.getJSONArray("voices")
+        val piper = root.getJSONObject("engines").getJSONObject("piper-vi")
+        assertEquals("vais1000", piper.getString("default_voice"))
+        assertTrue(piper.getString("model_path"),
+            piper.getString("model_path").endsWith("vi_VN-vais1000-medium.onnx"))
+        assertEquals("no piper-vi row in voices", 0,
+            (0 until registry.length()).map { registry.getJSONObject(it) }
+                .count { it.getString("engine") == "piper-vi" })
+
+        // The 33 clone-capable voices share the model's 30 prompts, and every
+        // one of them declares a valid preset index.
+        val zip = (0 until registry.length()).map { registry.getJSONObject(it) }
+            .filter { it.getString("engine") == "vizipvoice" }
+        assertEquals(33, zip.size)
+        for (voice in zip) {
+            assertTrue("preset_index of ${voice.getString("id")}", voice.has("preset_index"))
+            val index = voice.getInt("preset_index")
+            assertTrue("$index in 0..29", index in 0..29)
+            assertTrue(voice.getBoolean("clone"))
+            assertEquals("piper-vi", voice.getString("fast_engine"))
         }
+        assertEquals(30, zip.map { it.getInt("preset_index") }.toSet().size)
     }
 }

@@ -1,26 +1,31 @@
 #!/usr/bin/env python3
-"""Generate voices/registry.json from engine metadata sources.
+"""Generate voices/registry.json for the Non-Autoregressive engine pair.
 
-Sources
+Engines
 -------
-vieneu : the bundled ``voices_v3_*.json`` assets shipped inside the ``vieneu``
-         package (installed), or an unpacked wheel via ``--vieneu-src``.
-         Fully offline — the same data the engine itself loads.
-kokoro : live listing of ``hexgrad/Kokoro-82M`` ``voices/*.pt`` via
-         huggingface_hub when reachable; otherwise the bundled factual
-         reference ``voices/ref_kokoro_voices.json`` (41 Kokoro v1.0 voices;
-         provenance recorded inside that file).
+vizipvoice : 33 Vietnamese speakers carried over from the retired
+             ``vieneu-turbo``/``vieneu-nano`` engines (36 legacy entries, three
+             of them byte-identical duplicates). Every entry keeps its legacy
+             ids in ``aliases`` so a stored preference still resolves, and it
+             names one of the 30 reference voices shipped inside
+             ``BachDaThan/ViZipVoice-ONNX-INT8/voices/`` via ``preset_index``.
+             Any of them can be replaced by a 3–8 s clone clip on the device.
+piper-vi   : one MIT Vietnamese VITS voice (``vi_VN-vais1000-medium``) used as
+             the sub-second fast path for *every* Vietnamese entry
+             (``fast_engine`` on each vizipvoice voice); the engine block is
+             declared, but it contributes no speakers of its own.
+kokoro     : unchanged — the 54 official v1.0 voices from the bundled factual
+             reference ``voices/ref_kokoro_voices.json`` (Apache-2.0).
 
-Output is deterministic — no timestamps, stable (engine, id) ordering — so
+Output is deterministic — no timestamps, stable ordering — so
 tests/test_registry.py can guard it in CI.
 
 Usage
 -----
-    python scripts/gen_registry.py                  # vieneu bundled + kokoro live
-    python scripts/gen_registry.py --offline        # bundled sources only
-    python scripts/gen_registry.py --vieneu-src PATH [--out PATH]
+    python scripts/gen_registry.py            # bundled sources only (offline)
+    python scripts/gen_registry.py --online    # also validate the Kokoro listing
+    python scripts/gen_registry.py --out /tmp/registry.json
 """
-
 from __future__ import annotations
 
 import argparse
@@ -33,29 +38,34 @@ from typing import Any, Dict, List, Optional
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = REPO / "voices" / "registry.json"
 KOKORO_REF = REPO / "voices" / "ref_kokoro_voices.json"
+VI_ROSTER = REPO / "voices" / "ref_vizipvoice_voices.json"
 KOKORO_REPO = "hexgrad/Kokoro-82M"
 
-VIENEU_LICENSE = "Apache-2.0"
+VIZIPVOICE_LICENSE = "Apache-2.0"
+PIPER_LICENSE = "MIT"
 KOKORO_LICENSE = "Apache-2.0"
 
-VIENEU_ENGINES: Dict[str, Dict[str, Any]] = {
-    "vieneu-nano": {
-        "package": "vieneu",
-        "mode": "v3nano",
-        "repo": "pnnbao-ump/VieNeu-TTS-v3-Nano",
-        "license": VIENEU_LICENSE,
-        "sample_rate": 24000,
-        "asset": "voices_v3_nano.json",
-    },
-    "vieneu-turbo": {
-        "package": "vieneu",
-        "mode": "v3turbo",
-        "repo": "pnnbao-ump/VieNeu-TTS-v3-Turbo",
-        "codec_repo": "OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano",
-        "license": VIENEU_LICENSE,
-        "sample_rate": 48000,
-        "asset": "voices_v3_turbo.json",
-    },
+VIZIPVOICE_ENGINE: Dict[str, Any] = {
+    "package": "vizipvoice",
+    "repo": "BachDaThan/ViZipVoice-ONNX-INT8",
+    "upstream": ["contextboxai/ViZipvoice", "k2-fsa/ZipVoice"],
+    "license": VIZIPVOICE_LICENSE,
+    "sample_rate": 24000,
+    "model_type": "zipvoice-nar",
+    "voice_count": 30,
+    "clone_seconds": [3, 8],
+    "vocoder": "vocos_24khz.onnx",
+}
+
+PIPER_ENGINE: Dict[str, Any] = {
+    "package": "piper-vi",
+    "repo": "rhasspy/piper-voices",
+    "license": PIPER_LICENSE,
+    "sample_rate": 22050,
+    "model_type": "vits",
+    "default_voice": "vais1000",
+    "model_path": "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
+    "role": "fast_engine",
 }
 
 KOKORO_ENGINE = {
@@ -93,127 +103,56 @@ LANG_LABELS = {
 }
 
 _REGIONS = {"bac", "trung", "nam"}
-_GENDERS_VI = {"nam": "male", "nu": "female"}
-# Description style phrases -> engine style codes (matches vieneu style field).
-_STYLE_TEXT = {
-    "phong cach tu nhien": "tu_nhien",
-    "giong doc tu nhien": "tu_nhien",
-    "phong cach ke chuyen": "doc_truyen",
-    "phong cach doc truyen": "doc_truyen",
-    "phong cach tin tuc": "tin_tuc",
-}
 
 
-def _fold(value: str) -> str:
-    import unicodedata
-
-    # đ (U+0111) has no canonical decomposition — map it explicitly, otherwise
-    # 'đọc' folds to 'đoc' and never matches a 'doc' key.
-    lowered = value.lower().replace("đ", "d")
-    return "".join(
-        ch for ch in unicodedata.normalize("NFD", lowered)
-        if not unicodedata.combining(ch)
-    ).strip()
-
-
-def _resolve_vieneu_assets(src: Optional[str]) -> Path:
-    """Locate the vieneu assets dir from an installed package or unpacked wheel."""
-    if src:
-        base = Path(src)
-        for cand in (base / "vieneu" / "assets", base / "assets"):
-            if cand.is_dir():
-                return cand
-        raise FileNotFoundError(
-            f"no vieneu assets under {base} (looked for 'vieneu/assets' and 'assets')"
-        )
-    import vieneu  # installed package
-
-    assets = Path(vieneu.__file__).resolve().parent / "assets"
-    if not assets.is_dir():
-        raise FileNotFoundError(f"installed vieneu has no assets dir: {assets}")
-    return assets
-
-
-def _parse_vieneu_description(description: str):
-    """'Nữ · Bắc · Phong cách tự nhiên' -> (gender, region, style_text)."""
-    parts = [p.strip() for p in description.split("·")]
-    gender = _GENDERS_VI.get(_fold(parts[0])) if parts else None
-    region = None
-    style_text = None
-    if len(parts) >= 3:
-        region = _fold(parts[1]) if _fold(parts[1]) in _REGIONS else None
-        style_text = parts[2]
-    elif len(parts) == 2:
-        maybe_region = _fold(parts[1])
-        if maybe_region in _REGIONS:
-            region = maybe_region
-        else:
-            style_text = parts[1]
-    style = _STYLE_TEXT.get(_fold(style_text)) if style_text else None
-    return gender, region, style
-
-
-def build_vieneu_entries(assets: Path) -> Dict[str, Dict[str, Any]]:
-    """Return {engine_key: {default_voice, entries: [...]}}."""
-    out: Dict[str, Dict[str, Any]] = {}
-    for engine_key, meta in VIENEU_ENGINES.items():
-        asset_path = assets / meta["asset"]
-        with open(asset_path, encoding="utf-8") as fh:
-            asset = json.load(fh)
-        entries: List[Dict[str, Any]] = []
-        for name, preset in asset.get("presets", {}).items():
-            description = str(preset.get("description", ""))
-
-            def _str_field(key: str) -> Optional[str]:
-                # The nano asset stores a style *vector* under "style" — only a
-                # plain string is a usable code; vectors fall back to parsing.
-                value = preset.get(key)
-                return value if isinstance(value, str) and value else None
-
-            gender = _str_field("gender")
-            region = _str_field("region")
-            style = _str_field("style")
-            parsed_gender, parsed_region, parsed_style = _parse_vieneu_description(description)
-            gender = gender or parsed_gender
-            region = _fold(region) if region else parsed_region
-            style = style or parsed_style
-            if gender not in ("male", "female"):
-                raise ValueError(f"{engine_key}/{name}: cannot determine gender from {description!r}")
-            if region is not None and region not in _REGIONS:
-                raise ValueError(f"{engine_key}/{name}: bad region {region!r}")
-            entry: Dict[str, Any] = {
-                "id": f"{engine_key}:{name}",
-                "engine": engine_key,
-                "name": name,
-                "voice": name,
-                "lang": "vi",
-                "gender": gender,
-                "region": region,
-                "style": style,
-                "age": None,
-                "license": VIENEU_LICENSE,
-                "description": description,
-            }
-            if isinstance(preset.get("featured"), int):
-                entry["featured"] = preset["featured"]
-            entries.append(entry)
-        if not entries:
-            raise ValueError(f"{engine_key}: no presets in {asset_path}")
-        out[engine_key] = {
-            "default_voice": asset.get("default_voice") or entries[0]["name"],
-            "entries": entries,
-        }
-    return out
-
-
-def _load_kokoro_ref(path: Path) -> Dict[str, Any]:
+def _load_json(path: Path) -> Dict[str, Any]:
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
 
 
-def _discover_kokoro_ids(offline: bool) -> Optional[List[str]]:
-    """Live HF listing of voices/*.pt; None when unreachable (offline fallback)."""
-    if offline:
+def build_vizipvoice_entries(roster: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """One registry entry per Vietnamese speaker of the ViZipVoice roster."""
+    if roster.get("schema") != "vinext-voice.vizipvoice/1":
+        raise ValueError(f"bad roster schema: {roster.get('schema')!r}")
+    entries: List[Dict[str, Any]] = []
+    for item in roster["voices"]:
+        name = item["name"]
+        voice = item["voice"]
+        region = item.get("region")
+        if region is not None and region not in _REGIONS:
+            raise ValueError(f"{name}: bad region {region!r}")
+        if item.get("gender") not in ("male", "female"):
+            raise ValueError(f"{name}: bad gender {item.get('gender')!r}")
+        preset = int(item.get("preset_index", 0))
+        if not 0 <= preset < VIZIPVOICE_ENGINE["voice_count"]:
+            raise ValueError(f"{name}: preset_index {preset} outside 0..29")
+        entry: Dict[str, Any] = {
+            "id": f"vizipvoice:{voice}",
+            "engine": "vizipvoice",
+            "name": name,
+            "voice": voice,
+            "lang": "vi",
+            "gender": item["gender"],
+            "region": region,
+            "style": item.get("style"),
+            "age": item.get("age"),
+            "license": VIZIPVOICE_LICENSE,
+            "description": item.get("description") or name,
+            "preset_index": preset,
+            "clone": True,
+            "fast_engine": "piper-vi",
+            "aliases": list(item.get("aliases", ())),
+        }
+        if isinstance(item.get("featured"), int):
+            entry["featured"] = item["featured"]
+        entries.append(entry)
+    entries.sort(key=lambda e: e["id"])
+    return entries
+
+
+def _discover_kokoro_ids(online: bool) -> Optional[List[str]]:
+    """Live HF listing of voices/*.pt; None when offline/unreachable."""
+    if not online:
         return None
     try:
         from huggingface_hub import list_repo_files
@@ -231,8 +170,8 @@ def _discover_kokoro_ids(offline: bool) -> Optional[List[str]]:
     return ids or None
 
 
-def build_kokoro_entries(ref: Dict[str, Any], offline: bool) -> Dict[str, Any]:
-    live_ids = _discover_kokoro_ids(offline)
+def build_kokoro_entries(ref: Dict[str, Any], online: bool) -> Dict[str, Any]:
+    live_ids = _discover_kokoro_ids(online)
     ref_voices: Dict[str, Any] = ref.get("voices", {})
     if live_ids is not None:
         ids = live_ids
@@ -241,8 +180,8 @@ def build_kokoro_entries(ref: Dict[str, Any], offline: bool) -> Dict[str, Any]:
         ids = sorted(ref_voices)
         source = "reference"
         print(f"[gen_registry] kokoro: {len(ids)} voices from bundled reference "
-              f"(run without --offline on a networked machine to validate/extend "
-              f"against {KOKORO_REPO})", file=sys.stderr)
+              f"(run with --online on a networked machine to validate against "
+              f"{KOKORO_REPO})", file=sys.stderr)
 
     entries: List[Dict[str, Any]] = []
     for voice_id in ids:
@@ -279,61 +218,64 @@ def build_kokoro_entries(ref: Dict[str, Any], offline: bool) -> Dict[str, Any]:
     return {"default_en": default_en, "entries": entries}
 
 
-def build_registry(assets: Path, ref: Dict[str, Any], offline: bool) -> Dict[str, Any]:
-    vi = build_vieneu_entries(assets)
-    kk = build_kokoro_entries(ref, offline=offline)
+def build_registry(roster: Dict[str, Any], kokoro_ref: Dict[str, Any],
+                   online: bool = False) -> Dict[str, Any]:
+    vi = build_vizipvoice_entries(roster)
+    kk = build_kokoro_entries(kokoro_ref, online=online)
 
-    engines: Dict[str, Dict[str, Any]] = {"kokoro": dict(KOKORO_ENGINE)}
-    for key, meta in VIENEU_ENGINES.items():
-        clean = {k: v for k, v in meta.items() if k != "asset"}
-        engines[key] = clean
-    engines["kokoro"]["default_voice"] = kk["default_en"]
-    for key, data in vi.items():
-        engines[key]["default_voice"] = data["default_voice"]
-
-    voices: List[Dict[str, Any]] = []
-    for data in vi.values():
-        voices.extend(data["entries"])
-    voices.extend(kk["entries"])
-    voices.sort(key=lambda e: (e["engine"], e["id"]))
-
-    turbo_default = vi["vieneu-turbo"]["default_voice"]
-    defaults = {
-        "vi": f"vieneu-turbo:{turbo_default}",
-        "en": f"kokoro:{kk['default_en']}",
+    engines: Dict[str, Dict[str, Any]] = {
+        "kokoro": dict(KOKORO_ENGINE),
+        "piper-vi": dict(PIPER_ENGINE),
+        "vizipvoice": dict(VIZIPVOICE_ENGINE),
     }
+    engines["kokoro"]["default_voice"] = kk["default_en"]
+    # The flagship "Adam bựa" is featured #1 in the legacy roster; fall back to
+    # the first voice if the roster ever drops it.
+    featured = sorted((e for e in vi if "featured" in e), key=lambda e: e["featured"])
+    engines["vizipvoice"]["default_voice"] = (
+        featured[0]["voice"] if featured else vi[0]["voice"]
+    )
+
+    voices: List[Dict[str, Any]] = list(vi) + kk["entries"]
+    voices.sort(key=lambda e: (e["engine"], e["id"]))
     return {
         "schema": "vinext-voice.registry/1",
         "engines": engines,
-        "defaults": defaults,
+        "defaults": {
+            "vi": f"vizipvoice:{engines['vizipvoice']['default_voice']}",
+            "en": f"kokoro:{kk['default_en']}",
+        },
         "voices": voices,
     }
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--vieneu-src", default=None,
-                        help="path to installed 'vieneu' package dir or unpacked wheel root")
+    parser.add_argument("--roster", default=str(VI_ROSTER),
+                        help="Vietnamese speaker roster JSON")
     parser.add_argument("--kokoro-ref", default=str(KOKORO_REF),
-                        help="path to the bundled kokoro voice reference JSON")
-    parser.add_argument("--offline", action="store_true",
-                        help="skip HuggingFace listing; use bundled sources only")
+                        help="bundled kokoro voice reference JSON")
+    parser.add_argument("--online", action="store_true",
+                        help="validate the voice list against HuggingFace")
     parser.add_argument("--out", default=str(DEFAULT_OUT), help="output registry path")
     args = parser.parse_args(argv)
 
-    assets = _resolve_vieneu_assets(args.vieneu_src)
-    ref = _load_kokoro_ref(Path(args.kokoro_ref))
-    registry = build_registry(assets, ref, offline=args.offline)
+    registry = build_registry(_load_json(Path(args.roster)),
+                              _load_json(Path(args.kokoro_ref)),
+                              online=args.online)
 
-    # Universe voice packs (gen_packs.py): tiny index only — the seed
-    # bodies stay in voices/packs/*.json so this registry stays small.
+    # Universe voice packs (gen_packs.py): tiny index only — the seed bodies
+    # stay in voices/packs/*.json so this registry stays small.
+    sys.path.insert(0, str(REPO))
+    from scripts.gen_packs import PACK_ORDER, pack_index
+
     packs_dir = Path(args.out).resolve().parent.parent / "voices" / "packs"
     docs = []
     for name, _, _ in PACK_ORDER:  # pack_10 comes after pack_9, not after pack_1
         pack_file = packs_dir / f"{name}.json"
         if not pack_file.is_file():
             continue  # writing the registry somewhere else
-        doc = json.loads(pack_file.read_text(encoding="utf-8"))
+        doc = _load_json(pack_file)
         if doc.get("schema") != "vinext-voice.pack/1":
             raise SystemExit(f"bad pack schema in {pack_file}")
         docs.append(doc)
@@ -350,7 +292,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     counts: Dict[str, int] = {}
     for entry in registry["voices"]:
         counts[entry["engine"]] = counts.get(entry["engine"], 0) + 1
-    print(f"wrote {out_path} ({len(registry['voices'])} voices: {counts})")
+    aliases = sum(len(e.get("aliases", ())) for e in registry["voices"])
+    print(f"wrote {out_path} ({len(registry['voices'])} voices: {counts}, "
+          f"{aliases} legacy aliases)")
     return 0
 
 

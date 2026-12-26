@@ -180,8 +180,18 @@ dependencies {
     // runtime).
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
-    // Desktop natives of the same ONNX Runtime, for NanoModelParityTest.
+    // Desktop natives of the same ONNX Runtime, for KokoroModelParityTest.
     testImplementation("com.microsoft.onnxruntime:onnxruntime:1.20.0")
+}
+
+// Name every test in the log as it starts. A deadlocked test used to sit
+// silently until the job's own timeout; with these events the last `started`
+// line names it, and the CI "Report" step turns that line into an annotation.
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("started", "skipped", "failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
 }
 
 // Allow both `gradle -p android assemblePlainRelease` and `gradle -p android assembleRelease`.

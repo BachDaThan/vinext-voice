@@ -16,7 +16,7 @@ class OmegaUiLogicTest {
 
     private fun voice(
         id: String,
-        engine: String = "vieneu-nano",
+        engine: String = "piper-vi",
         lang: String = "vi",
         gender: String? = null,
     ) = SpeechVoice(
@@ -44,19 +44,19 @@ class OmegaUiLogicTest {
 
     @Test
     fun engineBadgeNamesTheThreeEngines() {
-        val nano = VoiceCard(voice("vieneu-nano:A"), null)
-        val turbo = VoiceCard(voice("vieneu-turbo:B", engine = "vieneu-turbo"), null)
+        val nano = VoiceCard(voice("piper-vi:A"), null)
+        val turbo = VoiceCard(voice("vizipvoice:B", engine = "vizipvoice"), null)
         val kokoro = VoiceCard(voice("kokoro:C", engine = "kokoro", lang = "en-US"), null)
-        assertEquals("Nano", nano.engineLabel)
-        assertEquals("Turbo", turbo.engineLabel)
+        assertEquals("Piper-Vi", nano.engineLabel)
+        assertEquals("ViZipVoice", turbo.engineLabel)
         assertEquals("Kokoro", kokoro.engineLabel)
     }
 
     @Test
     fun packBadgeShowsPackTitleOnlyForPackVoices() {
         val pack = RegistryPack("pack_anime", "packs/anime.json", "Anime", "anime", 100, "Apache-2.0")
-        val preset = VoiceCard(voice("vieneu-nano:A"), null)
-        val packed = VoiceCard(voice("vieneu-nano:A (biến thể)"), pack)
+        val preset = VoiceCard(voice("piper-vi:A"), null)
+        val packed = VoiceCard(voice("piper-vi:A (biến thể)"), pack)
         assertNull(preset.packLabel)
         assertEquals("Anime", packed.packLabel)
     }
@@ -64,25 +64,25 @@ class OmegaUiLogicTest {
     @Test
     fun avatarHueIsDeterministicAndGenreLed() {
         val anime = RegistryPack("pack_anime", "packs/anime.json", "Anime", "anime", 9, "Apache-2.0")
-        val card = VoiceCard(voice("vieneu-nano:A"), anime)
-        assertEquals(VoiceCard.avatarHueFor("vieneu-nano", "anime", null), card.avatarHue, 0.0f)
+        val card = VoiceCard(voice("piper-vi:A"), anime)
+        assertEquals(VoiceCard.avatarHueFor("piper-vi", "anime", null), card.avatarHue, 0.0f)
         assertEquals("A", card.avatarLetter)
         // Same inputs → same hue on every recomposition/bind.
-        val again = VoiceCard(voice("vieneu-nano:A"), anime)
+        val again = VoiceCard(voice("piper-vi:A"), anime)
         assertEquals(card.avatarHue, again.avatarHue, 0.0f)
         assertTrue(card.avatarHue in 0f..360f)
     }
 
     @Test
     fun avatarLetterHandlesBlankNames() {
-        val card = VoiceCard(voice("vieneu-nano: "), null)
+        val card = VoiceCard(voice("piper-vi: "), null)
         assertEquals("?", card.avatarLetter)
     }
 
     @Test
     fun avatarHueDiffersByEngineForPresets() {
-        val nano = VoiceCard.avatarHueFor(EngineCatalog.NANO, null, null)
-        val turbo = VoiceCard.avatarHueFor(EngineCatalog.TURBO, null, null)
+        val nano = VoiceCard.avatarHueFor(EngineCatalog.PIPER, null, null)
+        val turbo = VoiceCard.avatarHueFor(EngineCatalog.VIZIPVOICE, null, null)
         val kokoro = VoiceCard.avatarHueFor(EngineCatalog.KOKORO, null, null)
         assertTrue(nano != turbo && turbo != kokoro && nano != kokoro)
     }

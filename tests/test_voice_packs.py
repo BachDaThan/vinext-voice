@@ -107,7 +107,8 @@ class VoicePackSchemaTest(unittest.TestCase):
         for _, _, doc in _load_all():
             self.assertIn(doc["license"], ("MIT", "Apache-2.0"))
             for eng in doc["base_engines"]:
-                self.assertIn(eng, ("vieneu-turbo", "vieneu-nano", "kokoro"))
+                # Only the commercial-use-clean engines may appear (LICENSES.md).
+                self.assertIn(eng, ("vizipvoice", "piper-vi", "kokoro"), eng)
             blob = json.dumps(doc, ensure_ascii=False)
             for banned in ("CC-BY-NC", "AGPL", "CPML", "GPL-3"):
                 self.assertNotIn(banned, blob)

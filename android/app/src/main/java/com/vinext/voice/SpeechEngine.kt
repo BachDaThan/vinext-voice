@@ -5,18 +5,19 @@ import android.os.Process
 import android.util.Log
 import com.vinext.voice.BatteryPolicy.Tier
 import com.vinext.voice.EngineCatalog.KOKORO
-import com.vinext.voice.EngineCatalog.NANO
-import com.vinext.voice.EngineCatalog.TURBO
+import com.vinext.voice.EngineCatalog.PIPER
+import com.vinext.voice.EngineCatalog.VIZIPVOICE
 import com.vinext.voice.g2p.IntlG2p
 import com.vinext.voice.g2p.SyllableTableG2p
+import com.vinext.voice.synth.CharTokenizer
+import com.vinext.voice.synth.CloneStore
 import com.vinext.voice.synth.KokoroSynthesizer
-import com.vinext.voice.synth.NanoSynthesizer
-import com.vinext.voice.synth.NanoVoices
+import com.vinext.voice.synth.OrtPiperSynthesizer
+import com.vinext.voice.synth.OrtZipVoiceSynthesizer
 import com.vinext.voice.synth.Pcm
 import com.vinext.voice.synth.StreamingVoiceFx
-import com.vinext.voice.synth.TurboSynthesizer
-import com.vinext.voice.synth.TurboVoices
 import com.vinext.voice.synth.VoiceDsp
+import com.vinext.voice.synth.ZipVoiceVoices
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -78,7 +79,7 @@ interface SpeechSink {
 /**
  * Text to audio: SpeechPlan / IntlPlan -> [SpeechModel] -> VoiceDsp -> PCM.
  *
- * Vietnamese is read by VieNeu Turbo or VieNeu Nano, whichever the caller's
+ * Vietnamese is read by ViZipVoice or Piper-Vi, whichever the caller's
  * [Tier] asks for and the user has downloaded; other languages by Kokoro.
  *
  * One instance per process ([get]), shared by the TTS service and the control
@@ -216,7 +217,7 @@ class SpeechEngine(
 
     /** Whether [voice] can speak now, if need be through the other VieNeu. */
     fun canSpeak(voice: SpeechVoice): Boolean =
-        if (voice.engine == KOKORO) ready(KOKORO) else ready(TURBO) || ready(NANO)
+        if (voice.engine == KOKORO) ready(KOKORO) else ready(VIZIPVOICE) || ready(PIPER)
 
     /** All voices at one [ModelStore.version]. */
     private class Voices(val version: Long, packs: Map<String, List<SpeechVoice>>, presets: List<SpeechVoice>) {
@@ -331,7 +332,10 @@ class SpeechEngine(
         var releaseModel: (() -> Unit)? = null
         try {
             if (!warmUpNeeded(engineId, generation)) return
-            val voice = presetVoices.firstOrNull { it.engine == engineId } ?: return
+            // The fast engine has no preset voices: warm its one speaker.
+            val voice = presetVoices.firstOrNull { it.engine == engineId }
+                ?: registry.soloVoice(engineId)?.let { SpeechVoice(it, VoiceDsp()) }
+                ?: return
             prioritize(engineId)
             val (model, release) = renderingModel(engineId, threadCount())
             releaseModel = release
@@ -363,6 +367,14 @@ class SpeechEngine(
         // Old ids remain valid for clients which cached them before the
         // Android-visible, descriptive name was introduced.
         it.byId[id] ?: it.byPlatformName[id]
+    } ?: soloSpeech(id)
+
+    /** `piper-vi:<speaker>` from a pin or pack still names the one fast speaker. */
+    private fun soloSpeech(id: String?): SpeechVoice? {
+        if (id == null || !id.contains(':')) return null
+        val engine = id.substringBefore(':').takeIf { it.isNotEmpty() } ?: return null
+        val solo = registry.soloVoice(engine) ?: return null
+        return SpeechVoice(solo, VoiceDsp())
     }
 
     /** The pack a voice came with, null for a preset voice. */
@@ -385,7 +397,11 @@ class SpeechEngine(
     private fun parsePack(json: String): List<SpeechVoice> {
         val seeds = JSONObject(json).getJSONArray("voices")
         return (0 until seeds.length()).map { seeds.getJSONObject(it) }.mapNotNull { seed ->
-            val base = registry.byId("${seed.optString("engine")}:${seed.getString("base_voice")}")
+            val engine = seed.optString("engine")
+            // A catalogue-less fast engine has one speaker, so a seed that
+            // names any base voice of it still renders.
+            val base = registry.byId("$engine:${seed.getString("base_voice")}")
+                ?: registry.soloVoice(engine)
                 ?: return@mapNotNull null
             SpeechVoice(
                 RegistryVoice.fromJson(seed).copy(voice = base.voice, region = base.region),
@@ -402,13 +418,15 @@ class SpeechEngine(
     /** What will really speak: [voice] itself or a similar one, or null. */
     fun voiceFor(voice: SpeechVoice, tier: Tier, adaptive: Boolean): SpeechVoice? {
         if (voice.engine == KOKORO) return voice.takeIf { ready(KOKORO) }
-        val saving = tier == Tier.NANO || (adaptive && tooSlow(TURBO))
-        val wanted = if (voice.engine == TURBO && saving) NANO else voice.engine
-        val engine = listOf(wanted, NANO, TURBO).firstOrNull(::ready) ?: return null
+        val saving = tier == Tier.PIPER || (adaptive && tooSlow(VIZIPVOICE))
+        val wanted = if (voice.engine == VIZIPVOICE && saving) PIPER else voice.engine
+        val engine = listOf(wanted, PIPER, VIZIPVOICE).firstOrNull(::ready) ?: return null
         if (engine == voice.engine) return voice
         val stand = standIns[engine to voice.entry]
             ?: standIn(voice.entry, engine)?.also { standIns[engine to voice.entry] = it }
             ?: return null
+        // Never hand back a voice of a third engine: speak() acquires by engine.
+        if (stand.engine != engine) return null
         return SpeechVoice(stand, voice.dsp)
     }
 
@@ -418,7 +436,11 @@ class SpeechEngine(
     /** The same speaker when both engines have him, else someone alike. */
     private fun standIn(voice: RegistryVoice, engine: String): RegistryVoice? =
         (presetVoices.firstOrNull { it.engine == engine && it.entry.voice == voice.voice }
-            ?: presetFor("vi", like = voice, engine = engine))?.entry
+            // The router may answer with a voice of another engine: keep the
+            // stand-in on [engine] or speak() cannot acquire it.
+            ?: presetFor("vi", like = voice, engine = engine)?.takeIf { it.engine == engine })
+            ?.entry
+            ?: registry.soloVoice(engine)
 
     // --------------------------------------------------------------- speech
 
@@ -452,11 +474,11 @@ class SpeechEngine(
         } else {
             SpeechPlan.of(text, pronunciation).map { Chunk(it.text, it.gapAfter.seconds, voice) }
         }
-        return if (voice.engine == NANO) splitFirstPiece(chunks) else chunks
+        return if (voice.engine == PIPER) splitFirstPiece(chunks) else chunks
     }
 
     /**
-     * Nano renders a whole chunk before its first sample can play, so a
+     * Piper-Vi renders a whole chunk before its first sample can play, so a
      * full 140-char first chunk costs seconds of silence on a slow phone
      * (field log, Galaxy A71: firstPieceMs 3–7 s, TTFA up to 21 s,
      * AudioTrack underruns between reader sentences). When the first
@@ -466,7 +488,7 @@ class SpeechEngine(
      * the lead piece is ALWAYS short. It speaks almost immediately
      * while the rest of the sentence keeps rendering behind it. Only
      * the FIRST chunk of the plan is shortened — later chunks render
-     * during playback and are not on the TTFA path. Turbo/Kokoro emit
+     * during playback and are not on the TTFA path. ViZipVoice/Kokoro emit
      * pieces while synthesizing and do not need this.
      */
     private fun splitFirstPiece(chunks: List<Chunk>): List<Chunk> {
@@ -546,8 +568,8 @@ class SpeechEngine(
      * Speak [text]; blocks until everything was handed to [sink]. The next
      * chunks render while [sink] is still playing the current one.
      *
-     * [rate] and [pitch] are factors, 1.0 = normal. [tier] selects Turbo or
-     * Nano for the VieNeu voices. In [adaptive] mode a phone that cannot keep
+     * [rate] and [pitch] are factors, 1.0 = normal. [tier] selects ViZipVoice
+     * or Piper-Vi for the Vietnamese voices. In [adaptive] mode a phone that cannot keep
      * up uses a lighter way next time.
      */
     fun speak(
@@ -556,7 +578,7 @@ class SpeechEngine(
         sink: SpeechSink,
         rate: Double = 1.0,
         pitch: Double = 1.0,
-        tier: Tier = Tier.TURBO,
+        tier: Tier = Tier.VIZIPVOICE,
         adaptive: Boolean = true,
         /** Called with the engine actually selected after fallback policy. */
         onEngineSelected: (String) -> Unit = {},
@@ -598,11 +620,19 @@ class SpeechEngine(
         var plan = plan(text, requested, autoCast)
         if (plan.isEmpty()) return Outcome.DONE
         var voice: SpeechVoice
-        do { // again when the engine was removed just now: the other one may do
+        var attempt = 0
+        while (true) {
+            // Asking again lets the other engine answer when the first was
+            // removed mid-flight - but never in a busy loop. `speak()` on a
+            // voice whose engine is not installed used to spin here forever
+            // (CI saw only a test timeout); it now says MODEL_MISSING at once.
             voice = voiceFor(requested, tier, adaptive) ?: return Outcome.MODEL_MISSING
-        } while (!store.acquire(voice.engine))
+            if (store.acquire(voice.engine)) break
+            if (++attempt >= 3) return Outcome.MODEL_MISSING
+            Thread.yield()
+        }
         if (autoCast && voice.id != requested.id) {
-            // Engine fell back (Turbo->Nano stand-in): segment voices belong
+            // Engine fell back (ViZipVoice->Piper-Vi stand-in): segment voices belong
             // to the requested engine's pool, so re-plan plainly with the
             // voice that will actually speak. Correctness over casting.
             plan = basePlan(text, voice)
@@ -799,7 +829,7 @@ class SpeechEngine(
         requested: SpeechVoice,
         rate: Double = 1.0,
         pitch: Double = 1.0,
-        tier: Tier = Tier.TURBO,
+        tier: Tier = Tier.VIZIPVOICE,
         adaptive: Boolean = true,
         autoCast: Boolean = false,
         toneColorRefPcm: ByteArray? = null,
@@ -846,7 +876,7 @@ class SpeechEngine(
     fun prefetchQueued(
         text: String, requested: SpeechVoice,
         rate: Double = 1.0, pitch: Double = 1.0,
-        tier: Tier = Tier.TURBO, adaptive: Boolean = true,
+        tier: Tier = Tier.VIZIPVOICE, adaptive: Boolean = true,
         autoCast: Boolean = false, hasToneRef: Boolean = false,
     ): Boolean {
         val key = prefetchKey(text, requested, rate, pitch, tier, adaptive, autoCast, hasToneRef)
@@ -1043,8 +1073,8 @@ class SpeechEngine(
         text: String, job: Job, clip: Clip, voice: SpeechVoice, tempo: Double,
     ): Boolean {
         if (job.cancelled()) return false
-        val light = voice.engine == NANO &&
-            (job.tier == Tier.NANO || (job.adaptive && tooSlow(NANO)))
+        val light = voice.engine == PIPER &&
+            (job.tier == Tier.PIPER || (job.adaptive && tooSlow(PIPER)))
         // The audio is kept without colour: another effect on a sentence, or
         // another voice made of the same speaker, then needs no model.
         val key = listOf(
@@ -1411,8 +1441,8 @@ class SpeechEngine(
 
     companion object {
         private val SAMPLE_RATES = mapOf(
-            NANO to NanoSynthesizer.SAMPLE_RATE,
-            TURBO to TurboSynthesizer.SAMPLE_RATE,
+            PIPER to OrtPiperSynthesizer.SAMPLE_RATE,
+            VIZIPVOICE to OrtZipVoiceSynthesizer.SAMPLE_RATE,
             KOKORO to KokoroSynthesizer.SAMPLE_RATE,
         )
 
@@ -1465,6 +1495,9 @@ class SpeechEngine(
 
         private const val TAG = "VinextVoiceTTFA"
 
+        /** User reference clips for instant cloning (3–8 s wav + transcript). */
+        private const val CLONE_DIR = "voice_clones"
+
         @Volatile
         private var instance: SpeechEngine? = null
 
@@ -1487,21 +1520,24 @@ class SpeechEngine(
                 prioritize = { engineId ->
                     // The threads ONNX Runtime starts while loading inherit it.
                     Process.setThreadPriority(
-                        if (engineId == NANO) Process.THREAD_PRIORITY_LESS_FAVORABLE
+                        if (engineId == PIPER) Process.THREAD_PRIORITY_LESS_FAVORABLE
                         else Process.THREAD_PRIORITY_DEFAULT,
                     )
                 },
                 loadWithThreads = { engineId, dir, threads ->
                     when (engineId) {
-                        // Nano ignores the shared budget: its sessions get the
-                        // 2-prime-core cap on big.LITTLE phones (nanoThreads).
-                        NANO -> NanoModel(
-                            NanoSynthesizer.load(dir, DeviceState(context).nanoThreads), vietnamese,
-                            NanoVoices.parse(asset("voices/nano_voices.bin")),
+                        // Piper-Vi is one VITS pass: it keeps its own small
+                        // thread cap (fastThreads) so a battery-saver render
+                        // cannot grab every core from the reader.
+                        PIPER -> PiperModel(
+                            OrtPiperSynthesizer.load(dir, DeviceState(context).fastThreads),
+                            vietnamese,
                         )
-                        TURBO -> TurboModel(
-                            TurboSynthesizer.load(dir, threads), vietnamese,
-                            TurboVoices.parse(asset("voices/turbo_voices.bin")),
+                        VIZIPVOICE -> ZipVoiceModel(
+                            OrtZipVoiceSynthesizer.load(dir, threads),
+                            ZipVoiceVoices.load(dir),
+                            CharTokenizer.load(dir),
+                            CloneStore(File(context.filesDir, CLONE_DIR)),
                         )
                         KOKORO -> KokoroModel(
                             KokoroSynthesizer.load(dir, threads), international::forLanguage,

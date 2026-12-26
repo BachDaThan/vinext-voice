@@ -25,6 +25,7 @@ and are covered by tests/test_edge_suite.py + tests/test_voice_fx.py.
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence
@@ -204,13 +205,102 @@ def reverb(x: np.ndarray, sr: int, mix: float = 0.15, decay_s: float = 1.1) -> n
 
 
 def radio(x: np.ndarray, sr: int) -> np.ndarray:
-    """Radio/lo-fi: 300–3400 Hz bandpass + tanh soft saturation + level."""
+    """Radio/lo-fi: 300–3400 Hz bandpass + tanh soft saturation + level.
+
+    NumPy is the reference realization; the C kernel is used instead only when
+    the parity probe in [_native_probe] accepted it (VINEXT_NATIVE_FX). `radio`
+    is also called by that probe, so the probe path itself must stay pure NumPy:
+    `_NATIVE` is already set before the first call it makes.
+    """
+    native = _native_probe()
+    lib = native.get("lib") if native else None
+    if lib is not None and native.get("radio_ok"):
+        out = _radio_native(lib, x, sr)
+        if out is not None:
+            return out
     xf = np.asarray(x, dtype=np.float64)
     sos = signal.butter(4, [300.0, 3400.0], btype="bandpass", fs=sr, output="sos")
     y = signal.sosfilt(sos, xf)
     y = np.tanh(y * 1.8) / np.tanh(1.8)
     peak = np.max(np.abs(y)) or 1.0
     return y / peak * 0.89
+
+
+# ------------------------------------------------- native acceleration (v11.0)
+# `scripts/native_sdk.py` loads libvinext_voice_sdk.so (the same C11 core the
+# APK ships). Two rules keep this honest:
+#
+#  1. A stage is taken from C only when a parity probe on a synthetic signal
+#     passes. `tone_color` is sample-exact at strength 0, so it qualifies;
+#     the C radio/reverb chain is a *device-tuned* realization of the same
+#     idea, and the probe measures it as audibly different (see
+#     docs/VOICE_FX.md §native), so `radio()` stays NumPy by default.
+#  2. Opting in is explicit: VINEXT_NATIVE_FX=1 forces the C stage (faster,
+#     spectrally different), VINEXT_NATIVE_FX=0 disables probing entirely.
+#
+# Nothing here is required: without the .so every function uses NumPy.
+_NATIVE: Optional[Dict[str, object]] = None
+
+
+def _native_probe() -> Optional[Dict[str, object]]:
+    """Load the core and measure the radio stage parity once per process."""
+    global _NATIVE
+    if _NATIVE is not None:
+        return _NATIVE
+    mode = os.environ.get("VINEXT_NATIVE_FX", "auto").strip().lower()
+    _NATIVE = {"lib": None, "radio_ok": False, "mode": mode}
+    if mode == "0":
+        return _NATIVE
+    try:
+        from scripts import native_sdk
+
+        lib = native_sdk.library()
+    except Exception:  # ctypes missing, wrong arch, not built
+        return _NATIVE
+    if lib is None:
+        return _NATIVE
+    _NATIVE["lib"] = lib
+    probe = 0.5 * np.sin(2 * np.pi * 220 * np.arange(4800) / 24000.0)
+    reference = radio(probe, 24000)
+    native = _radio_native(lib, probe, 24000)
+    if native is not None and native.size and reference.size:
+        # The C kernel may emit a short tail; compare the common prefix.
+        n = min(native.size, reference.size)
+        error = float(np.sqrt(np.mean((native[:n] - reference[:n]) ** 2))) / (
+            float(np.sqrt(np.mean(reference[:n] ** 2))) or 1.0
+        )
+        _NATIVE["radio_error"] = round(error, 4)
+        _NATIVE["radio_ok"] = error < 0.35
+    if mode == "1":
+        _NATIVE["radio_ok"] = True  # explicit opt-in, at the user's risk
+    return _NATIVE
+
+
+def _radio_native(lib, x: np.ndarray, sr: int) -> Optional[np.ndarray]:
+    """The C radio chain, peak-normalised exactly like [radio]."""
+    y = np.asarray(x, dtype=np.float64)
+    if not y.size:
+        return None
+    scale = float(np.max(np.abs(y))) or 1.0
+    pcm = np.clip(y / scale * 16384.0, -32768, 32767).astype(np.int16)
+    out = lib.fx_session(sr, 0.0, True).run(pcm)
+    if out is None or not out.size:
+        return None
+    wet = out.astype(np.float64) / 32768.0
+    peak = float(np.max(np.abs(wet))) or 1.0
+    return wet / peak * 0.89
+
+
+def native_status() -> Dict[str, object]:
+    """Availability + measured parity of the C kernel (for logs and the report)."""
+    probe = _native_probe() or {}
+    lib = probe.get("lib")
+    return {
+        "library": str(getattr(lib, "path", "")) or None,
+        "mode": probe.get("mode"),
+        "radio_parity_error": probe.get("radio_error"),
+        "radio_accelerated": bool(probe.get("radio_ok")),
+    }
 
 
 # ------------------------------------------------------------------ emotion

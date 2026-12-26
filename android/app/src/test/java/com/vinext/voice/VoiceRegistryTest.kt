@@ -21,7 +21,33 @@ class VoiceRegistryTest {
     fun schemaAndCount() {
         // fromJson() itself enforces the schema (throws on mismatch) — the
         // assertions here pin the rest of the shape.
-        assertEquals(90, registry.voices.size)
+        // 54 Kokoro + 33 ViZipVoice = 87. There is no third engine: the two
+        // VieNeu engines of 10.x are gone, their ids survive as aliases.
+        assertEquals(87, registry.voices.size)
+        assertEquals(54, registry.voices.count { it.engine == "kokoro" })
+        assertEquals(33, registry.voices.count { it.engine == "vizipvoice" })
+    }
+
+    @Test
+    fun theCloneFieldsAreWired() {
+        val zip = registry.voices.filter { it.engine == "vizipvoice" }
+        assertTrue("every ViZipVoice voice clones", zip.all { it.clone })
+        assertTrue("every ViZipVoice voice has a preset",
+            zip.all { it.presetIndex != null && it.presetIndex!! in 0..29 })
+        assertEquals("30 prompts serve 33 voices", 30, zip.map { it.presetIndex }.toSet().size)
+        assertTrue("Piper-Vi is the speed alternative", zip.all { it.fastEngine == "piper-vi" })
+    }
+
+    @Test
+    fun theRetiredIdsStillResolve() {
+        val aliases = registry.voices.flatMap { it.aliases }
+        assertEquals("36 legacy ids", 36, aliases.size)
+        assertTrue(aliases.all { it.startsWith("vieneu-") })
+        for (alias in aliases) {
+            val owner = registry.voices.firstOrNull { alias in it.aliases }
+            assertNotNull("$alias has an owner", owner)
+            assertTrue("$alias belongs to a ViZipVoice voice", owner!!.engine == "vizipvoice")
+        }
     }
 
     @Test
@@ -42,8 +68,15 @@ class VoiceRegistryTest {
 
     @Test
     fun enums() {
+        // 11.0: piper-vi is a one-speaker fast engine declared in `engines`
+        // (repo, model_path, default_voice) and has no rows in `voices`; its
+        // speaker is the solo voice the stand-in and the warm-up fall back to.
         val engines = registry.voices.map { it.engine }.toSet()
-        assertEquals(setOf("vieneu-turbo", "vieneu-nano", "kokoro"), engines)
+        assertEquals(setOf("vizipvoice", "kokoro"), engines)
+        assertNotNull("the fast engine has its one speaker", registry.soloVoice("piper-vi"))
+        assertEquals("piper-vi:vais1000", registry.soloVoice("piper-vi")!!.id)
+        assertTrue("an engine with a catalogue answers from it",
+            registry.soloVoice("vizipvoice") == null)
         assertTrue(registry.voices.all { it.gender in setOf("male", "female") })
         assertTrue(registry.voices.all { it.license.isNotBlank() })
         assertTrue(registry.voices.all { it.lang.isNotBlank() })
@@ -59,7 +92,7 @@ class VoiceRegistryTest {
         assertTrue("gender feature expected", "gender_female" in features)
         assertEquals("vi", sample.locale.language)
         assertEquals("VN", sample.locale.country)
-        assertTrue(sample.platformName.contains("vieneu"))
+        assertTrue(sample.platformName.contains("vizipvoice"))
         assertTrue(sample.platformName.contains(if (sample.gender == "female") "Nữ" else "Nam"))
         assertTrue(sample.copy(age = "child").platformName.contains("Trẻ em"))
     }

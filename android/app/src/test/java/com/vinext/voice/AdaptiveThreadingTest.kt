@@ -36,13 +36,13 @@ class AdaptiveThreadingTest {
      */
     @Test
     fun nanoThreadBudgetCapsAtTwoPrimeCoresOnEightCorePhones() {
-        assertEquals(2, AdaptiveThreading.nanoThreadsFor(AdaptiveThreading.State(8, strong = true)))
-        assertEquals(2, AdaptiveThreading.nanoThreadsFor(AdaptiveThreading.State(16, strong = true)))
+        assertEquals(2, AdaptiveThreading.fastThreadsFor(AdaptiveThreading.State(8, strong = true)))
+        assertEquals(2, AdaptiveThreading.fastThreadsFor(AdaptiveThreading.State(16, strong = true)))
         // Below 8 cores the generic budget stands (6 cores -> 3).
-        assertEquals(3, AdaptiveThreading.nanoThreadsFor(AdaptiveThreading.State(6, strong = true)))
-        assertEquals(2, AdaptiveThreading.nanoThreadsFor(AdaptiveThreading.State(4, strong = true)))
-        assertEquals(1, AdaptiveThreading.nanoThreadsFor(AdaptiveThreading.State(2, strong = true)))
-        assertEquals(1, AdaptiveThreading.nanoThreadsFor(AdaptiveThreading.State(1, strong = true)))
+        assertEquals(3, AdaptiveThreading.fastThreadsFor(AdaptiveThreading.State(6, strong = true)))
+        assertEquals(2, AdaptiveThreading.fastThreadsFor(AdaptiveThreading.State(4, strong = true)))
+        assertEquals(1, AdaptiveThreading.fastThreadsFor(AdaptiveThreading.State(2, strong = true)))
+        assertEquals(1, AdaptiveThreading.fastThreadsFor(AdaptiveThreading.State(1, strong = true)))
     }
 
     @Test
@@ -54,7 +54,7 @@ class AdaptiveThreadingTest {
             AdaptiveThreading.State(8, strong = true, batteryPct = 10),
             AdaptiveThreading.State(0, strong = true),
         )) {
-            assertEquals(1, AdaptiveThreading.nanoThreadsFor(state))
+            assertEquals(1, AdaptiveThreading.fastThreadsFor(state))
         }
     }
 

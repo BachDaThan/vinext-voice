@@ -1,5 +1,5 @@
 /*
- * JNI bridge: com.vinext.voice.NativeVoiceCore -> ViNext voice SDK (v10.6).
+ * JNI bridge: com.vinext.voice.NativeVoiceCore -> ViNext voice SDK (v11.0).
  *
  * Built ONLY with `-PwithNativeCore` (the plain flavor ships zero native
  * code, exactly like the espeak flavor rule in android/README.md).
@@ -13,12 +13,45 @@
  * supplementary-plane characters vxs_utf8_validate rejects.
  */
 #include "targets/voice_sdk/vxs_internal.h"
+#include "targets/voice_sdk/vxs_gate.h"
+#include "core/vericode_cert.h"
 
 #include <jni.h>
 #include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* ------------------------------------------------------- v11.0 single gate */
+/*
+ * ViNext v11.0 gives the SDK exactly one FFI entry check: `vxs_gate_enter`.
+ * Every Java_* entry below therefore validates "pointer, bounds, epoch" once
+ * here and the core kernels trust their inputs instead of repeating the
+ * checks. A rejection is fail-closed: the entry returns the same "no result"
+ * it returns for any other bad argument, and the rejection is counted so
+ * field logs can prove the gate is live (`nativeGateAccepted/Rejected`).
+ *
+ * JNI_EPOCH is this bridge's build epoch; `jni_epoch` can only move forward
+ * (nativeGateReset), so a caller holding buffers from an older generation
+ * cannot slip through a check.
+ */
+#define JNI_EPOCH 0x56495854ULL /* 'VIXT' */
+
+static vxs_gate_stats_t jni_gate_stats;
+static _Atomic uint64_t jni_epoch = JNI_EPOCH;
+
+/* 0 = allowed, -1 = rejected. Never allocates. */
+static int jni_gate(const void *ptr, size_t bytes, size_t min_bytes) {
+    uint64_t epoch = atomic_load_explicit(&jni_epoch, memory_order_acquire);
+    return vxs_gate_enter(ptr, bytes < min_bytes ? 0u : bytes, epoch, JNI_EPOCH,
+                          &jni_gate_stats);
+}
+
+/* Counted rejection without touching memory: used by entries whose only
+ * argument is a handle (nothing to bound-check, but the attempt is visible). */
+static void jni_gate_reject(void) {
+    (void)vxs_gate_enter(NULL, 1u, JNI_EPOCH, JNI_EPOCH, &jni_gate_stats);
+}
 
 /* ------------------------------------------------------------ UTF-16 helpers */
 
@@ -152,8 +185,35 @@ static void destroy_slot(jlong handle, _Atomic uint8_t *state,
 
 JNIEXPORT jint JNICALL
 Java_com_vinext_voice_NativeVoiceCore_nativeVersion(JNIEnv *env, jobject thiz) {
-    (void)env; (void)thiz;
+    (void)thiz;
+    /* The version call is the gate's liveness probe: it proves a caller can
+     * reach the library at all before any buffer is handed over. */
+    if (jni_gate(&jni_epoch, sizeof(jni_epoch), sizeof(jni_epoch)) != 0) return -1;
+    (void)env;
     return (jint)((VXS_VERSION_MAJOR << 16) | VXS_VERSION_MINOR);
+}
+
+/* Statistics of the single gate, so a field log can show accepted vs rejected
+ * calls without exposing a native pointer to Kotlin. */
+JNIEXPORT jlong JNICALL
+Java_com_vinext_voice_NativeVoiceCore_nativeGateAccepted(JNIEnv *env, jobject thiz) {
+    (void)env; (void)thiz;
+    return (jlong)jni_gate_stats.accepted;
+}
+
+JNIEXPORT jlong JNICALL
+Java_com_vinext_voice_NativeVoiceCore_nativeGateRejected(JNIEnv *env, jobject thiz) {
+    (void)env; (void)thiz;
+    return (jlong)jni_gate_stats.rejected;
+}
+
+/* Move the epoch forward (new session). Buffers tagged with the old epoch can
+ * no longer enter, which is the fail-closed half of the v11.0 contract. */
+JNIEXPORT void JNICALL
+Java_com_vinext_voice_NativeVoiceCore_nativeGateReset(JNIEnv *env, jobject thiz) {
+    (void)env; (void)thiz;
+    atomic_store_explicit(&jni_epoch, JNI_EPOCH, memory_order_release);
+    vxs_gate_stats_init(&jni_gate_stats);
 }
 
 JNIEXPORT jstring JNICALL
@@ -161,7 +221,8 @@ Java_com_vinext_voice_NativeVoiceCore_nativeNormalize(JNIEnv *env, jobject thiz,
     (void)thiz;
     size_t len = 0;
     char *in = jstring_to_utf8(env, text, &len);
-    if (!in) return NULL;
+    if (!in) { jni_gate_reject(); return NULL; }
+    if (jni_gate(in, len, 1) != 0) { free(in); return NULL; }
     if (vxs_utf8_validate((const uint8_t *)in, len) != 0) { free(in); return NULL; }
     size_t cap = len * 4u + 1024u;
     for (int attempt = 0; attempt < 3; attempt++) {
@@ -185,10 +246,11 @@ JNIEXPORT jobjectArray JNICALL
 Java_com_vinext_voice_NativeVoiceCore_nativeNormalizeChunks(JNIEnv *env, jobject thiz,
                                                             jstring text, jint max_codepoints) {
     (void)thiz;
-    if (max_codepoints < 16 || max_codepoints > 100000) return NULL;
+    if (max_codepoints < 16 || max_codepoints > 100000) { jni_gate_reject(); return NULL; }
     size_t len = 0;
     char *in = jstring_to_utf8(env, text, &len);
-    if (!in) return NULL;
+    if (!in) { jni_gate_reject(); return NULL; }
+    if (jni_gate(in, len, 1) != 0) { free(in); return NULL; }
     if (vxs_utf8_validate((const uint8_t *)in, len) != 0) { free(in); return NULL; }
     size_t cap = len * 4u + 1024u;
     char *norm = NULL;
@@ -280,7 +342,8 @@ Java_com_vinext_voice_NativeVoiceCore_nativeRouterRoute(JNIEnv *env, jobject thi
     size_t len = 0;
     char *in = jstring_to_utf8(env, text, &len);
     jobjectArray arr = NULL;
-    if (in && vxs_utf8_validate((const uint8_t *)in, len) == 0) {
+    if (!in || jni_gate(in, len, 1) != 0) { free(in); return NULL; }
+    if (vxs_utf8_validate((const uint8_t *)in, len) == 0) {
         vxs_segment_t segs[VXS_MAX_SEGMENTS];
         size_t count = 0;
         if (vxs_router_route(&jni_routers[slot], in, len, segs, VXS_MAX_SEGMENTS, &count) == 0) {
@@ -374,6 +437,12 @@ Java_com_vinext_voice_NativeVoiceCore_nativeFxProcess(JNIEnv *env, jobject thiz,
     jbyteArray result = NULL;
     size_t frames = length > 0 ? (size_t)length / 2u : 0u;
     jbyte *bytes = pcm ? (*env)->GetByteArrayElements(env, pcm, NULL) : NULL;
+    /* One gate for the whole block: pointer + bounds (a PCM16 frame is the
+     * smallest unit the kernel may see). */
+    if (bytes && jni_gate(bytes + offset, frames * 2u, 2u) != 0) {
+        (*env)->ReleaseByteArrayElements(env, pcm, bytes, JNI_ABORT);
+        bytes = NULL;
+    }
     if (bytes) {
         int16_t *in = (int16_t *)malloc((frames ? frames : 1u) * sizeof(int16_t));
         size_t cap = frames * 2u + 512u;
@@ -523,7 +592,7 @@ Java_com_vinext_voice_NativeVoiceCore_nativeToneColorTransfer(JNIEnv *env, jobje
                                                               jbyteArray target_pcm,
                                                               jint sample_rate, jfloat strength) {
     (void)thiz;
-    if (!reference_pcm || !target_pcm || sample_rate <= 0) return NULL;
+    if (!reference_pcm || !target_pcm || sample_rate <= 0) { jni_gate_reject(); return NULL; }
     uint32_t expected = 0;
     if (!atomic_compare_exchange_strong(&jni_stft_rate, &expected, (uint32_t)sample_rate)) {
         if (atomic_load(&jni_stft_rate) != (uint32_t)sample_rate &&
@@ -535,6 +604,13 @@ Java_com_vinext_voice_NativeVoiceCore_nativeToneColorTransfer(JNIEnv *env, jobje
     jbyte *ref = (*env)->GetByteArrayElements(env, reference_pcm, NULL);
     jbyte *tgt = (*env)->GetByteArrayElements(env, target_pcm, NULL);
     jbyteArray result = NULL;
+    /* Both buffers pass the single gate before any conversion work. */
+    if (ref && tgt &&
+        (jni_gate(ref, (size_t)(*env)->GetArrayLength(env, reference_pcm), 2u) != 0 ||
+         jni_gate(tgt, (size_t)(*env)->GetArrayLength(env, target_pcm), 2u) != 0)) {
+        result = NULL;
+        ref = tgt = NULL; /* release below without touching the payload */
+    }
     if (ref && tgt) {
         size_t ref_n = (size_t)(*env)->GetArrayLength(env, reference_pcm) / 2u;
         size_t tgt_n = (size_t)(*env)->GetArrayLength(env, target_pcm) / 2u;
@@ -580,4 +656,50 @@ Java_com_vinext_voice_NativeVoiceCore_nativeToneColorTransfer(JNIEnv *env, jobje
     if (ref) (*env)->ReleaseByteArrayElements(env, reference_pcm, ref, JNI_ABORT);
     if (tgt) (*env)->ReleaseByteArrayElements(env, target_pcm, tgt, JNI_ABORT);
     return result;
+}
+
+/* ------------------------------------------------ v11.0 .vndelta certificate */
+/*
+ * Data-only OTA patches (dictionary deltas) arrive as `payload || certificate`
+ * or as two separate arrays. The ViNext core verifies the FIPS 205
+ * SLH-DSA-SHAKE-128f signature over the certificate header, which itself
+ * commits to SHA3-256(payload). Kotlin [OtaContentUpdater] calls this before a
+ * patch may replace anything on disk; no native code is ever loaded this way.
+ *
+ * Result: 1 = valid, 0 = tampered/invalid, -1 = malformed or no key.
+ */
+JNIEXPORT jint JNICALL
+Java_com_vinext_voice_NativeVoiceCore_nativeVerifyCert(JNIEnv *env, jobject thiz,
+                                                       jbyteArray payload, jbyteArray cert,
+                                                       jbyteArray public_key) {
+    (void)thiz;
+    if (!payload || !cert || !public_key) {
+        jni_gate_reject();
+        return -1;
+    }
+    jsize payload_len = (*env)->GetArrayLength(env, payload);
+    jsize cert_len = (*env)->GetArrayLength(env, cert);
+    jsize key_len = (*env)->GetArrayLength(env, public_key);
+    if (payload_len <= 0 || cert_len <= (jsize)VC_CERT_HEADER_BYTES ||
+        key_len != (jsize)SLH_PK_BYTES) {
+        jni_gate_reject();
+        return -1;
+    }
+    jbyte *p = (*env)->GetByteArrayElements(env, payload, NULL);
+    jbyte *c = (*env)->GetByteArrayElements(env, cert, NULL);
+    jbyte *k = (*env)->GetByteArrayElements(env, public_key, NULL);
+    int result = -1;
+    if (p && c && k &&
+        jni_gate(p, (size_t)payload_len, 1u) == 0 &&
+        jni_gate(c, (size_t)cert_len, VC_CERT_HEADER_BYTES) == 0 &&
+        jni_gate(k, (size_t)key_len, SLH_PK_BYTES) == 0) {
+        slh_pk_t pk;
+        memcpy(pk.raw, k, SLH_PK_BYTES);
+        result = vc_cert_verify((const uint8_t *)p, (size_t)payload_len,
+                                (const uint8_t *)c, (size_t)cert_len, &pk);
+    }
+    if (p) (*env)->ReleaseByteArrayElements(env, payload, p, JNI_ABORT);
+    if (c) (*env)->ReleaseByteArrayElements(env, cert, c, JNI_ABORT);
+    if (k) (*env)->ReleaseByteArrayElements(env, public_key, k, JNI_ABORT);
+    return (jint)result;
 }
