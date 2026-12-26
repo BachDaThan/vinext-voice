@@ -21,6 +21,16 @@ jobs:
         run: pip install pytest sea-g2p numpy scipy soxr
       - name: Python tests
         run: python -m pytest tests/ -q
+      - name: Generated data is current (registry, packs, OTA manifest, vectors)
+        run: |
+          python3 scripts/gen_registry.py
+          python3 scripts/gen_packs.py
+          python3 scripts/gen_ota_manifest.py
+          python3 scripts/gen_android_assets.py --router-vectors
+          git diff --exit-code -- voices/ android/app/src/main/assets             android/app/src/test/resources || {
+            echo "::error::generated files are stale - run the generators and commit";             git diff --stat; exit 1; }
+      - name: Model manifest and EnginePins agree
+        run: python3 -m pytest tests/test_models_manifest.py tests/test_ota_manifest.py -q
 
   android-unit-tests:
     # Compile + JUnit parity gate. The plain flavor builds with ZERO native
@@ -60,7 +70,7 @@ jobs:
       - name: Check what is in the APK
         run: |
           unzip -l android/app/build/outputs/apk/plain/debug/app-plain-debug.apk > apk.txt
-          for f in NOTICE.txt g2p/{en_us,en_gb,ja,zh}.dict g2p/ja_costs.bin voices/{nano,turbo}_voices.bin; do
+          for f in NOTICE.txt g2p/{en_us,en_gb,ja,zh}.dict g2p/ja_costs.bin voices/registry.json; do
             grep -q " assets/$f$" apk.txt || { echo "::error::missing $f"; exit 1; }
           done
           # ONNX Runtime is the only native code; espeak-ng (GPL-3) must not be here.

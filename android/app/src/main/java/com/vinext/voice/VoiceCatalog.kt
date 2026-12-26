@@ -20,10 +20,10 @@ class VoiceCard(val voice: SpeechVoice, val pack: RegistryPack?) {
     /** Name for people: "Aoki Hikari". */
     val title: String get() = entry.name
 
-    /** Engine badge text on the card: Nano / Turbo / Kokoro. */
+    /** Engine badge text on the card: Piper-Vi / ViZipVoice / Kokoro. */
     val engineLabel: String = when (entry.engine) {
-        EngineCatalog.NANO -> "Nano"
-        EngineCatalog.TURBO -> "Turbo"
+        EngineCatalog.PIPER -> "Piper-Vi"
+        EngineCatalog.VIZIPVOICE -> "ViZipVoice"
         EngineCatalog.KOKORO -> "Kokoro"
         else -> entry.engine
     }
@@ -47,8 +47,8 @@ class VoiceCard(val voice: SpeechVoice, val pack: RegistryPack?) {
         if (foreign) LANGUAGES[entry.lang] ?: entry.lang else REGIONS[region],
         style,
         pack?.title ?: when (entry.engine) {
-            EngineCatalog.TURBO -> "VieNeu Turbo"
-            EngineCatalog.NANO -> "VieNeu Nano"
+            EngineCatalog.VIZIPVOICE -> "ViZipVoice · Truyền cảm & Clone"
+            EngineCatalog.PIPER -> "Piper-Vi · Siêu tốc"
             else -> "Kokoro"
         },
     ).joinToString(" · ")
@@ -67,8 +67,8 @@ class VoiceCard(val voice: SpeechVoice, val pack: RegistryPack?) {
                 "system" -> 190f
                 "monster" -> 145f
                 else -> when (engine) {
-                    EngineCatalog.TURBO -> 172f
-                    EngineCatalog.NANO -> 212f
+                    EngineCatalog.VIZIPVOICE -> 172f
+                    EngineCatalog.PIPER -> 212f
                     EngineCatalog.KOKORO -> 36f
                     else -> 200f
                 }

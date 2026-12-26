@@ -110,31 +110,31 @@ class SynthSkipTest(unittest.TestCase):
     def test_synthesize_skips_before_heavy_import(self):
         import scripts.synth_vi as sv
 
-        before = "vieneu" in sys.modules
+        before = "onnxruntime" in sys.modules
         out_path = REPO / "build" / "should_not_exist_emoji.wav"
         if out_path.exists():
             out_path.unlink()
-        sv.synthesize(
-            "😂🤣😭💢", voice="any", mode="v3nano",
-            out_path=out_path, limit=240,
-        )
-        self.assertEqual("vieneu" in sys.modules, before,
-                         "emoji-only must not import the engine")
+        with self.assertRaises(SystemExit):
+            sv.synthesize("😂🤣😭💢", "vizipvoice", None, out=out_path, limit=240)
+        self.assertEqual("onnxruntime" in sys.modules, before,
+                         "emoji-only must not import onnxruntime")
         self.assertFalse(out_path.exists(),
                          "emoji-only must not write an audio file")
 
     def test_synthesize_anime_skips_too(self):
         import scripts.synth_anime as sa
 
-        before = "vieneu" in sys.modules
+        before = "onnxruntime" in sys.modules
         out_path = REPO / "build" / "should_not_exist_anime.wav"
         if out_path.exists():
             out_path.unlink()
-        sa.synthesize(
-            "😂😭(╯°□°）╯︵ ┻━┻", out_path,
-            mode="v3nano", limit=240,
-        )
-        self.assertEqual("vieneu" in sys.modules, before)
+        with self.assertRaises(SystemExit):
+            sa.synthesize(
+                "😂😭(╯°□°）╯︵ ┻━┻", out_path,
+                ref_audio=None, register_name=None, register_save=False,
+                preset_voice=None, ref_text=None, steps=8, speed=1.0, limit=240,
+            )
+        self.assertEqual("onnxruntime" in sys.modules, before)
         self.assertFalse(out_path.exists())
 
 

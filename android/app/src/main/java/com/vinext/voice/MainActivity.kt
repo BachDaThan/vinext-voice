@@ -215,17 +215,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupModeId(mode: EngineMode): Int = when (mode) {
         EngineMode.AUTO -> R.id.modeAuto
-        EngineMode.FORCE_TURBO -> R.id.modeTurbo
-        EngineMode.FORCE_NANO -> R.id.modeNano
+        EngineMode.FORCE_VIZIPVOICE -> R.id.modeQuality
+        EngineMode.FORCE_PIPER -> R.id.modeFast
         EngineMode.BATTERY_SAVER -> R.id.modeBatterySaver
     }
 
     private fun quickModeId(mode: EngineMode): Int? = when (mode) {
         EngineMode.AUTO -> R.id.quickBalanced
-        EngineMode.FORCE_NANO -> R.id.quickHighSpeed
+        EngineMode.FORCE_PIPER -> R.id.quickHighSpeed
         EngineMode.BATTERY_SAVER -> R.id.quickBatterySaver
         // Quality remains available on Setup; do not mislabel it as Balanced.
-        EngineMode.FORCE_TURBO -> null
+        EngineMode.FORCE_VIZIPVOICE -> null
     }
 
     private fun syncModeViews(mode: EngineMode) {
@@ -256,8 +256,8 @@ class MainActivity : AppCompatActivity() {
         group.setOnCheckedChangeListener { _, checkedId ->
             if (syncingModes) return@setOnCheckedChangeListener
             val mode = when (checkedId) {
-                R.id.modeTurbo -> EngineMode.FORCE_TURBO
-                R.id.modeNano -> EngineMode.FORCE_NANO
+                R.id.modeQuality -> EngineMode.FORCE_VIZIPVOICE
+                R.id.modeFast -> EngineMode.FORCE_PIPER
                 R.id.modeBatterySaver -> EngineMode.BATTERY_SAVER
                 else -> EngineMode.AUTO
             }
@@ -269,7 +269,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<RadioGroup>(R.id.rgQuickMode).setOnCheckedChangeListener { _, checkedId ->
             if (syncingModes) return@setOnCheckedChangeListener
             val mode = when (checkedId) {
-                R.id.quickHighSpeed -> EngineMode.FORCE_NANO
+                R.id.quickHighSpeed -> EngineMode.FORCE_PIPER
                 R.id.quickBatterySaver -> EngineMode.BATTERY_SAVER
                 else -> EngineMode.AUTO
             }
@@ -282,21 +282,21 @@ class MainActivity : AppCompatActivity() {
         val lines = arrayListOf(
             getString(
                 when {
-                    device.mode == EngineMode.FORCE_TURBO -> R.string.mode_status_quality
-                    device.mode == EngineMode.FORCE_NANO -> R.string.mode_status_fast
+                    device.mode == EngineMode.FORCE_VIZIPVOICE -> R.string.mode_status_quality
+                    device.mode == EngineMode.FORCE_PIPER -> R.string.mode_status_fast
                     device.mode == EngineMode.BATTERY_SAVER -> R.string.mode_status_battery_saver
                     !device.strong -> R.string.mode_status_auto_weak
                     device.hot -> R.string.mode_status_auto_hot
-                    device.tier == BatteryPolicy.Tier.NANO -> R.string.mode_status_auto_saving
+                    device.tier == BatteryPolicy.Tier.PIPER -> R.string.mode_status_auto_saving
                     else -> R.string.mode_status_auto
                 },
             ),
         )
         val wanted =
-            if (device.tier == BatteryPolicy.Tier.TURBO) EngineCatalog.TURBO else EngineCatalog.NANO
+            if (device.tier == BatteryPolicy.Tier.VIZIPVOICE) EngineCatalog.VIZIPVOICE else EngineCatalog.PIPER
         if (engine.canSpeak(engine.defaultVoice) && !engine.ready(wanted)) {
             lines += getString(
-                if (wanted == EngineCatalog.TURBO) R.string.mode_needs_turbo else R.string.mode_needs_nano,
+                if (wanted == EngineCatalog.VIZIPVOICE) R.string.mode_needs_vizipvoice else R.string.mode_needs_piper,
             )
         }
         return lines.joinToString("\n")
@@ -596,8 +596,8 @@ class MainActivity : AppCompatActivity() {
         val models = findViewById<LinearLayout>(R.id.llModels)
         for (id in EngineCatalog.ENGINES) {
             val title = when (id) {
-                EngineCatalog.NANO -> R.string.model_nano
-                EngineCatalog.TURBO -> R.string.model_turbo
+                EngineCatalog.PIPER -> R.string.model_piper
+                EngineCatalog.VIZIPVOICE -> R.string.model_vizipvoice
                 else -> R.string.model_kokoro
             }
             addRow(models, id, null, getString(title))

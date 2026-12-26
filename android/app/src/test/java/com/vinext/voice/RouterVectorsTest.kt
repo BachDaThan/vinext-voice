@@ -83,6 +83,6 @@ class RouterVectorsTest {
         // same as Python and router_vectors.json case 0 — not via `defaults`.
         val best = Router.pickVoice(registry, "vi")
         assertNotNull(best)
-        assertEquals("vieneu-turbo:Adam bựa", best.getString("id"))
+        assertEquals("vizipvoice:Adam bựa", best.getString("id"))
     }
 }

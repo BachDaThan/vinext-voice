@@ -3,7 +3,7 @@ package com.vinext.voice
 import java.io.File
 
 /**
- * Bridge to `libvinext_voice_sdk.so` (ViNext v10.6 voice SDK, MIT — vendored
+ * Bridge to `libvinext_voice_sdk.so` (ViNext v11.0 voice SDK, MIT — vendored
  * under `android/app/src/main/cpp/`, built only with `-PwithNativeCore`).
  *
  * The plain flavor ships no native code, so every entry point here is
@@ -15,7 +15,8 @@ import java.io.File
  *
  * Native kernels used: Vietnamese normalize + chunk (<=120 codepoints),
  * narrative router (HDC character identity), streaming FX (reverb/radio),
- * thermal governor PID, STFT tone-color transfer.
+ * thermal governor PID, STFT tone-color transfer, and the v11.0 VeriCode
+ * certificate verifier behind Data-Only OTA ([verifyPatchSignature]).
  */
 object NativeVoiceCore {
 
@@ -33,7 +34,7 @@ object NativeVoiceCore {
         }
     }
 
-    /** Packed (major shl 16) or 0 when unavailable; 10<<16|6 for SDK 10.6. */
+    /** Packed (major shl 16) or 0 when unavailable; 11<<16|0 for SDK 11.0. */
     fun version(): Int = if (available) nativeVersion() else 0
 
     /** Native Vietnamese normalization, or null (caller uses Kotlin). */
@@ -219,10 +220,75 @@ object NativeVoiceCore {
         }
     }
 
+    // ------------------------------------------------- v11.0 gate + VeriCode
+
+    /**
+     * Single-gate accounting of the C bridge. Every Java_* entry validates its
+     * arguments once (pointer, bounds, epoch) in `vxs_gate_enter`; these
+     * counters prove the gate is live in field logs. (0, 0) when the library
+     * is not loaded — the gate then does not exist at all, which is not an
+     * error: the plain flavor ships Kotlin-only.
+     */
+    fun gateStats(): Pair<Long, Long> {
+        if (!available) return 0L to 0L
+        return try {
+            nativeGateAccepted() to nativeGateRejected()
+        } catch (t: Throwable) {
+            0L to 0L
+        }
+    }
+
+    /** Start a new gate epoch (new process session) and reset the counters. */
+    fun gateReset() {
+        if (!available) return
+        try {
+            nativeGateReset()
+        } catch (_: Throwable) {
+            // Nothing to reset when the library is absent.
+        }
+    }
+
+    /** Result of a `.vndelta` signature check. */
+    enum class PatchVerdict {
+        /** Certificate is valid for this payload and key. */
+        VALID,
+
+        /** Tampered payload, wrong key, or a broken signature. */
+        INVALID,
+
+        /** Native core unavailable or the certificate itself is malformed. */
+        UNAVAILABLE,
+    }
+
+    /**
+     * Verify `payload || certificate` (FIPS 205 SLH-DSA-SHAKE-128f) through the
+     * ViNext core. [publicKey] is the 32-byte `pk_seed || pk_root` pinned in
+     * BuildConfig. Anything but [PatchVerdict.VALID] must be treated as "do not
+     * install" by [OtaContentUpdater] — this method never fails open.
+     */
+    fun verifyPatchSignature(payload: ByteArray, cert: ByteArray, publicKey: ByteArray): PatchVerdict {
+        if (!available || payload.isEmpty() || cert.isEmpty() || publicKey.size != 32) {
+            return PatchVerdict.UNAVAILABLE
+        }
+        return try {
+            when (nativeVerifyCert(payload, cert, publicKey)) {
+                1 -> PatchVerdict.VALID
+                0 -> PatchVerdict.INVALID
+                else -> PatchVerdict.UNAVAILABLE
+            }
+        } catch (t: Throwable) {
+            PatchVerdict.UNAVAILABLE
+        }
+    }
+
     /** WAV reference clips the tone-color picker accepts (see AnimeToneColor). */
     fun refClipFile(dir: File): File = File(dir, "anime_ref.wav")
 
     private external fun nativeVersion(): Int
+    private external fun nativeGateAccepted(): Long
+    private external fun nativeGateRejected(): Long
+    private external fun nativeGateReset()
+    private external fun nativeVerifyCert(payload: ByteArray, cert: ByteArray, publicKey: ByteArray): Int
     private external fun nativeNormalize(text: String): String?
     private external fun nativeNormalizeChunks(text: String, maxCodePoints: Int): Array<String>?
     private external fun nativeRouterCreate(): Long

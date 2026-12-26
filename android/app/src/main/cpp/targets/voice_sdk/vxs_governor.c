@@ -1,4 +1,37 @@
 #include "vxs_internal.h"
+#include "vxs_budget.h"
+
+/* v11.0: couple the @budget(cycles, temp_cap) contract to the PID governor.
+ * The governor's frequency scale maps onto a degraded budget tier:
+ *   scale >= 0.90  -> tier 0 (full accuracy)
+ *   0.50 <= scale < 0.90 -> tier 1 (reduced)
+ *   scale < 0.50   -> tier 2 (critical, fail-closed)
+ * A temperature at or above the budget's cap forces the critical tier. */
+int vxs_governor_budget(vxs_budget_t *budget,
+                        const vxs_thermal_decision_t *decision,
+                        double temp_c) {
+    if (!budget || !decision) return -1;
+    double scale = (double)decision->frequency_scale;
+    uint8_t tier = 0;
+    if (scale < 0.50) tier = 2;
+    else if (scale < 0.90) tier = 1;
+    if (temp_c >= (double)budget->temp_cap_c) tier = 2;
+    budget->degraded = tier;
+    budget->fail_closed = tier == 2 ? 1u : 0u;
+    /* The scaled frequency budget is consumed proportionally to the tier.
+     *
+     * LOCAL PATCH (vinext-voice, checked by scripts/host_test_voice_sdk.sh):
+     * upstream v11.0 casts the *fraction* to uint64_t before multiplying, so
+     * `0.25 * scale + 0.125` becomes 0 for every scale (0.375 -> 0) and the
+     * budget is always empty — every vxs_budget_reserve() then fails closed.
+     * Multiplying in double first keeps the documented behaviour (a cool
+     * governor leaves 37.5% of the envelope) and matches the comment above. */
+    budget->remaining = (uint64_t)((double)budget->budget_cycles *
+                                   (0.25 * scale + 0.125));
+    if (budget->remaining > budget->budget_cycles)
+        budget->remaining = budget->budget_cycles;
+    return tier == 2 ? -1 : 0;
+}
 
 static vxs_thermal_decision_t conservative_decision(void) {
     vxs_thermal_decision_t d;

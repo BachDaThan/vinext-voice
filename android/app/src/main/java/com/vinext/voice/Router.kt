@@ -29,11 +29,20 @@ object Router {
 
     // Quality prior used only as a tie-break after the score.
     private val ENGINE_RANK = mapOf(
-        "vieneu-turbo" to 0,
+        "vizipvoice" to 0,
         "kokoro" to 1,
-        "vieneu-nano" to 2,
+        "piper-vi" to 2,
     )
     private const val ENGINE_RANK_DEFAULT = 9
+
+    /**
+     * A voice belongs to its engine *and* to the fast engine it names: the 33
+     * Vietnamese voices are rendered by ViZipVoice and can also be spoken by
+     * Piper-Vi (`fast_engine`), so `engine = "piper-vi"` must find them rather
+     * than return nothing. Mirrors `_engine_matches` in router/router.py.
+     */
+    fun engineMatches(entry: JSONObject, engine: String): Boolean =
+        entry.optString("engine") == engine || entry.optString("fast_engine") == engine
 
     /** Lowercase and strip Vietnamese diacritics so "Bắc" == "Bac" == "bac".
      *  `đ` (U+0111) has no canonical decomposition and is mapped explicitly. */
@@ -71,7 +80,7 @@ object Router {
         prefer: List<String>,
     ): Double? {
         if (!langMatches(lang, entry.optString("lang", ""))) return null
-        if (engine != null && entry.optString("engine") != engine) return null
+        if (engine != null && !engineMatches(entry, engine)) return null
 
         var s = 0.0
         if (gender != null && !entry.isNull("gender") &&

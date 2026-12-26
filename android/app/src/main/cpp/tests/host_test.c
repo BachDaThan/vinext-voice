@@ -4,6 +4,10 @@
  * thermal governor PID, streaming FX block-invariance, STFT tone-color
  * identity at strength 0, and UTF-8 validation. Exit 0 = all pass. */
 #include "../targets/voice_sdk/vinext_voice_sdk.h"
+#include "../targets/voice_sdk/vxs_gate.h"
+#include "../targets/voice_sdk/vxs_budget.h"
+#include "../core/vericode_cert.h"
+#include "../core/vericode.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -133,6 +137,70 @@ int main(void) {
         char out[64]; size_t ol = 0;
         CHECK(vxs_normalize_vietnamese(ok, strlen(ok), out, sizeof(out), &ol) == 0, "utf8 vn ok");
         CHECK(vxs_normalize_vietnamese(bad, sizeof(bad), out, sizeof(out), &ol) != 0, "utf8 garbage rejected");
+    }
+
+    /* 7. v11.0 single gate: accepted / rejected accounting is fail-closed. */
+    {
+        vxs_gate_stats_t stats;
+        vxs_gate_stats_init(&stats);
+        char buf[8] = {0};
+        CHECK(vxs_gate_enter(buf, sizeof(buf), 7u, 7u, &stats) == 0, "gate accepts a live buffer");
+        CHECK(vxs_gate_enter(NULL, 8u, 7u, 7u, &stats) != 0, "gate rejects a null pointer");
+        CHECK(vxs_gate_enter(buf, 0u, 7u, 7u, &stats) != 0, "gate rejects a zero length");
+        CHECK(vxs_gate_enter(buf, 8u, 6u, 7u, &stats) != 0, "gate rejects a stale epoch");
+        CHECK(stats.accepted == 1 && stats.rejected == 3, "gate statistics count every outcome");
+
+        uint8_t arena[64] = {0};
+        vn_genspan_t span = vn_genspan_pack(8u, 16u, 3u);
+        stats.accepted = stats.rejected = 0;
+        CHECK(vxs_gate_enter_span(arena, span, 3u, &stats) == arena + 8, "span gate returns the live pointer");
+        CHECK(vxs_gate_enter_span(arena, span, 4u, &stats) == NULL, "span gate rejects a recycled generation");
+        CHECK(stats.accepted == 1 && stats.rejected == 1, "span gate statistics");
+    }
+
+    /* 8. v11.0 @budget tier coupling stays inside the declared envelope. */
+    {
+        VXS_BUDGET_DECLARE(budget, 100000u, 45u);
+        vxs_thermal_decision_t cool;
+        memset(&cool, 0, sizeof(cool));
+        cool.frequency_scale = 1.0f;
+        CHECK(vxs_governor_budget(&budget, &cool, 35.0) == 0, "budget allowed when cool");
+        CHECK(vxs_budget_degraded(&budget) == 0, "budget keeps full accuracy when cool");
+        CHECK(vxs_budget_reserve(&budget, 1000u) == 0, "budget reserves when cool");
+        vxs_thermal_decision_t hot = cool;
+        hot.frequency_scale = 0.4f;
+        CHECK(vxs_governor_budget(&budget, &hot, 35.0) == -1, "budget fails closed at low frequency scale");
+        CHECK(vxs_budget_fail_closed(&budget) == 1, "budget marks fail-closed");
+        VXS_BUDGET_DECLARE(over, 100000u, 40u);
+        CHECK(vxs_governor_budget(&over, &cool, 41.0) == -1, "budget fails closed above the thermal cap");
+    }
+
+    /* 9. v11.0 VeriCode certificate: .vndelta patches are signed and verified. */
+    {
+        static uint8_t seed[48];
+        static slh_pk_t pk;
+        static slh_sk_t sk;
+        for (int i = 0; i < 48; i++) seed[i] = (uint8_t)(0x11 * (i + 1));
+        slh_keygen(seed, &pk, &sk);
+
+        static const char payload_text[] = "{\"dictionary\":{\"AI\":\"ây ai\"}}";
+        static uint8_t cert[VC_CERT_HEADER_BYTES + VC_CERT_MAX_PROOF + SLH_SIG_BYTES];
+        static const char proof[] = "unsat-core: none";
+        size_t cert_len = vc_cert_build((const uint8_t *)payload_text, sizeof(payload_text) - 1,
+                                        VC_PROVED, (const uint8_t *)proof, sizeof(proof) - 1,
+                                        &sk, cert, sizeof(cert));
+        CHECK(cert_len > VC_CERT_HEADER_BYTES, "certificate built");
+        CHECK(vc_cert_verify((const uint8_t *)payload_text, sizeof(payload_text) - 1,
+                             cert, cert_len, &pk) == 1, "certificate verifies");
+        /* A single flipped payload byte must be rejected (fail-closed). */
+        char tampered[sizeof(payload_text)];
+        memcpy(tampered, payload_text, sizeof(payload_text));
+        tampered[3] ^= 0x01;
+        CHECK(vc_cert_verify((const uint8_t *)tampered, sizeof(payload_text) - 1,
+                             cert, cert_len, &pk) != 1, "tampered payload rejected");
+        /* A truncated certificate must not verify either. */
+        CHECK(vc_cert_verify((const uint8_t *)payload_text, sizeof(payload_text) - 1,
+                             cert, VC_CERT_HEADER_BYTES, &pk) != 1, "truncated certificate rejected");
     }
 
     printf(failures ? "HOST TEST: %d FAILURES\n" : "HOST TEST: ALL PASS\n", failures);

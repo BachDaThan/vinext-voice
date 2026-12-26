@@ -1,76 +1,56 @@
 #!/usr/bin/env python3
-"""Synthesize Vietnamese speech with VieNeu (real SDK API, offline after download).
+"""Vietnamese TTS via the Non-Autoregressive pair (ViZipVoice / Piper-Vi).
 
-Flow: registry lookup -> text normalization + sentence-aware chunking
-(scripts/vi_text.py, ~240 chars/call limit) -> vieneu.Vieneu.infer() per chunk
--> join with 0.30 s silence -> save WAV.
+Flow: registry lookup -> text normalization (scripts/vi_text.py) -> sentence
+chunking -> engine -> join with 0.30 s silence -> audio QC -> WAV.
+
+Engines
+-------
+vizipvoice : ViZipVoice, flow-matching NAR, 24 kHz, 30 presets + 3–8 s clone.
+piper-vi   : Piper VITS, 22.05 kHz, one pass, ~100 ms/sentence.
+
+The retired ``vieneu-turbo``/``vieneu-nano`` engine ids are still accepted as
+aliases (``--engine turbo|nano``) so old scripts keep working.
 
 Examples
 --------
     python scripts/synth_vi.py --list-voices
     python scripts/synth_vi.py --text "Xin chào Việt Nam!" --out outputs/hello.wav
-    python scripts/synth_vi.py --file book.txt --voice "Ngọc Linh" --engine nano
-    # voice may be a registry id or a bare engine voice name:
-    python scripts/synth_vi.py --text "Chào bạn." --voice "vieneu-turbo:Trúc Ly"
+    python scripts/synth_vi.py --file book.txt --voice "Ngọc Linh"
+    python scripts/synth_vi.py --text "Chào bạn." --engine piper-vi
+    python scripts/synth_vi.py --text "Chào bạn." --clone refs/me.wav \\
+        --clone-text "Đây là giọng của tôi."
+    # legacy ids still resolve:
+    python scripts/synth_vi.py --text "Chào." --voice "vieneu-turbo:Trúc Ly"
 """
 
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
+
+import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from scripts.vi_text import (  # noqa: E402
-    chunk_text,
-    expand_pronunciation,
-    prepare_text,
-)
 from scripts.audio_qc import render_with_qc  # noqa: E402
+from scripts.tts_engines import (  # noqa: E402
+    EngineUnavailable,
+    find_voice,
+    load_registry,
+    open_piper,
+    open_vizipvoice,
+    preset_for,
+)
+from scripts.vi_text import chunk_text, find_pitfalls, prepare_text  # noqa: E402
 
-REGISTRY_PATH = REPO / "voices" / "registry.json"
 SILENCE_SECONDS = 0.30
-
-
-def load_registry() -> Dict[str, Any]:
-    with open(REGISTRY_PATH, encoding="utf-8") as fh:
-        return json.load(fh)
-
-
-def resolve_voice(registry: Dict[str, Any], engine_key: str, voice_arg: Optional[str]):
-    """Return (engine_registry_key, voice_name, sample_rate).
-
-    ``voice_arg`` may be a registry id ('vieneu-turbo:Trúc Ly'), a bare name
-    that exists in the registry for this engine, or None (engine default).
-    A name unknown to the registry is passed through unchanged — the engine's
-    own validation is the final authority and errors loudly.
-    """
-    engine_meta = registry["engines"][engine_key]
-    sr = int(engine_meta["sample_rate"])
-    if voice_arg is None:
-        return engine_key, engine_meta["default_voice"], sr
-    if ":" in voice_arg:
-        for entry in registry["voices"]:
-            if entry["id"] == voice_arg:
-                if entry["engine"] != engine_key:
-                    raise SystemExit(
-                        f"error: voice {voice_arg!r} belongs to engine "
-                        f"{entry['engine']!r}, not {engine_key!r}"
-                    )
-                return engine_key, entry["voice"], sr
-        raise SystemExit(
-            f"error: unknown voice id {voice_arg!r} (see --list-voices)"
-        )
-    # Bare name: must belong to this engine if present in the registry.
-    for entry in registry["voices"]:
-        if entry["engine"] == engine_key and entry["voice"] == voice_arg:
-            return engine_key, entry["voice"], sr
-    return engine_key, voice_arg, sr
+ENGINES = ("vizipvoice", "piper-vi")
+ALIASES = {"turbo": "vizipvoice", "nano": "piper-vi"}
 
 
 def read_text(args: argparse.Namespace) -> str:
@@ -78,102 +58,121 @@ def read_text(args: argparse.Namespace) -> str:
         return args.text
     if args.file is not None:
         return Path(args.file).read_text(encoding="utf-8")
-    raise SystemExit("error: provide --text or --file (or use --list-voices)")
+    raise SystemExit("error: provide --text or --file")
 
 
-def synthesize(text: str, voice: str, mode: str, out_path: Path, limit: int) -> None:
-    # Emoji/kaomoji pre-pass (disaster 1): map expressive emoji to acting
-    # tags, strip decoration; an emoji-only passage skips SAFELY here --
-    # before the heavy vientue import -- with no model call and no file.
-    text, speakable = prepare_text(text)
+def join_pieces(pieces: List[np.ndarray], sr: int, pause: float = SILENCE_SECONDS) -> np.ndarray:
+    if not pieces:
+        return np.zeros(0, dtype=np.float32)
+    gap = np.zeros(int(round(pause * sr)), dtype=np.float32)
+    out: List[np.ndarray] = []
+    for i, piece in enumerate(pieces):
+        if i:
+            out.append(gap)
+        out.append(np.asarray(piece, dtype=np.float32).reshape(-1))
+    return np.concatenate(out)
+
+
+def synthesize_chunks(text: str, engine_id: str, voice: Optional[str],
+                      limit: int, steps: int, speed: float,
+                      clone_wav: Optional[Path] = None,
+                      clone_text: Optional[str] = None):
+    """Return (pcm float32, sample_rate, resolved voice label)."""
+    registry = load_registry()
+    cleaned, speakable = prepare_text(text)
     if not speakable:
-        print(
-            "skip: nothing speakable after emoji/kaomoji filter "
-            "-- no model call, no audio written",
-            file=sys.stderr,
-        )
-        return
-
-    import numpy as np
-
-    from vieneu import Vieneu  # lazy: heavy import, only needed when synthesizing
-
-    text = expand_pronunciation(text)  # HP -> "hát pê" ... before G2P
-    chunks = chunk_text(text, limit=limit)
+        raise SystemExit("error: nothing speakable after normalization")
+    chunks = [c for c in chunk_text(cleaned, limit) if c.strip()]
     if not chunks:
-        raise SystemExit("error: empty text after normalization")
+        raise SystemExit("error: nothing speakable after normalization")
 
-    engine = Vieneu(mode=mode)
-    try:
-        sample_rate = 48000 if mode == "v3turbo" else 24000
-        silence = np.zeros(int(SILENCE_SECONDS * sample_rate), dtype=np.float32)
-        pieces: List[Any] = []
-        started = time.time()
-        for i, chunk in enumerate(chunks):
-            audio = np.asarray(engine.infer(text=chunk, voice=voice))
-            pieces.append(audio)
-            if i < len(chunks) - 1:
-                pieces.append(silence)
-            print(f"  chunk {i + 1}/{len(chunks)} ({len(chunk)} chars) ok")
-        joined = np.concatenate(pieces)
-        # Audio QC: clip self-heal (one -1 dBFS retry), then warn loudly on
-        # remaining defects instead of shipping a broken file silently.
-        import sys as _sys
-        _qc_in = np.asarray(joined, dtype=np.float64)
-        _healed, _rep = render_with_qc(
-            lambda: _qc_in, sample_rate, expected_chars=len(text),
-        )
-        if not _rep.ok:
-            print(f"WARNING audio QC: {_rep}", file=_sys.stderr)
-        elif _rep.metrics.get("attempts", 1) > 1:
-            print(f"  audio QC self-heal: {_rep}")
-        joined = np.asarray(_healed, dtype=joined.dtype)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        engine.save(joined, str(out_path))
-        elapsed = time.time() - started
-        print(
-            f"wrote {out_path}  [{mode}, voice={voice!r}, "
-            f"{len(joined) / sample_rate:.1f} s audio, {elapsed:.1f} s compute]"
-        )
-    finally:
-        engine.close()
+    if engine_id == "piper-vi":
+        piper = open_piper()
+        pieces = [piper.synthesize(c, speed=speed) for c in chunks]
+        return join_pieces(pieces, piper.sample_rate), piper.sample_rate, "vais1000"
+
+    vox = open_vizipvoice(steps=steps)
+    entry = find_voice(registry, voice, "vizipvoice")
+    prompt = preset_for(vox, entry, clone_wav, clone_text)
+    pieces = [vox.synthesize(c, prompt, speed=speed) for c in chunks]
+    return join_pieces(pieces, 24000), 24000, f"{entry['name']} ({prompt.name})"
+
+
+def synthesize(text: str, engine: str = "vizipvoice", voice: Optional[str] = None,
+               out: Path = Path("outputs/vi.wav"), limit: int = 240,
+               steps: int = 8, speed: float = 1.0,
+               clone_wav: Optional[Path] = None,
+               clone_text: Optional[str] = None) -> bytes:
+    """Render [text] to [out] and return the WAV bytes (used by smoke tests)."""
+    engine_id = ALIASES.get(engine, engine)
+    if engine_id not in ENGINES:
+        raise SystemExit(f"error: engine must be one of {ENGINES} (or turbo/nano)")
+    started = time.time()
+    joined, sr, label = synthesize_chunks(text, engine_id, voice, limit, steps, speed,
+                                          clone_wav, clone_text)
+
+    # The QC pass heals clicks/clipping instead of shipping a broken file.
+    healed, report = render_with_qc(lambda: np.asarray(joined, dtype=np.float64),
+                                    sr, expected_chars=len(text))
+    if not report.ok:
+        print(f"WARNING audio QC: {report}", file=sys.stderr)
+    elif report.metrics.get("attempts", 1) > 1:
+        print(f"  audio QC self-heal: {report}")
+    from scripts.vizipvoice_engine import write_wav
+
+    out = Path(out)
+    write_wav(out, np.asarray(healed, dtype=np.float32), sr)
+    print(f"wrote {out}  [{engine_id}, voice={label!r}, "
+          f"{len(healed) / sr:.1f} s audio, {time.time() - started:.1f} s compute]")
+    return out.read_bytes()
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Vietnamese TTS via VieNeu")
+    parser = argparse.ArgumentParser(description="Vietnamese TTS (ViZipVoice / Piper-Vi)")
     src = parser.add_mutually_exclusive_group(required=False)
     src.add_argument("--text", help="text to synthesize")
     src.add_argument("--file", help="UTF-8 text file to synthesize")
     parser.add_argument("--voice", default=None,
-                        help="registry id or engine voice name (default: engine default)")
-    parser.add_argument("--engine", choices=["turbo", "nano"], default="turbo",
-                        help="turbo = 48 kHz quality (default); nano = 24 kHz weak-CPU")
-    parser.add_argument("--limit", type=int, default=240,
-                        help="max chars per engine call (default 240, VieNeu ~250 limit)")
+                        help="registry id, voice key, display name, or legacy alias")
+    parser.add_argument("--engine", default="vizipvoice",
+                        choices=[*ENGINES, *ALIASES],
+                        help="vizipvoice = quality+clone (default); piper-vi = fastest")
+    parser.add_argument("--steps", type=int, default=8,
+                        help="flow-matching steps for vizipvoice (4 = fastest, 8 = default)")
+    parser.add_argument("--speed", type=float, default=1.0, help="speaking rate (1.0 = normal)")
+    parser.add_argument("--limit", type=int, default=240, help="max chars per engine call")
+    parser.add_argument("--clone", default=None, help="3-8 s reference clip to clone")
+    parser.add_argument("--clone-text", default=None,
+                        help="transcript of the clone clip (defaults to the .txt sidecar)")
     parser.add_argument("--out", default="outputs/vi.wav", help="output WAV path")
     parser.add_argument("--list-voices", action="store_true",
                         help="list Vietnamese voices from the registry and exit")
     args = parser.parse_args(argv)
 
-    registry = load_registry()
-    engine_key = "vieneu-turbo" if args.engine == "turbo" else "vieneu-nano"
-
+    engine_id = ALIASES.get(args.engine, args.engine)
     if args.list_voices:
+        registry = load_registry()
         for entry in registry["voices"]:
-            if entry["engine"] == engine_key:
-                extra = " ".join(
-                    f"{k}={entry[k]}"
-                    for k in ("region", "style", "gender")
-                    if entry.get(k)
-                )
-                feat = f" featured={entry['featured']}" if entry.get("featured") else ""
-                print(f"{entry['id']:34s} {extra:36s}{feat}")
+            if entry["engine"] != engine_id:
+                continue
+            extra = " ".join(f"{k}={entry[k]}" for k in ("region", "style", "gender")
+                             if entry.get(k))
+            feat = f" featured={entry['featured']}" if entry.get("featured") else ""
+            print(f"{entry['id']:30s} {extra:38s} clone=yes{feat}")
+        if engine_id == "piper-vi":
+            print("piper-vi has one MIT voice (vais1000) used as the fast path "
+                  "for every Vietnamese voice.")
         return 0
 
-    _, voice_name, _ = resolve_voice(registry, engine_key, args.voice)
     text = read_text(args)
-    print(f"engine={engine_key} voice={voice_name!r}")
-    synthesize(text, voice_name, f"v3{args.engine}", Path(args.out), args.limit)
+    for warning in find_pitfalls(text):
+        print(f"warning: {warning}", file=sys.stderr)
+    try:
+        synthesize(text, engine_id, args.voice, Path(args.out), args.limit,
+                   args.steps, args.speed,
+                   Path(args.clone) if args.clone else None, args.clone_text)
+    except EngineUnavailable as exc:
+        raise SystemExit(f"error: {exc}") from exc
     return 0
 
 

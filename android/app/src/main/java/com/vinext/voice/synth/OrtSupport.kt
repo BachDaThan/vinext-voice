@@ -77,6 +77,9 @@ internal object OrtSupport {
          */
         fun terminateActive() = gate.terminateNow()
 
+        /** Graph input names, so an engine can adapt to two piper builds. */
+        fun hasInput(name: String): Boolean = delegate.inputNames.contains(name)
+
         @Synchronized
         override fun close() {
             if (closed) return

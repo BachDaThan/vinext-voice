@@ -67,9 +67,9 @@ class DeviceState(context: Context) {
     private fun policyThreads(): Int =
         if (mode == EngineMode.BATTERY_SAVER) 1 else AdaptiveThreading.threadsFor(policyState())
 
-    /** Nano policy before the governor narrows it (see [AdaptiveThreading.nanoThreadsFor]). */
-    private fun nanoPolicyThreads(): Int =
-        if (mode == EngineMode.BATTERY_SAVER) 1 else AdaptiveThreading.nanoThreadsFor(policyState())
+    /** Fast-engine policy before the governor narrows it (see [AdaptiveThreading.fastThreadsFor]). */
+    private fun fastPolicyThreads(): Int =
+        if (mode == EngineMode.BATTERY_SAVER) 1 else AdaptiveThreading.fastThreadsFor(policyState())
 
     /**
      * Re-evaluated for each model load/render; ORT thread pools are fixed
@@ -85,13 +85,13 @@ class DeviceState(context: Context) {
         }
 
     /**
-     * Threads for vieneu-nano sessions: the 2-prime-core cap on 8-core
-     * big.LITTLE phones (see [AdaptiveThreading.nanoThreadsFor]), with
+     * Threads for piper-vi sessions: the 2-prime-core cap on 8-core
+     * big.LITTLE phones (see [AdaptiveThreading.fastThreadsFor]), with
      * the same governor narrowing as [cpuThreads].
      */
-    val nanoThreads: Int
+    val fastThreads: Int
         get() {
-            val base = nanoPolicyThreads()
+            val base = fastPolicyThreads()
             val decision = governorDecision() ?: return base
             return GovernorPolicy.effectiveThreads(base, decision.threads, decision.throttled)
         }

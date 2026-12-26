@@ -145,19 +145,19 @@ class TestPickVoice(unittest.TestCase):
         self.assertEqual(scores, sorted(scores, reverse=True))
 
     def test_engine_rank_breaks_score_ties(self):
-        # Equal evidence: the quality engine (turbo) must beat nano, regardless
-        # of id order.
+        # Equal evidence: the quality engine (ViZipVoice) must beat the fast one
+        # (Piper-Vi), regardless of id order.
         reg = {
             "schema": "vinext-voice.registry/1",
             "engines": {},
             "defaults": {},
             "voices": [
-                _entry("vieneu-nano:AAA", "vieneu-nano", "vi", "female"),
-                _entry("vieneu-turbo:ZZZ", "vieneu-turbo", "vi", "female"),
+                _entry("piper-vi:AAA", "piper-vi", "vi", "female"),
+                _entry("vizipvoice:ZZZ", "vizipvoice", "vi", "female"),
             ],
         }
         picked = pick_voice(reg, lang="vi", gender="female")
-        self.assertEqual(picked["id"], "vieneu-turbo:ZZZ")
+        self.assertEqual(picked["id"], "vizipvoice:ZZZ")
 
     def test_default_fallback_when_lang_missing_from_pool(self):
         # Registry whose voices lack 'vi' entirely but defaults point at a voice

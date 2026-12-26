@@ -23,9 +23,9 @@ object AdaptiveThreading {
     }
 
     /**
-     * Thread budget for vieneu-nano specifically.
+     * Thread budget for piper-vi specifically.
      *
-     * Nano's four small graphs gain nothing from more than two intra-op
+     * Piper-Vi's single small VITS graph gains nothing from more than two intra-op
      * threads on a big.LITTLE phone: with the generic cores/2 budget
      * (4 threads on an 8-core Snapdragon 730 = 2xCortex-A76 + 6xA55)
      * ONNX Runtime workers spill onto the little cores and every
@@ -35,7 +35,7 @@ object AdaptiveThreading {
      * Devices below 8 cores keep the generic budget; weak/hot/
      * power-save states still collapse to one thread via [threadsFor].
      */
-    fun nanoThreadsFor(state: State): Int {
+    fun fastThreadsFor(state: State): Int {
         val base = threadsFor(state)
         val cap = if (state.cores >= 8) 2 else Int.MAX_VALUE
         return minOf(base, cap).coerceAtLeast(1)

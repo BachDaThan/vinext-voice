@@ -21,7 +21,33 @@ class VoiceRegistryTest {
     fun schemaAndCount() {
         // fromJson() itself enforces the schema (throws on mismatch) — the
         // assertions here pin the rest of the shape.
-        assertEquals(90, registry.voices.size)
+        // 54 Kokoro + 33 ViZipVoice = 87. There is no third engine: the two
+        // VieNeu engines of 10.x are gone, their ids survive as aliases.
+        assertEquals(87, registry.voices.size)
+        assertEquals(54, registry.voices.count { it.engine == "kokoro" })
+        assertEquals(33, registry.voices.count { it.engine == "vizipvoice" })
+    }
+
+    @Test
+    fun theCloneFieldsAreWired() {
+        val zip = registry.voices.filter { it.engine == "vizipvoice" }
+        assertTrue("every ViZipVoice voice clones", zip.all { it.clone })
+        assertTrue("every ViZipVoice voice has a preset",
+            zip.all { it.presetIndex != null && it.presetIndex!! in 0..29 })
+        assertEquals("30 prompts serve 33 voices", 30, zip.map { it.presetIndex }.toSet().size)
+        assertTrue("Piper-Vi is the speed alternative", zip.all { it.fastEngine == "piper-vi" })
+    }
+
+    @Test
+    fun theRetiredIdsStillResolve() {
+        val aliases = registry.voices.flatMap { it.aliases }
+        assertEquals("36 legacy ids", 36, aliases.size)
+        assertTrue(aliases.all { it.startsWith("vieneu-") })
+        for (alias in aliases) {
+            val owner = registry.voices.firstOrNull { alias in it.aliases }
+            assertNotNull("$alias has an owner", owner)
+            assertTrue("$alias belongs to a ViZipVoice voice", owner!!.engine == "vizipvoice")
+        }
     }
 
     @Test
@@ -43,7 +69,7 @@ class VoiceRegistryTest {
     @Test
     fun enums() {
         val engines = registry.voices.map { it.engine }.toSet()
-        assertEquals(setOf("vieneu-turbo", "vieneu-nano", "kokoro"), engines)
+        assertEquals(setOf("vizipvoice", "piper-vi", "kokoro"), engines)
         assertTrue(registry.voices.all { it.gender in setOf("male", "female") })
         assertTrue(registry.voices.all { it.license.isNotBlank() })
         assertTrue(registry.voices.all { it.lang.isNotBlank() })

@@ -8,28 +8,30 @@ cách apps dùng Google TTS. `android.intent.action.TTS_SERVICE` +
 
 | Thành phần | Trạng thái |
 | --- | --- |
-| VieNeu Turbo: tiếng Việt 48 kHz, 25 giọng gốc + 582 biến tấu (tải khoảng 210 MB) | ✅ so với SDK Python trên trọng số thật (job CI `model`) |
-| VieNeu Nano: tiếng Việt 24 kHz, 11 giọng gốc + 262 biến tấu | ✅ như trên |
+| ViZipVoice: tiếng Việt 24 kHz, 33 giọng gốc + 844 biến tấu + clone 3–8 s (khoảng 183 MB gồm vocoder) | ✅ kiến trúc + front-end có test; parity trên trọng số thật chờ job CI `model` |
+| Piper-Vi: tiếng Việt 22,05 kHz, VITS một lượt (khoảng 63 MB) | ✅ như trên |
 | Kokoro: 8 ngôn ngữ, 24 kHz, 54 giọng gốc + 156 biến tấu (khoảng 205 MB) | ✅ như trên |
 | Chế độ Tự động / Chất lượng / Nhanh / Tiết kiệm pin + quick-mode trên màn chính | ✅ xem dưới |
 | Material 3 DayNight và TTFA đo từ PCM đầu tiên | ✅ giao diện và phép đo; chưa có chuẩn latency trên máy thật |
 | Adaptive CPU threading và idle cache cleanup | ✅ chính sách/test; chưa đo nhiệt, pin trên máy thật |
 | Đọc số, ngày, giờ, tiền, đơn vị, viết tắt | ✅ tiếng Việt so với sea-g2p; ngôn ngữ khác nằm trong G2P của ngôn ngữ đó |
-| Danh sách 1090 giọng: tìm không dấu, chip lọc, vùng / phong cách / gói | ✅ xem dưới |
+| Danh sách 1087 giọng: tìm không dấu, chip lọc, vùng / phong cách / gói | ✅ xem dưới |
 | Đọc khi tắt màn hình | ✅ trên máy ảo Android 14 và 15; máy thật chưa thử |
 | Router, chunker, G2P tiếng Việt | ✅ parity với Python |
 | Tốc độ và RAM trên điện thoại thật | ❓ chưa đo |
 
 ## Chế độ
 
-* **Chất lượng**: luôn Turbo. **Nhanh**: luôn Nano, 8 bước.
+* **Chất lượng**: luôn ViZipVoice (8 bước flow matching; máy chậm còn 4 bước).
+  **Nhanh**: luôn Piper-Vi (VITS một lượt).
 * **Balanced** trên màn chính tương ứng **Tự động**. **High Speed** tương ứng
-  **Nhanh**. **Battery Saver** là lựa chọn mới: ưu tiên Nano và một luồng CPU
-  (vẫn giữ fallback engine cũ nếu Nano chưa tải).
+  **Nhanh**. **Battery Saver** là lựa chọn mới: ưu tiên Piper-Vi và một luồng CPU
+  (vẫn giữ fallback ViZipVoice nếu Piper-Vi chưa tải).
   Ba nút nhanh ghi cùng preference với Setup; các chế độ cũ vẫn còn đó.
-* **Tự động**: Turbo; chuyển sang Nano khi pin dưới 20%, pin nóng từ 39°C
-  (nguội dưới 37°C mới quay lại Turbo), bật tiết kiệm pin, máy yếu (32-bit, dưới
-  6 nhân, RAM dưới khoảng 4 GB) hoặc hai đoạn liên tiếp tạo chậm hơn tốc độ đọc. Nano vẫn chậm thì giảm còn 8 bước.
+* **Tự động**: ViZipVoice; chuyển sang Piper-Vi khi pin dưới 20%, pin nóng từ 39°C
+  (nguội dưới 37°C mới quay lại ViZipVoice), bật tiết kiệm pin, máy yếu (32-bit,
+  dưới 6 nhân, RAM dưới khoảng 4 GB) hoặc hai đoạn liên tiếp tạo chậm hơn tốc độ
+  đọc. ViZipVoice vẫn chậm thì giảm 8 bước xuống 4 bước.
 * Threading được tính lại khi nạp/render: máy mạnh dùng tối đa một nửa số nhân
   (tối đa 4), còn pin yếu, tiết kiệm pin, nóng hoặc máy yếu dùng 1. ORT không
   đổi thread pool giữa chừng; session cũ chỉ được thay khi không còn render.
@@ -39,13 +41,13 @@ cách apps dùng Google TTS. `android.intent.action.TTS_SERVICE` +
 ## Một câu đi qua đâu
 
 `VinextVoiceService` → `SpeechEngine` → cắt đoạn (`SpeechPlan` cho tiếng Việt,
-`IntlPlan` cho Kokoro) → G2P → `TurboSynthesizer` / `NanoSynthesizer` /
-`KokoroSynthesizer` → `VoiceDsp` → PCM. Hai đoạn kế tiếp được tạo sẵn trong lúc
-đang phát (giới hạn lookahead, không preload cả chương); Turbo phát ngay từ những
-khung đầu của đoạn, còn Nano/Kokoro emit PCM theo lát 100 ms sau khi decoder trả
-về. Đoạn đã đọc nằm trong cache LRU 64 MB; sau 30 giây im lặng, cache được trim
+`IntlPlan` cho Kokoro) → G2P → `OrtZipVoiceSynthesizer` / `OrtPiperSynthesizer`
+/ `KokoroSynthesizer` → `VoiceDsp` → PCM. Hai đoạn kế tiếp được tạo sẵn trong lúc
+đang phát (giới hạn lookahead, không preload cả chương); ViZipVoice phát ngay từ
+những khung đầu của đoạn, còn Piper-Vi/Kokoro emit PCM theo lát 100 ms sau khi
+decoder trả về. Đoạn đã đọc nằm trong cache LRU 64 MB; sau 30 giây im lặng, cache được trim
 và các model không có pin service hoặc lease preview được đóng, trong khi một
-render đang chạy vẫn được bảo vệ. Service giữ Nano sau lần nạp đầu để đổi giọng
+render đang chạy vẫn được bảo vệ. Service giữ Piper-Vi sau lần nạp đầu để đổi giọng
 không reload. Màn preview giữ tối đa một engine được chọn thực tế sau fallback, không tải trước model;
 callback báo engine cuối cùng nên một voice pack Turbo fallback sang Nano sẽ giữ Nano,
 không giữ engine Turbo chưa có. Lease được release khi Activity đóng và idle policy
@@ -177,13 +179,15 @@ gradle -p android testPlainDebugUnitTest
   preview retention và owner lease, engine thực tế sau fallback của gói Turbo,
   log phase load/render/DSP/first-PCM, xóa gói khi đang đọc, mở lại app, gói giọng, máy chậm.
 * `SpeechModelTest` — PCM được emit theo lát không mất mẫu và tôn trọng cancellation.
-* `TurboSynthesizerTest`, `KokoroSynthesizerTest`, `TimeStretchTest`,
+* `ZipVoiceFrontEndTest`, `PiperConfigTest`, `KokoroSynthesizerTest`, `TimeStretchTest`,
   `IntlPlanTest` — mạng giả: phát từng phần, dừng, đọc lại câu ngắn bị thừa từ.
 * `EnglishG2pTest`, `AsianG2pTest`, `RuleG2pTest`, `IntlG2pFuzzTest` — phiên âm;
   bài cuối trộn chữ ngẫu nhiên để chắc là không văn bản nào làm engine dừng.
-* `{Nano,Turbo,Kokoro}ModelParityTest` — trọng số thật; chỉ chạy khi có
-  `VINEXT_MODEL_DIR` (`python scripts/turbo_reference.py DIR`…), tự chạy trong job
-  CI `model`. Cũng kiểm tra danh sách file, kích thước và SHA-256 khi tải.
+* `{Kokoro}ModelParityTest` — trọng số thật; chỉ chạy khi có `VINEXT_MODEL_DIR`,
+  tự chạy trong job CI `model`. `EnginePinsTest` kiểm tra danh sách file, kích
+  thước và SHA-256 của cả ba engine; `OtaContentUpdaterTest` kiểm tra cập nhật
+  Data-Only OTA (bad JSON, SHA sai, seed vượt SAFE_DSP_LIMITS, file `.so`/`.dex`,
+  rollback).
 * `ModelStoreTest` — **disaster #2** (xóa gói DURING playback: delete khóa
   đến `release()` cuối, không bao giờ giật file khỏi phiên đang phát) +
   **disaster #4 Kotlin** (LicenseGuard chặn CC-BY-NC trước khi ghi disk) +
@@ -192,7 +196,7 @@ gradle -p android testPlainDebugUnitTest
 * `AdaptiveThreadingTest` — giới hạn CPU theo phần cứng/pin/nhiệt; `SpeechEngineTest`
   cũng kiểm tra TTFA bằng clock giả và reload thread giữa hai render.
 * `SpeechFxTest` — tham số `fx`, cache khi đổi hiệu ứng, 1090 giọng thay phiên.
-* `BlackSwanTest` — tìm trên 1090 giọng, tải và xóa gói dồn dập trong khi đọc và khi
+* `BlackSwanTest` — tìm trên 1087 giọng, tải và xóa gói dồn dập trong khi đọc và khi
   bộ đếm 30 giây đang chạy, cập nhật gói cũ, 1000 seed với tín hiệu bất thường.
 * `OrtBackendTest` — **disaster #3** (thiếu NNAPI/NPU → probe trả `false`,
   không ném lỗi; select(): NNAPI > CPU, `forceCpu` thắng tất cả) và thứ tự
@@ -201,22 +205,24 @@ gradle -p android testPlainDebugUnitTest
 * `PronunciationVectorsTest` + `LangSegVectorsTest` — Kotlin == Python trên
   vectors sinh từ `gen_android_assets.py` (pronunciation + code-switch).
 
-Sinh lại vectors/asset: `python3 scripts/gen_android_assets.py` (cần sea-g2p) và
-`python3 scripts/gen_nano_assets.py`, `gen_turbo_assets.py` (cần vieneu).
+Sinh lại vectors/asset: `python3 scripts/gen_android_assets.py` (cần sea-g2p),
+`python3 scripts/gen_android_assets.py --router-vectors` (chỉ router, sau khi đổi
+registry), `python3 scripts/gen_registry.py`, `python3 scripts/gen_packs.py`,
+`python3 scripts/gen_ota_manifest.py` (manifest của Data-Only OTA).
 
 ## Chạy trên máy thật
 
 ```bash
 gradle -p android assemblePlainDebug
 adb install -r android/app/build/outputs/apk/plain/debug/app-plain-debug.apk
-# Mở app -> "Tải về & cài đặt" -> tải VieNeu Turbo hoặc Nano và các gói giọng.
+# Mở app -> "Tải về & cài đặt" -> tải ViZipVoice (kèm vocoder) hoặc Piper-Vi và các gói giọng.
 # Bấm "Cho phép đọc nền", rồi "Mở cài đặt TTS hệ thống" -> chọn "ViNext Voice".
 # Tab "Giọng đọc": chạm vào một giọng để nghe thử.
 ```
 
 CI (`.github/workflows/android.yml`) chạy pytest + `testPlainDebugUnitTest`
 + `assemblePlainDebug` và **upload artifact `app-plain-debug.apk`** (14 ngày)
-mỗi push/PR. Job `model` còn upload `turbo-samples`, `nano-samples`,
+mỗi push/PR. Job `model` còn upload `kokoro-samples`,
 `kokoro-samples`: file WAV do bản Kotlin đọc.
 
 ## Cấu trúc
@@ -234,7 +240,6 @@ android/
         │   │   ├── g2p/vi_syllables.json.gz (sinh từ sea-g2p, có parity gate)
         │   │   ├── g2p/{en,ja,zh}*          (từ điển cho Kokoro, gen_kokoro_assets.py)
         │   │   ├── voices/registry.json     (sync từ voices/registry.json)
-        │   │   ├── voices/{turbo,nano}_voices.bin (giọng gốc của VieNeu)
         │   │   └── NOTICE.txt               (bản sao của NOTICE)
         │   └── java/com/vinext/voice/
         │       ├── VinextVoiceService.kt     (TextToSpeechService)
@@ -242,7 +247,7 @@ android/
         │       ├── SpeechPlan.kt / IntlPlan.kt / ViNormalizer.kt / ViNumbers.kt
         │       ├── VoiceCatalog.kt / VoiceListAdapter.kt (tìm, lọc, danh sách giọng)
         │       ├── ReadingState.kt           (thông báo và wake lock khi đang đọc)
-        │       ├── EngineMode.kt / BatteryPolicy.kt / DeviceState.kt (chọn Turbo hay Nano)
+        │       ├── EngineMode.kt / BatteryPolicy.kt / DeviceState.kt (chọn ViZipVoice hay Piper-Vi)
         │       ├── SpeechFx.kt               (hiệu ứng từng câu cho app thuyết minh)
         │       ├── Router.kt / Chunker.kt / VoiceRegistry.kt
         │       ├── g2p/                      (tiếng Việt, IntlG2p cho 8 ngôn ngữ Kokoro)

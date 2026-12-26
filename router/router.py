@@ -43,7 +43,7 @@ _W_FEATURED = 0.1  # author's recommendation order (featured: 1 = top)
 
 # Quality prior used only as a tie-break after the score: at equal evidence the
 # quality engine (turbo) must beat the weak-CPU one (nano), never the id order.
-_ENGINE_RANK = {"vieneu-turbo": 0, "kokoro": 1, "vieneu-nano": 2}
+_ENGINE_RANK = {"vizipvoice": 0, "kokoro": 1, "piper-vi": 2}
 _ENGINE_RANK_DEFAULT = 9
 
 
@@ -107,6 +107,16 @@ def _lang_matches(request_lang: str, entry_lang: str) -> bool:
     return ent == req or ent.startswith(req + "-") or req.startswith(ent + "-")
 
 
+def _engine_matches(entry: Mapping[str, Any], engine: str) -> bool:
+    """A voice belongs to its engine *and* to the fast engine it names.
+
+    The 33 Vietnamese voices are rendered by ViZipVoice and can also be spoken
+    by Piper-Vi (`fast_engine`), so ``engine="piper-vi"`` must find them instead
+    of returning nothing — that is the whole point of the remap.
+    """
+    return entry.get("engine") == engine or entry.get("fast_engine") == engine
+
+
 def _score_entry(
     entry: Mapping[str, Any],
     *,
@@ -121,7 +131,7 @@ def _score_entry(
     """Return the score, or None when the entry is hard-filtered out."""
     if not _lang_matches(lang, str(entry.get("lang", ""))):
         return None
-    if engine is not None and entry.get("engine") != engine:
+    if engine is not None and not _engine_matches(entry, engine):
         return None
 
     score = 0.0
@@ -181,7 +191,7 @@ def pick_voice(
     if not scored:
         # Language defaults may fill an over-constrained *soft* request, but an
         # explicit engine is a hard constraint: never answer engine=kokoro with
-        # a vieneu voice (or vice versa).
+        # a ViZipVoice voice (or vice versa).
         if engine is None:
             default_id = (registry.get("defaults") or {}).get(fold(lang))
             if default_id is not None:
@@ -222,7 +232,7 @@ def list_voices(
     for entry in registry.get("voices", []):
         if lang is not None and not _lang_matches(lang, str(entry.get("lang", ""))):
             continue
-        if engine is not None and entry.get("engine") != engine:
+        if engine is not None and not _engine_matches(entry, engine):
             continue
         if gender is not None and fold(str(entry.get("gender", ""))) != fold(gender):
             continue
@@ -241,7 +251,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--region", default=None, help="vi: bac|trung|nam (diacritics optional)")
     parser.add_argument("--style", default=None, help="vi: tu_nhien|doc_truyen|tin_tuc")
     parser.add_argument("--age", default=None)
-    parser.add_argument("--engine", default=None, help="vieneu-turbo|vieneu-nano|kokoro")
+    parser.add_argument("--engine", default=None, help="vizipvoice|piper-vi|kokoro")
     parser.add_argument("--prefer", action="append", default=[], help="voice id, repeatable")
     parser.add_argument("--registry", default=None, help="path to registry.json")
     parser.add_argument("--list", action="store_true", help="list matching voices instead of picking one")

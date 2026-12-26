@@ -10,28 +10,36 @@ engine (Kotlin, same JSON) both consume it.
 {
   "schema": "vinext-voice.registry/1",
   "engines": {
-    "vieneu-turbo": {
-      "package": "vieneu", "mode": "v3turbo",
-      "repo": "pnnbao-ump/VieNeu-TTS-v3-Turbo",
-      "codec_repo": "OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano",
-      "license": "Apache-2.0", "sample_rate": 48000,
-      "default_voice": "Hải Đăng"
+    "vizipvoice": {                   // ViZipVoice INT8, 24 kHz, Apache-2.0
+      "repo": "BachDaThan/ViZipVoice-ONNX-INT8",
+      "license": "Apache-2.0", "sample_rate": 24000,
+      "role": "quality", "steps": 8, "clone_seconds": [3, 8],
+      "default_voice": "adam_bua"      // preset_index 0..29 of the package
     },
-    "kokoro": { "package": "kokoro", "repo": "hexgrad/Kokoro-82M",
+    "piper-vi": {                     // Piper VITS, 22.05 kHz, MIT
+      "repo": "rhasspy/piper-voices",
+      "license": "MIT", "sample_rate": 22050,
+      "role": "fast_engine", "default_voice": "vais1000",
+      "model": "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx"
+    },
+    "kokoro": { "repo": "onnx-community/Kokoro-82M-v1.0-ONNX",
                  "license": "Apache-2.0", "sample_rate": 24000,
                  "default_voice": "af_heart" }
-    // ... vieneu-nano
   },
   "defaults": {                       // language -> voice id fallback
-    "vi": "vieneu-turbo:Hải Đăng",
+    "vi": "vizipvoice:adam_bua",
     "en": "kokoro:af_heart"
   },
   "voices": [                         // sorted by (engine, id); no timestamps
     {
-      "id": "vieneu-turbo:Trúc Ly",   // "<engine>:<engine-native voice name>"
-      "engine": "vieneu-turbo",
+      "id": "vizipvoice:truc_ly",     // "<engine>:<engine-native voice key>"
+      "engine": "vizipvoice",
       "name": "Trúc Ly",              // display name
-      "voice": "Trúc Ly",             // argument for engine.infer(voice=...)
+      "voice": "Trúc Ly",             // what scripts/synth_vi.py --voice accepts
+      "preset_index": 3,              // position in the package's 30 prompts
+      "clone": true,                  // 3–8 s reference clip may replace it
+      "fast_engine": "piper-vi",      // the one-pass alternative for this voice
+      "aliases": ["vieneu-turbo:Trúc Ly"],   // retired ids, still accepted
       "lang": "vi",                   // BCP-47-ish: vi, en-US, en-GB, ja, ...
       "gender": "female",             // male | female (required)
       "region": "bac",                // vi only: bac | trung | nam | null
@@ -47,14 +55,16 @@ engine (Kotlin, same JSON) both consume it.
 ```
 
 Generation: `scripts/gen_registry.py`
-- vieneu entries come from the **bundled assets the engine itself loads**
-  (`voices_v3_turbo.json`, `voices_v3_nano.json` inside the `vieneu` package)
-  — offline, always in sync with the installed engine version.
-- kokoro entries come from a **live HF listing** of `hexgrad/Kokoro-82M`
-  `voices/*.pt` when reachable; otherwise from the bundled factual reference
-  (`voices/ref_kokoro_voices.json`, provenance inside the file).
+- `vizipvoice` entries come from the factual reference
+  `voices/ref_vizipvoice_voices.json` (33 speakers → 30 package presets, plus the
+  36 retired `vieneu-*` ids as aliases) — offline and deterministic.
+- `kokoro` entries come from a **live HF listing** when reachable; otherwise from
+  the bundled reference (`voices/ref_kokoro_voices.json`, provenance inside).
+- `piper-vi` is an engine, not a voice pool: the 33 Vietnamese voices name it as
+  `fast_engine`, so `pick_voice(engine="piper-vi")` resolves through
+  `_engine_matches` (engine **or** fast_engine) instead of returning nothing.
 - Output is deterministic (no timestamps, stable sort) — guarded by
-  `tests/test_registry.py`.
+  `tests/test_registry.py`; the Android asset is a byte copy of this file.
 
 ## 2. Selection algorithm — three approaches compared
 
@@ -117,7 +127,7 @@ returns a wrong-language voice silently.
 
 `lang` is the voice's **native** language tag. VieNeu can *technically* speak
 English (bilingual training), but its voices are tagged `vi`; requesting
-`lang=en, engine=vieneu-turbo` correctly yields no candidates. Workarounds
+`lang=en, engine=vizipvoice` correctly yields no candidates. Workarounds
 today: pick the voice directly in `synth_vi.py`; phase 2 may add a
 `langs_extra` field once quality is measured.
 

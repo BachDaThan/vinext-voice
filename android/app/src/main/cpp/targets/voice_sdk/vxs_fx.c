@@ -1,4 +1,5 @@
 #include "vxs_internal.h"
+#include "vxs_specialize.h"
 
 #include <math.h>
 #include <limits.h>
@@ -251,13 +252,22 @@ static size_t drain_wsola(vxs_voice_fx_t *fx, int16_t *output, size_t capacity) 
     return produced;
 }
 
+/* v11.0 @specialize: the tone cutoff is sample_rate * 0.45.  For the common
+ * 24 kHz rate the specialized helper folds the constant to 10800.0f at
+ * compile time, while the generic path stays for arbitrary rates.  Both paths
+ * produce identical biquad coefficients. */
+static float tone_cutoff_for_rate(uint32_t sample_rate) {
+    if (sample_rate == 24000u) return vxs_tone_cutoff_24000(24000.0f);
+    return (float)sample_rate * 0.45f;
+}
+
 void vxs_fx_init(vxs_voice_fx_t *fx, uint32_t sample_rate) {
     if (!fx) return;
     if (sample_rate < 8000u || sample_rate > 192000u) sample_rate = 16000u;
     memset(fx, 0, sizeof(*fx));
     fx->sample_rate = sample_rate;
     fx->radio_drive = 1.0f;
-    biquad_lowpass(&fx->tone, sample_rate, (float)sample_rate * 0.45f);
+    biquad_lowpass(&fx->tone, sample_rate, tone_cutoff_for_rate(sample_rate));
     biquad_highpass(&fx->radio_highpass, sample_rate, 300.0f);
     biquad_lowpass(&fx->radio_lowpass, sample_rate, 3400.0f);
     reverb_init(&fx->reverb, sample_rate);

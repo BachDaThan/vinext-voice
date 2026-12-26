@@ -22,6 +22,14 @@ data class RegistryVoice(
     val description: String,
     val source: String,
     val featured: Int?,
+    /** Position in the engine's preset table (ViZipVoice: 0..29). */
+    val presetIndex: Int? = null,
+    /** True when the voice can start from a user's 3–8 s reference clip. */
+    val clone: Boolean = false,
+    /** The one-pass engine offered as the speed alternative (Piper-Vi). */
+    val fastEngine: String? = null,
+    /** Ids written by older releases, still accepted on input. */
+    val aliases: List<String> = emptyList(),
 ) {
     val locale: Locale get() {
         val parsed = Router.localeOf(lang)
@@ -82,6 +90,12 @@ data class RegistryVoice(
             description = o.optString("description", ""),
             source = o.optString("source", ""),
             featured = if (o.isNull("featured")) null else o.getInt("featured"),
+            presetIndex = if (o.isNull("preset_index")) null else o.optInt("preset_index").takeIf { it >= 0 },
+            clone = o.optBoolean("clone", false),
+            fastEngine = o.optStringOrNull("fast_engine"),
+            aliases = o.optJSONArray("aliases")?.let { array ->
+                (0 until array.length()).mapNotNull { array.optString(it).takeIf(String::isNotEmpty) }
+            } ?: emptyList(),
         )
 
         private fun JSONObject.optStringOrNull(key: String): String? =

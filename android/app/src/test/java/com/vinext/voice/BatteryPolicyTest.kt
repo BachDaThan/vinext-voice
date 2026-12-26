@@ -22,8 +22,8 @@ class BatteryPolicyTest {
         assertFalse(HeatGuard().isHot(389))
         assertTrue(HeatGuard().isHot(390))
         assertTrue(HeatGuard().isHot(455))
-        assertEquals(Tier.TURBO, tier(EngineMode.AUTO, HeatGuard().isHot(389)))
-        assertEquals(Tier.NANO, tier(EngineMode.AUTO, HeatGuard().isHot(390)))
+        assertEquals(Tier.VIZIPVOICE, tier(EngineMode.AUTO, HeatGuard().isHot(389)))
+        assertEquals(Tier.PIPER, tier(EngineMode.AUTO, HeatGuard().isHot(390)))
     }
 
     @Test
@@ -35,11 +35,11 @@ class BatteryPolicyTest {
 
     @Test
     fun aGearTheUserChoseStays() {
-        assertEquals(Tier.TURBO, tier(EngineMode.FORCE_TURBO, hot = true))
-        assertEquals(Tier.NANO, tier(EngineMode.FORCE_NANO, hot = false))
-        assertEquals(Tier.NANO, tier(EngineMode.BATTERY_SAVER, hot = false))
+        assertEquals(Tier.VIZIPVOICE, tier(EngineMode.FORCE_VIZIPVOICE, hot = true))
+        assertEquals(Tier.PIPER, tier(EngineMode.FORCE_PIPER, hot = false))
+        assertEquals(Tier.PIPER, tier(EngineMode.BATTERY_SAVER, hot = false))
         assertTrue(EngineMode.BATTERY_SAVER.adaptive)
-        assertFalse(EngineMode.FORCE_TURBO.adaptive)
+        assertFalse(EngineMode.FORCE_VIZIPVOICE.adaptive)
     }
 
     @Test

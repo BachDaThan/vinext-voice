@@ -1,0 +1,168 @@
+{
+  "schema": "vinext-voice.models/1",
+  "note": "Pinned download catalogue of every engine weight file. EngineCatalog.kt (EnginePins), scripts/download_models.py and the ModelStore guard all read this list; tests/test_models_manifest.py asserts the three agree. A null sha256 means the hash has NOT been confirmed against the publisher yet: download_models.py refuses such a file unless --allow-unverified is passed, and scripts/fetch_model_manifest.py fills it in (HF manifest.json + model-tree API) on a networked machine. Never invent a hash here: a wrong hash makes the app fail closed on a good download.",
+  "verified_at": null,
+  "engines": {
+    "vizipvoice": {
+      "title": "ViZipVoice (Non-Autoregressive flow-matching, INT8)",
+      "license": "Apache-2.0",
+      "sample_rate": 24000,
+      "model_type": "zipvoice-nar",
+      "repo": "BachDaThan/ViZipVoice-ONNX-INT8",
+      "revision": "main",
+      "upstream": [
+        "contextboxai/ViZipvoice (Apache-2.0, fine-tuned from k2-fsa/ZipVoice)",
+        "k2-fsa/ZipVoice (Apache-2.0, ONNX export + ZipVoice architecture)",
+        "charactr/vocos-mel-24khz (MIT, mel vocoder)"
+      ],
+      "voices_dir": "voices",
+      "voice_count": 30,
+      "clone": {
+        "min_seconds": 3,
+        "max_seconds": 8,
+        "sample_rate": 24000,
+        "channels": 1
+      },
+      "files": [
+        {
+          "path": "text_encoder.int8.onnx",
+          "role": "text_encoder",
+          "size": 5317497,
+          "sha256": null,
+          "size_source": "BachDaThan/ViZipVoice-ONNX-INT8 manifest.json (reported by the model owner)",
+          "sha_source": null
+        },
+        {
+          "path": "fm_decoder.int8.onnx",
+          "role": "fm_decoder",
+          "size": 123759585,
+          "sha256": null,
+          "size_source": "BachDaThan/ViZipVoice-ONNX-INT8 manifest.json (reported by the model owner)",
+          "sha_source": null
+        },
+        {
+          "path": "tokens.txt",
+          "role": "tokens",
+          "size": null,
+          "sha256": null,
+          "size_source": null,
+          "sha_source": null
+        },
+        {
+          "path": "model.json",
+          "role": "config",
+          "size": null,
+          "sha256": null,
+          "size_source": null,
+          "sha_source": null
+        },
+        {
+          "path": "config.json",
+          "role": "config",
+          "size": null,
+          "sha256": null,
+          "size_source": null,
+          "sha_source": null
+        },
+        {
+          "path": "voices",
+          "role": "voice_presets",
+          "size": null,
+          "sha256": null,
+          "size_source": null,
+          "sha_source": null
+        }
+      ],
+      "support": [
+        {
+          "path": "vocos_24khz.onnx",
+          "role": "vocoder",
+          "size": 54157409,
+          "sha256": "bcb3b970e384161c4d634f0bb9e999ff1c471b34c9bc0b1049a5014065ed3cc0",
+          "repo": "k2-fsa/sherpa-onnx",
+          "revision": "vocoder-models",
+          "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos_24khz.onnx",
+          "license": "MIT",
+          "size_source": "GitHub release asset metadata (api.github.com)",
+          "sha_source": "GitHub release asset digest sha256:bcb3b970…3cc0",
+          "why": "fm_decoder.int8.onnx emits 100-bin log-mel features, not audio: the 24 kHz Vocos vocoder turns mel -> magnitude/phase -> ISTFT. Verified present in the ZipVoice reference pipeline (scripts/zipvoice/zh-en/test_onnx.py upstream)."
+        }
+      ],
+      "excluded": [
+        {
+          "path": "text_encoder_int8.int8.onnx",
+          "why": "quantized-over-quantized duplicate of text_encoder.int8.onnx that landed in the repo by mistake; downloading it doubles the APK-side cache for zero quality gain."
+        },
+        {
+          "path": "fm_decoder_int8.int8.onnx",
+          "why": "duplicate of fm_decoder.int8.onnx (same weights, re-quantized name); excluded for the same reason."
+        }
+      ]
+    },
+    "piper-vi": {
+      "title": "Piper VITS (single-pass, siêu tốc)",
+      "license": "MIT",
+      "sample_rate": 22050,
+      "model_type": "vits",
+      "repo": "rhasspy/piper-voices",
+      "revision": "main",
+      "upstream": [
+        "rhasspy/piper-voices (MIT voices) + rhasspy/piper (MIT runtime)"
+      ],
+      "voice": "vais1000",
+      "files": [
+        {
+          "path": "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
+          "role": "model",
+          "size": 63201294,
+          "sha256": null,
+          "size_source": "byte-identical mirror smseagle/piper-voices (content-length 63201294)",
+          "sha_source": null
+        },
+        {
+          "path": "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx.json",
+          "role": "config",
+          "size": 4860,
+          "sha256": null,
+          "size_source": "byte-identical mirror smseagle/piper-voices (content-length 4860)",
+          "sha_source": null
+        }
+      ],
+      "support": [],
+      "excluded": [],
+      "voice_count": 1
+    },
+    "kokoro": {
+      "title": "Kokoro-82M v1.0 (54 giọng đa ngôn ngữ)",
+      "license": "Apache-2.0",
+      "sample_rate": 24000,
+      "model_type": "kokoro",
+      "repo": "onnx-community/Kokoro-82M-v1.0-ONNX",
+      "revision": "1939ad2a8e416c0acfeecc08a694d14ef25f2231",
+      "upstream": [
+        "hexgrad/Kokoro-82M (Apache-2.0)"
+      ],
+      "files": [
+        {
+          "path": "onnx/model_uint8.onnx",
+          "role": "model",
+          "size": null,
+          "sha256": null,
+          "size_source": null,
+          "sha_source": null
+        },
+        {
+          "path": "tokenizer.json",
+          "role": "tokenizer",
+          "size": null,
+          "sha256": null,
+          "size_source": null,
+          "sha_source": null
+        }
+      ],
+      "support": [],
+      "excluded": [],
+      "voice_count": 54
+    }
+  }
+}

@@ -87,7 +87,7 @@ class RealModel {
     }
 
     /** Speak [text] through [engine]; the WAV file becomes a CI artifact. */
-    fun read(engine: SpeechEngine, text: String, voiceId: String, name: String, tier: Tier = Tier.TURBO, rate: Double = 1.0): Double {
+    fun read(engine: SpeechEngine, text: String, voiceId: String, name: String, tier: Tier = Tier.VIZIPVOICE, rate: Double = 1.0): Double {
         val recorded = ByteArrayOutputStream()
         var playedAt = 0
         var firstSound = 0L

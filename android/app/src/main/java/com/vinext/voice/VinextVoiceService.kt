@@ -86,7 +86,7 @@ class VinextVoiceService : TextToSpeechService() {
         engine = SpeechEngine.get(this)
         // Keep the lightweight model resident for system-TTS voice changes.
         // Other engines remain on demand; unpin on destroy releases it again.
-        engine.pin(EngineCatalog.NANO)
+        engine.pin(EngineCatalog.PIPER)
         super.onCreate()
         engine.addIdleListener(onIdle)
         engine.warmUp()
@@ -99,7 +99,7 @@ class VinextVoiceService : TextToSpeechService() {
     override fun onDestroy() {
         cancelRequests()
         engine.removeIdleListener(onIdle)
-        engine.unpin(EngineCatalog.NANO)
+        engine.unpin(EngineCatalog.PIPER)
         super.onDestroy()
         reading.end()
         engine.unloadSoon()

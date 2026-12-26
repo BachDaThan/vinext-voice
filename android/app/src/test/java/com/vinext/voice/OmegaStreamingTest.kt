@@ -72,47 +72,47 @@ class OmegaStreamingTest {
     @Test
     fun autoDropsToNanoUnderTwentyPercent() {
         assertEquals(
-            BatteryPolicy.Tier.NANO,
+            BatteryPolicy.Tier.PIPER,
             BatteryPolicy.choose(EngineMode.AUTO, batteryPct = 18, powerSave = false),
         )
         assertEquals(
-            BatteryPolicy.Tier.NANO,
+            BatteryPolicy.Tier.PIPER,
             BatteryPolicy.choose(EngineMode.AUTO, batteryPct = 50, powerSave = true),
         )
         assertEquals(
-            BatteryPolicy.Tier.TURBO,
+            BatteryPolicy.Tier.VIZIPVOICE,
             BatteryPolicy.choose(EngineMode.AUTO, batteryPct = 80, powerSave = false),
         )
         assertEquals(
             "a weak phone",
-            BatteryPolicy.Tier.NANO,
+            BatteryPolicy.Tier.PIPER,
             BatteryPolicy.choose(EngineMode.AUTO, batteryPct = 80, powerSave = false, strong = false),
         )
         assertEquals(
-            BatteryPolicy.Tier.TURBO,
-            BatteryPolicy.choose(EngineMode.FORCE_TURBO, batteryPct = 80, powerSave = false, strong = false),
+            BatteryPolicy.Tier.VIZIPVOICE,
+            BatteryPolicy.choose(EngineMode.FORCE_VIZIPVOICE, batteryPct = 80, powerSave = false, strong = false),
         )
     }
 
     @Test
     fun manualModesAlwaysHonoured() {
         assertEquals(
-            BatteryPolicy.Tier.TURBO,
-            BatteryPolicy.choose(EngineMode.FORCE_TURBO, batteryPct = 5, powerSave = true),
+            BatteryPolicy.Tier.VIZIPVOICE,
+            BatteryPolicy.choose(EngineMode.FORCE_VIZIPVOICE, batteryPct = 5, powerSave = true),
         )
         assertEquals(
-            BatteryPolicy.Tier.NANO,
-            BatteryPolicy.choose(EngineMode.FORCE_NANO, batteryPct = 99, powerSave = false),
+            BatteryPolicy.Tier.PIPER,
+            BatteryPolicy.choose(EngineMode.FORCE_PIPER, batteryPct = 99, powerSave = false),
         )
     }
 
     @Test
     fun modePrefRoundTrip() {
         assertEquals(EngineMode.AUTO, EngineMode.fromPref(null))
-        assertEquals(EngineMode.FORCE_TURBO, EngineMode.fromPref("force_turbo"))
-        assertEquals(EngineMode.FORCE_NANO, EngineMode.fromPref("force_nano"))
+        assertEquals(EngineMode.FORCE_VIZIPVOICE, EngineMode.fromPref("force_vizipvoice"))
+        assertEquals(EngineMode.FORCE_PIPER, EngineMode.fromPref("force_piper"))
         assertEquals(EngineMode.BATTERY_SAVER, EngineMode.fromPref("battery_saver"))
-        assertEquals("force_nano", EngineMode.FORCE_NANO.prefKey)
+        assertEquals("force_piper", EngineMode.FORCE_PIPER.prefKey)
         assertEquals("battery_saver", EngineMode.BATTERY_SAVER.prefKey)
     }
 
@@ -136,25 +136,46 @@ class OmegaStreamingTest {
             }
             assertEquals(needed.map { it.name }, spec.files.map { it.name })
             assertEquals("names are flat and unique", needed.size, needed.map { it.name }.toSet().size)
-            assertTrue(spec.files.all { it.sha256 == sha && it.size == 1234L })
-            assertEquals("Apache-2.0", spec.license)
+            // A pinned hash wins; everything else comes from the tree listing,
+            // and the vocoder keeps the hash published with its release.
+            val pinned = EnginePins.of(id).files.mapNotNull { it.sha256 } +
+                EnginePins.of(id).support.mapNotNull { it.sha256 }
+            for (file in spec.files) {
+                if (file.sha256 in pinned) continue
+                assertEquals(file.name, sha, file.sha256)
+                assertEquals(file.name, 1234L, file.size)
+            }
+            assertEquals(EnginePins.of(id).license, spec.license)
         }
+        val licenses = EngineCatalog.ENGINES.associateWith { EnginePins.of(it).license }
+        assertEquals(mapOf("piper-vi" to "MIT", "vizipvoice" to "Apache-2.0", "kokoro" to "Apache-2.0"),
+            licenses)
         fun urls(id: String) = EngineCatalog.files(id, registry.voices).map { it.url }
-        assertTrue(urls("vieneu-nano")[0].endsWith("VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/text_encoder.onnx"))
-        assertTrue(urls("vieneu-turbo").any { it.endsWith("/onnx_int8/vieneu_backbone_shared.data") })
-        assertTrue(urls("vieneu-turbo").any { "MOSS-Audio-Tokenizer-Nano-ONNX/resolve/" in it })
+        assertEquals(
+            "https://huggingface.co/rhasspy/piper-voices/resolve/main/" +
+                "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
+            urls("piper-vi")[0],
+        )
+        assertTrue(urls("vizipvoice").any { it.endsWith("/text_encoder.int8.onnx") })
+        assertTrue(urls("vizipvoice").any { it.endsWith("/fm_decoder.int8.onnx") })
+        // The quantize-twice duplicates must never be downloaded.
+        assertTrue(urls("vizipvoice").none { it.contains("text_encoder_int8.int8.onnx") })
+        assertTrue(urls("vizipvoice").none { it.contains("fm_decoder_int8.int8.onnx") })
+        // The flow matcher emits log-mel, so the Vocos vocoder is mandatory.
+        val vocoder = urls("vizipvoice").single { it.endsWith("vocos_24khz.onnx") }
+        assertTrue(vocoder, vocoder.startsWith("https://github.com/k2-fsa/sherpa-onnx/releases/download/"))
         assertEquals(54, urls("kokoro").count { it.endsWith(".bin") })
     }
 
     @Test
     fun engineSpecRefusesAnIncompleteRepo() {
         try {
-            EngineCatalog.engineSpec(EngineCatalog.NANO, registry) {
+            EngineCatalog.engineSpec(EngineCatalog.PIPER, registry) {
                 EngineCatalog.parseTree(tree("config.json"))
             }
             org.junit.Assert.fail("a missing graph must raise")
         } catch (e: java.io.IOException) {
-            assertTrue(e.message!!.contains("text_encoder.onnx"))
+            assertTrue(e.message, e.message!!.contains("vi_VN-vais1000-medium.onnx"))
         }
     }
 

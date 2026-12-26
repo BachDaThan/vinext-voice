@@ -4,13 +4,22 @@ Copyright 2026 BachDaThan
 This product includes software developed by third parties under the
 Apache License, Version 2.0:
 
-  - VieNeu-TTS (v3 Turbo, v3 Nano) — weights, ONNX graphs and preset voices
-    Copyright the VieNeu authors (pnnbao-ump on HuggingFace).
-    https://huggingface.co/pnnbao-ump
+  - ViZipVoice — Vietnamese ZipVoice fine-tune, INT8 ONNX conversion and the
+    30 reference prompts this app's cloning presets come from.
+    Copyright the ViZipVoice authors (BachDaThan), based on ZipVoice
+    (Copyright the k2-fsa / ZipVoice authors) and the ViZipvoice project.
+    https://huggingface.co/BachDaThan/ViZipVoice-ONNX-INT8
+    https://github.com/k2-fsa/ZipVoice
 
-  - MOSS Audio Tokenizer Nano — audio codec
-    Copyright the OpenMOSS authors.
-    https://github.com/OpenMOSS/MOSS-Audio-Tokenizer
+  - Piper — Vietnamese voice `vi_VN-vais1000-medium` and the VITS runtime.
+    Copyright the rhasspy/piper and piper-voices authors.
+    Voice dataset: VAIS-1000, Vietnamese speech corpus, licensed CC-BY-4.0;
+    this app credits VAIS for it in Settings → Giấy phép.
+    https://github.com/rhasspy/piper-voices
+
+  - Vocos (24 kHz mel vocoder `vocos_24khz.onnx`) — MIT
+    Copyright the Vocos authors; packaged by k2-fsa/sherpa-onnx.
+    https://github.com/charactr-platform/vocos
 
   - Kokoro-82M — model weights and voices
     Copyright hexgrad.
@@ -27,7 +36,7 @@ Apache License, Version 2.0:
     Copyright The Android Open Source Project.
     https://developer.android.com/jetpack/androidx
 
-  - sea-g2p — Vietnamese grapheme-to-phoneme library
+  - sea-g2p — Vietnamese grapheme-to-phoneme reference (syllable table)
     https://pypi.org/project/sea-g2p/
 
   - SudachiDict (small) — Japanese dictionary, reduced for the Android app
