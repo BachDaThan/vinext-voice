@@ -115,7 +115,11 @@ Kiểm chứng: `tests/test_models_manifest.py` khoá đường dẫn `vivos`, `
 hai SHA-256 thật, việc không còn `prompts/` trong pin, và so `registry.engines`
 với `EnginePins.kt`; suite Kotlin khoá `16_000` và tên file; `OmegaStreamingTest`
 có thêm test "vocoder lấy từ repo khi repo có". Sandbox **không** tải được
-`huggingface.co`, nên việc tải thật vẫn thuộc §3.
+`huggingface.co`, nên việc tải thật vẫn thuộc §3. CI của PR #15 xác nhận phần
+compiler: `EnginePinsTest`, `PiperConfigTest`, `OmegaStreamingTest` và toàn bộ
+suite JUnit xanh (`android-unit-tests`, run `51923497315`); hai vòng đỏ trước đó
+là thật và đã sửa — `SAMPLE_RATE` không định danh được từ hàm top-level, và
+`unknownSizesAreNullNotGuesses` còn giữ kỳ vọng cũ (63 MB / size null).
 
 ## 1. Đã kiểm chứng trong sandbox
 
@@ -130,6 +134,7 @@ có thêm test "vocoder lấy từ repo khi repo có". Sandbox **không** tải 
 | OTA manifest | `voices/ota_manifest.json` | schema `vinext-voice.ota/1`, **15 file**, chỉ `REGISTRY`/`PACK`/`DICTIONARY` |
 | Mọi `import com.vinext.voice.X` trỏ tới khai báo có thật | quét 208 khai báo trong `android/app/src` | không còn import treo sau khi xoá engine cũ |
 | CI của PR #13 (toàn bộ job) | `gh run view 51899443974` | **success** — `python-parity`, `model`, `native-sdk-host`, `apk-native-core`, `android-unit-tests` (ba vòng sửa: `PrefetchEngineTest`, `SpeechEngineTest`, OTA/registry) |
+| CI của PR #15 (sửa tải model, §0.4) | `gh pr checks 15` trên run `51923497315` | **toàn bộ xanh**: `android-unit-tests` (Kotlin compile + JUnit, 4m28s), `apk-native-core`, `model`, `native-sdk-host`, `python-parity`; `release-apk` skip vì không phải `main` |
 | Manifest + foreground service | `python3 -m unittest tests.test_android_manifest` | **7/7 pass** — `FOREGROUND_SERVICE_DATA_SYNC` có mặt, `SystemForegroundService` khai `foregroundServiceType="dataSync"` với `tools:node="merge"`, mỗi type có quyền đi kèm, worker truyền type sau guard API và không để lỗi foreground thoát ra |
 | Workflow chỉ gọi file có thật | `python3 -m unittest tests.test_ci_workflow` | 8/8 pass (script, lớp JUnit, asset APK, generator, `-PwithNativeCore`, danh sách nguồn C của CMake khớp host test) |
 | Tài liệu Kaggle khớp code | `python3 -m unittest tests.test_kaggle_doc` | 11/11 pass, gồm parse **mọi ô Python** của tài liệu |
