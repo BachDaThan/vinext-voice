@@ -97,11 +97,17 @@ python scripts/synth_vi.py --text "Chào." --engine vizipvoice --clone my_voice.
 python scripts/synth_vi.py --text "Chào." --engine piper-vi
 python scripts/synth_vi.py --list-voices
 
-# Đa ngôn ngữ (Kokoro):
-python scripts/synth_multi.py --list-voices
-python scripts/synth_multi.py --lang en --text "Hello from Vinext Voice."
+# Mọi ngôn ngữ trong registry, một CLI (tự chọn engine theo ngôn ngữ):
+python scripts/synth_multi.py --list-voices          # 87 giọng, theo engine
+python scripts/synth_multi.py --lang vi --text "Chào bạn."          # -> vizipvoice
+python scripts/synth_multi.py --lang vi --engine piper-vi --text "Chào bạn."
+python scripts/synth_multi.py --lang vi --clone my_voice.wav --text "Chào bạn."
+python scripts/synth_multi.py --lang en --text "Hello from Vinext Voice."  # -> kokoro
 python scripts/synth_multi.py --lang ja --voice jf_alpha --text "こんにちは。"
 ```
+
+`synth_multi.py` mặc định `vizipvoice` cho tiếng Việt và `kokoro` cho 8 ngôn ngữ
+còn lại; `piper-vi` chỉ nói tiếng Việt nên từ chối ngôn ngữ khác thay vì đọc sai.
 
 Văn bản dài tự động cắt theo **ranh giới câu** (giới hạn ~250 ký tự/lần gọi của
 engine Việt) và **tự cảnh báo bẫy đọc** (chuỗi số dài, ngày/giờ dạng số, viết tắt
