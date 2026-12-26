@@ -78,8 +78,11 @@ class SpeechFxTest {
     private fun installAllPacks() =
         registry.packs.forEach { install(it.id, TestIo.repoFile(it.file).readText()) }
 
+    /** The line every test speaks: one short Vietnamese question. */
+    private val spoken = "Mình phải làm sao đây?"
+
     private fun say(voice: SpeechVoice, vararg fx: SpeechFx, tier: Tier = Tier.VIZIPVOICE) = Out().also {
-        assertEquals(Outcome.DONE, engine.speak("Mình phải làm sao đây?", SpeechFx.apply(fx.toSet(), voice), it, tier = tier))
+        assertEquals(Outcome.DONE, engine.speak(spoken, SpeechFx.apply(fx.toSet(), voice), it, tier = tier))
     }
 
     @Test
@@ -137,10 +140,17 @@ class SpeechFxTest {
         install("vizipvoice")
         val coloured = say(engine.defaultVoice, REVERB)
         val plain = say(engine.defaultVoice)
-        val chunkBytes = 2 * 9_000 * 2 // Tone's two emitted pieces
+        // Each chunk is coloured on its own (a fresh processor per chunk), so
+        // compare the FIRST chunk, whose length comes from the plan rather
+        // than from a guess about Tone's pieces.
+        val chunks = SpeechPlan.of(spoken).size
+        assertEquals("the line splits evenly", 0, plain.pcm.size() % chunks)
+        val chunkBytes = plain.pcm.size() / chunks
+        // The rate the engine really colours at: vizipvoice runs at 24 kHz.
+        val rate = engine.baseSampleRate("vizipvoice")
         val plainChunk = plain.pcm.toByteArray().copyOf(chunkBytes)
         val expected = Pcm.toPcm16(
-            VoiceDsp(reverbMix = 0.30).colour(Pcm.fromPcm16(plainChunk), 48_000),
+            VoiceDsp(reverbMix = 0.30).colour(Pcm.fromPcm16(plainChunk), rate),
         )
         // The streamed colour must equal the offline one sample for sample.
         // Until it does, say where and by how much instead of a bare index.
@@ -151,8 +161,8 @@ class SpeechFxTest {
                 .take(6)
                 .joinToString { (i, b) -> "[$i] ${expected[i]} vs $b" }
             org.junit.Assert.fail(
-                "streamed colour differs: plain=${plain.pcm.size()}B " +
-                    "coloured=${coloured.pcm.size()}B first: $diffs",
+                "streamed colour differs: plain=${plain.pcm.size()}B in $chunks chunk(s), " +
+                    "chunk=$chunkBytes B at $rate Hz, renders=$renders, first: $diffs",
             )
         }
         assertArrayEquals(coloured.pcm.toByteArray(), say(engine.defaultVoice, REVERB).pcm.toByteArray())

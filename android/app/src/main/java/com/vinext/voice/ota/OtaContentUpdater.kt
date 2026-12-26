@@ -2,6 +2,7 @@ package com.vinext.voice.ota
 
 import com.vinext.voice.EngineCatalog
 import com.vinext.voice.NativeVoiceCore
+import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicReference
@@ -65,7 +66,30 @@ class OtaContentUpdater(
     private val staging = File(base, "staging")
     private val stamp = File(base, "last_check")
 
-    private val verifier = OtaVerifier(verify, decode64, allowedEngines)
+    /**
+     * Which pack id a path is allowed to carry. The pack files keep their old
+     * URLs (`voices/packs/pack_1.json`) while their ids became descriptive
+     * (`pack_daily`), so the file name is not the id — the registry says which
+     * is which. A phone with no readable registry falls back to the file name.
+     */
+    private val packIdOf: (String) -> String? by lazy {
+        val byFile = HashMap<String, String>()
+        try {
+            val bytes = bundled("voices/registry.json") ?: File(current, "registry.json").takeIf {
+                it.isFile
+            }?.readBytes()
+            val packs = bytes?.decodeToString()?.let { JSONObject(it).optJSONArray("packs") }
+            for (i in 0 until (packs?.length() ?: 0)) {
+                val pack = packs!!.getJSONObject(i)
+                byFile[pack.getString("file")] = pack.getString("id")
+            }
+        } catch (e: Exception) {
+            // Nothing readable: the file name is all we have.
+        }
+        { path: String -> byFile[path] }
+    }
+
+    private val verifier = OtaVerifier(verify, decode64, allowedEngines, packIdOf)
 
     private val last = AtomicReference<Result?>(null)
 

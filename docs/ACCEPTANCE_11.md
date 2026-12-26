@@ -44,6 +44,19 @@ Cách sửa (đều nằm trong code, không thêm asset):
   quay mãi (trước đây CI chỉ thấy "test timed out").
 * Pin/seed cũ kiểu `piper-vi:Adam` vẫn phân giải được về `piper-vi:vais1000`.
 
+### 0.2 OTA đọc registry 11.0
+
+Registry 11.0 khai `engines` dưới dạng **object** theo id (trước đây là array),
+và tên file gói giữ URL cũ (`voices/packs/pack_1.json`) trong khi `id` đã thành
+`pack_daily`. Hai chỗ này từng làm `OtaContentUpdater` **từ chối mọi bản cập
+nhật**: `validateRegistry` đòi array, còn `validatePack` đòi id bằng tên file.
+Nay `engines` nhận cả hai dạng (cùng một bộ luật id/license), và id của gói được
+tra từ registry (`packs[].file -> id`) thay vì đoán từ tên file.
+
+Cùng đợt: dấu `last_check` thiếu nay được hiểu là "chưa kiểm tra lần nào" (trước
+đây đọc thành 0, nên `now - 0 < 6 h` làm lần kiểm tra đầu tiên bị bỏ qua trên
+máy có đồng hồ nhỏ/sai).
+
 ## 1. Đã kiểm chứng trong sandbox
 
 | Việc | Lệnh | Kết quả |

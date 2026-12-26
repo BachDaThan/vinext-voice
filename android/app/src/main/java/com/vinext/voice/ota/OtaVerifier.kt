@@ -16,6 +16,8 @@ class OtaVerifier(
     private val verify: (payload: ByteArray, cert: ByteArray, key: ByteArray) -> NativeVoiceCore.PatchVerdict,
     private val decode64: (String) -> ByteArray?,
     private val allowedEngines: Collection<String>,
+    /** Pack id the registry assigns to a pack path; null when it lists none. */
+    private val packIdOf: (String) -> String? = { null },
 ) {
 
     /** Size, hash, magic bytes and per-kind schema of one payload. */
@@ -30,7 +32,9 @@ class OtaVerifier(
         when (file.kind) {
             OtaManifest.Kind.REGISTRY -> OtaManifest.validateRegistry(data, allowedEngines)
             OtaManifest.Kind.PACK -> {
-                val id = File(file.path).name.removeSuffix(".json")
+                // pack_1.json may legitimately carry the id pack_daily: the
+                // registry pairs the two, and only it may say so.
+                val id = packIdOf(file.path) ?: File(file.path).name.removeSuffix(".json")
                 OtaManifest.validatePack(id, data)
             }
             OtaManifest.Kind.DICTIONARY -> verifyDictionary(file, data)
