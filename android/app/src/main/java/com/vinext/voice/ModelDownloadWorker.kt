@@ -24,28 +24,30 @@ import java.util.concurrent.TimeUnit
  * the `.part` file instead of starting over. Nothing downloads on app
  * start — the only enqueue site is the download button (SpeechEngine).
  *
- * Foreground: setForegroundAsync is best-effort. On API 34+ a data-sync
- * foreground service has start restrictions; if Android refuses, the
- * download continues as a plain background worker and progress still
- * reaches the UI through ModelStore state (the panel polls it). A refused
- * foreground start must never fail the download itself.
+ * Foreground: setForegroundAsync is best-effort. WorkManager's
+ * SystemForegroundService is declared in AndroidManifest.xml with
+ * foregroundServiceType="dataSync", which Android 14+ requires before it will
+ * put a data-sync service in the foreground (without it the service throws
+ * MissingForegroundServiceTypeException and the app crashes mid-download).
+ * Start restrictions can still refuse it; then the download continues as a
+ * plain background worker and progress still reaches the UI through
+ * ModelStore state (the panel polls it). A refused foreground start must
+ * never fail the download itself, and it is not retried per progress tick.
  */
 class ModelDownloadWorker(
     context: Context,
     params: WorkerParameters,
 ) : Worker(context, params) {
 
+    /** Cleared the first time Android refuses the foreground service. */
+    @Volatile
+    private var foregroundAllowed = true
+
     override fun doWork(): Result {
         val id = inputData.getString(KEY_ID) ?: return Result.failure()
         val engine = SpeechEngine.get(applicationContext)
         val notificationId = notificationIdFor(id)
-        try {
-            setForegroundAsync(foregroundInfo(id, notificationId, 0L, 0L))
-                .get(5, TimeUnit.SECONDS)
-        } catch (t: Throwable) {
-            // Background progress only; download continues either way.
-            android.util.Log.w(TAG, "foreground refused for $id: ${t.message}")
-        }
+        tryForeground(foregroundInfo(id, notificationId, 0L, 0L), id, 5)
         var lastNotifiedDone = -1L
         engine.downloadBlocking(
             id = id,
@@ -54,12 +56,11 @@ class ModelDownloadWorker(
                 // Notifications at most ~4/s even on fast links.
                 if (done - lastNotifiedDone >= NOTIFY_STEP_BYTES || total <= done) {
                     lastNotifiedDone = done
-                    try {
-                        setForegroundAsync(foregroundInfo(id, notificationId, done, total))
-                            .get(1, TimeUnit.SECONDS)
-                    } catch (_: Throwable) {
-                        notifyProgress(notificationId, id, done, total)
-                    }
+                    val info = foregroundInfo(id, notificationId, done, total)
+                    // Once refused, keep updating the notification instead of
+                    // asking again (each ask would throw on API 31+).
+                    if (foregroundAllowed) tryForeground(info, id, 1)
+                    if (!foregroundAllowed) notifyProgress(notificationId, id, done, total)
                 }
             },
         )
@@ -76,9 +77,29 @@ class ModelDownloadWorker(
         }
     }
 
+    /**
+     * Put the work in the foreground, or remember that Android said no.
+     *
+     * The exception types differ by release (ForegroundServiceStartNotAllowed
+     * Exception on 31+, MissingForegroundServiceTypeException on 34+, and
+     * WorkManager wraps them in an ExecutionException), so catch Throwable
+     * and carry on: the download itself must not depend on it.
+     */
+    private fun tryForeground(info: ForegroundInfo, id: String, timeoutSeconds: Long): Boolean {
+        if (!foregroundAllowed) return false
+        return try {
+            setForegroundAsync(info).get(timeoutSeconds, TimeUnit.SECONDS)
+            true
+        } catch (t: Throwable) {
+            foregroundAllowed = false
+            android.util.Log.w(TAG, "foreground refused for $id, background progress only: ${t.message}")
+            false
+        }
+    }
+
     private fun foregroundInfo(id: String, notificationId: Int, done: Long, total: Long): ForegroundInfo {
         val notification = buildNotification(applicationContext, id, done, total)
-        return if (Build.VERSION.SDK_INT >= 29) {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ForegroundInfo(notificationId, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
             ForegroundInfo(notificationId, notification)

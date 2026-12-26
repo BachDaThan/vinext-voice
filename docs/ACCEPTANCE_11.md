@@ -14,7 +14,7 @@ là một lệnh đã chạy và kết quả đã đọc.
 | 4 | Đồng bộ ViNext Voice SDK v11.0 (`vxs_gate_enter`, `-march=armv8-a+simd`, trang 16 KB, `-PwithNativeCore`, wrapper ctypes có fallback NumPy) | ✅ host test PASS; APK/NDK chờ CI |
 | 5 | OTA data-only, fail-closed | ✅ code + test; swap/rollback thật chờ máy |
 | 6 | Tài liệu Kaggle 2 ô (T4 x2) | ✅ tài liệu + test ràng buộc tài liệu với code |
-| 7 | Acceptance ≥132 test, host test PASS, CI sạch | ✅ 214 test Python + suite JUnit; CI xanh ở run `51899443974` (5 job, `release-apk` chỉ chạy trên `main`); hash SHA-256 thật của weight vẫn thiếu (§4.1) |
+| 7 | Acceptance ≥132 test, host test PASS, CI sạch | ✅ 221 test Python + suite JUnit; CI xanh ở run `51899443974` (5 job, `release-apk` chỉ chạy trên `main`); bản sửa crash foreground service (§0.3) chờ run kế tiếp; hash SHA-256 thật của weight vẫn thiếu (§4.1) |
 
 Các commit của đợt 11.0 nằm trên nhánh `arena/686d2751-vinext-voice` (PR #13).
 Ba commit đầu dựng tính năng — `0a62302` (engine + catalogue + OTA data-only),
@@ -55,12 +55,33 @@ Cùng đợt: dấu `last_check` thiếu nay được hiểu là "chưa kiểm t
 đây đọc thành 0, nên `now - 0 < 6 h` làm lần kiểm tra đầu tiên bị bỏ qua trên
 máy có đồng hồ nhỏ/sai).
 
+### 0.3 Crash `MissingForegroundServiceTypeException` trên Android 14+
+
+SM-M515F (Android 14) chết giữa lúc tải model: `ModelDownloadWorker` gọi
+`setForegroundAsync()`, WorkManager dựng `SystemForegroundService`, nhưng service
+đó **không khai `foregroundServiceType`** — từ API 34 Android ném
+`MissingForegroundServiceTypeException` ngay trong service, nên `try/catch` phía
+worker không đỡ được. App đặt `targetSdk = 35` nên luật API 34 áp dụng trên mọi
+máy Android 14+, không riêng máy nào.
+
+Sửa: manifest khai lại node của thư viện với `tools:node="merge"` và
+`android:foregroundServiceType="dataSync"` (kèm `xmlns:tools`), giữ nguyên
+`FOREGROUND_SERVICE_DATA_SYNC`. Phía Kotlin: `setForegroundAsync` chỉ còn **một**
+điểm gọi trong `tryForeground()`, guard `>= Build.VERSION_CODES.Q`, bắt
+`Throwable` (WorkManager bọc lỗi trong `ExecutionException`) và **nhớ** lần bị từ
+chối để các mốc tiến độ sau chỉ cập nhật notification thay vì gọi lại — lần đầu
+bị từ chối không làm hỏng việc tải.
+
+`tests/test_android_manifest.py` khoá lại cả hai phía (đã thử phá: bỏ type, bỏ
+quyền, đổi type trong worker → test đỏ), vì suite Kotlin không bao giờ nhìn thấy
+manifest.
+
 ## 1. Đã kiểm chứng trong sandbox
 
 | Việc | Lệnh | Kết quả |
 |---|---|---|
-| Toàn bộ suite Python | `python3 -m unittest discover -s tests` | **Ran 214 tests … OK (skipped=1)** |
-| Cùng suite qua pytest (đúng lệnh của CI) | `python3 -m pytest tests/ -q` | **213 passed, 1 skipped** |
+| Toàn bộ suite Python | `python3 -m unittest discover -s tests` | **Ran 221 tests … OK (skipped=2)** |
+| Cùng suite qua pytest (đúng lệnh của CI) | `python3 -m pytest tests/ -q` | **219 passed, 2 skipped** |
 | Khoảng trắng / cân bằng Kotlin | `python3 scripts/check_kotlin_structure.py` | **118/118 balanced** |
 | Native core C11 trên host (`-Werror`) | `bash scripts/host_test_voice_sdk.sh` | **HOST TEST: ALL PASS** (governor, router, FX block-invariance, VeriCode certificate: built / verifies / tampered rejected / truncated rejected) |
 | Generator tất định | `gen_registry.py && gen_packs.py && gen_ota_manifest.py && gen_android_assets.py --router-vectors` rồi `git status --porcelain voices/ …` | **không đổi một byte nào** |
@@ -68,6 +89,7 @@ máy có đồng hồ nhỏ/sai).
 | OTA manifest | `voices/ota_manifest.json` | schema `vinext-voice.ota/1`, **15 file**, chỉ `REGISTRY`/`PACK`/`DICTIONARY` |
 | Mọi `import com.vinext.voice.X` trỏ tới khai báo có thật | quét 208 khai báo trong `android/app/src` | không còn import treo sau khi xoá engine cũ |
 | CI của PR #13 (toàn bộ job) | `gh run view 51899443974` | **success** — `python-parity`, `model`, `native-sdk-host`, `apk-native-core`, `android-unit-tests` (ba vòng sửa: `PrefetchEngineTest`, `SpeechEngineTest`, OTA/registry) |
+| Manifest + foreground service | `python3 -m unittest tests.test_android_manifest` | **7/7 pass** — `FOREGROUND_SERVICE_DATA_SYNC` có mặt, `SystemForegroundService` khai `foregroundServiceType="dataSync"` với `tools:node="merge"`, mỗi type có quyền đi kèm, worker truyền type sau guard API và không để lỗi foreground thoát ra |
 | Workflow chỉ gọi file có thật | `python3 -m unittest tests.test_ci_workflow` | 8/8 pass (script, lớp JUnit, asset APK, generator, `-PwithNativeCore`, danh sách nguồn C của CMake khớp host test) |
 | Tài liệu Kaggle khớp code | `python3 -m unittest tests.test_kaggle_doc` | 11/11 pass, gồm parse **mọi ô Python** của tài liệu |
 | Kích thước file | `wc -l` các file mới | `OtaContentUpdater` 234, `OtaManifest` 236, `OtaVerifier` 69, `OtaRuntime` 59, `OrtZipVoiceSynthesizer` 259, `ZipVoiceVoices` 216, `ZipVoiceFrontEnd` 231, `OrtPiperSynthesizer` 180, `CharTokenizer` 41, `synth_multi.py` 221, `vizipvoice_engine.py` 268, `vizipvoice_features.py` 145, `voice_preset.py` 84 |
