@@ -149,6 +149,9 @@ liệt trong LICENSES.md).
 - `docs/ROUTER.md` — schema, thuật toán (3 phương án so sánh), fallback.
 - `docs/ANDROID_TTS.md` — kế hoạch Android System TTS Engine để vBook và mọi
   app đọc sách dùng chung gói giọng này.
+- `docs/ACCEPTANCE_11.md` — bản 11.0 đã kiểm chứng được gì trong sandbox, gì
+  chỉ CI trả lời được (Kotlin/Gradle/NDK/APK), và gì phải đo trên máy thật
+  (TTFA, nhiệt, chất lượng clone). Đọc trước khi tin một con số hiệu năng.
 
 ## Giấy phép
 
