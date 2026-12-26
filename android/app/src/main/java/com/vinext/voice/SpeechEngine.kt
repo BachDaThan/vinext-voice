@@ -332,7 +332,10 @@ class SpeechEngine(
         var releaseModel: (() -> Unit)? = null
         try {
             if (!warmUpNeeded(engineId, generation)) return
-            val voice = presetVoices.firstOrNull { it.engine == engineId } ?: return
+            // The fast engine has no preset voices: warm its one speaker.
+            val voice = presetVoices.firstOrNull { it.engine == engineId }
+                ?: registry.soloVoice(engineId)?.let { SpeechVoice(it, VoiceDsp()) }
+                ?: return
             prioritize(engineId)
             val (model, release) = renderingModel(engineId, threadCount())
             releaseModel = release

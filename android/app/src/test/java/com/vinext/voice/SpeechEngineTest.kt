@@ -401,9 +401,14 @@ class SpeechEngineTest {
         assertEquals("ai_han",
             e.voiceFor(e.resolve("vizipvoice:ai_han", "vi")!!, Tier.VIZIPVOICE, true)!!.entry.voice)
 
-        for (turbo in registry.voices.filter { it.engine == "vizipvoice" }) {
-            val v = e.voiceFor(e.resolve(turbo.id, turbo.lang)!!, Tier.PIPER, true)!!
-            assertEquals(turbo.id, turbo.gender, v.entry.gender)
+        for (quality in registry.voices.filter { it.engine == "vizipvoice" }) {
+            val v = e.voiceFor(e.resolve(quality.id, quality.lang)!!, Tier.PIPER, true)!!
+            assertEquals(quality.id, "piper-vi", v.engine)
+            // piper-vi ships one speaker and no catalogue row: its gender is
+            // unknown rather than inherited, so only the engine must match.
+            if (v.entry.id != "piper-vi:vais1000") {
+                assertEquals(quality.id, quality.gender, v.entry.gender)
+            }
         }
         val adam = e.voiceFor(e.resolve("vizipvoice:adam", "vi")!!, Tier.PIPER, true)!!
         assertEquals("piper-vi:vais1000", adam.id)
@@ -619,7 +624,8 @@ class SpeechEngineTest {
     @Test
     fun aSlowPhoneSwitchesToFewerSteps() {
         val e = readyEngine()
-        fast.onStep = { Thread.sleep(200) }
+        // Longer than any chunk's audio, so every chunk before the switch is slow.
+        fast.onStep = { Thread.sleep(2_000) }
         e.speak(text, e.defaultVoice, Recorder(), rate = 4.0)
         val chunks = fast.spoken.size
         assertTrue("$chunks chunks", chunks >= 3)

@@ -25,7 +25,7 @@ class EnginePinsTest {
 
     /** Published in the k2-fsa/sherpa-onnx `vocoder-models` release metadata. */
     private val vocosSha =
-        "bcb3b970e384161c4d6340bb9e999ff1c471b34c9bc0b1049a5014065ed3cc0"
+        "bcb3b970e384161c4d634f0bb9e999ff1c471b34c9bc0b1049a5014065ed3cc0"
 
     @Test
     fun theThreeEnginesAndTheirLicenses() {
