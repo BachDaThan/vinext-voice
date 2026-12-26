@@ -61,7 +61,8 @@ SM-M515F (Android 14) chết giữa lúc tải model: `ModelDownloadWorker` gọ
 `setForegroundAsync()`, WorkManager dựng `SystemForegroundService`, nhưng service
 đó **không khai `foregroundServiceType`** — từ API 34 Android ném
 `MissingForegroundServiceTypeException` ngay trong service, nên `try/catch` phía
-worker không đỡ được.
+worker không đỡ được. App đặt `targetSdk = 35` nên luật API 34 áp dụng trên mọi
+máy Android 14+, không riêng máy nào.
 
 Sửa: manifest khai lại node của thư viện với `tools:node="merge"` và
 `android:foregroundServiceType="dataSync"` (kèm `xmlns:tools`), giữ nguyên
