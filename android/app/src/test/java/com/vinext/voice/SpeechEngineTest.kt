@@ -25,14 +25,14 @@ import kotlin.math.roundToInt
 class SpeechEngineTest {
 
     private companion object {
-        /** Piper-Vi's declared output rate (22.05 kHz, VITS vais1000). */
+        /** Piper-Vi's declared output rate (16 kHz, VITS x_low `vivos`). */
         val ORT_PIPER_RATE = OrtPiperSynthesizer.SAMPLE_RATE
 
         /** Work units the fake reports per render, full quality vs light. */
         const val HEAVY_UNITS = 32
         const val LIGHT_UNITS = 16
 
-        const val SAMPLE_RATE = 22_050
+        const val SAMPLE_RATE = 16_000
     }
 
     @get:Rule
@@ -376,7 +376,7 @@ class SpeechEngineTest {
         assertEquals(87, e.voices().size)
         assertEquals(e.defaultVoice.id, e.resolve(null, "vi-VN")!!.id)
         assertEquals(e.defaultVoice.id, e.resolve(null, "")!!.id)
-        assertEquals("piper-vi:vais1000", e.resolve("piper-vi:Adam", "vi")!!.id)
+        assertEquals("piper-vi:vivos", e.resolve("piper-vi:Adam", "vi")!!.id)
         assertEquals("kokoro:af_heart", e.resolve(null, "en-US")!!.id)
         assertEquals("en-GB", e.resolve(null, "en-GB")!!.entry.lang)
         for (lang in listOf("ja", "zh", "es", "fr", "hi", "it", "pt")) {
@@ -407,12 +407,12 @@ class SpeechEngineTest {
             assertEquals(quality.id, "piper-vi", v.engine)
             // piper-vi ships one speaker and no catalogue row: its gender is
             // unknown rather than inherited, so only the engine must match.
-            if (v.entry.id != "piper-vi:vais1000") {
+            if (v.entry.id != "piper-vi:vivos") {
                 assertEquals(quality.id, quality.gender, v.entry.gender)
             }
         }
         val adam = e.voiceFor(e.resolve("vizipvoice:adam", "vi")!!, Tier.PIPER, true)!!
-        assertEquals("piper-vi:vais1000", adam.id)
+        assertEquals("piper-vi:vivos", adam.id)
 
         e.store.delete("piper-vi")
         assertEquals("only the quality engine is there", "vizipvoice", engineFor(Tier.PIPER))
@@ -568,7 +568,7 @@ class SpeechEngineTest {
             e.store, "pack_system", "pack_system.json",
             """{"voices":[
               {"id":"sys_1","name":"Hệ Thống","lang":"vi","gender":"male","age":"teens","style":"x",
-               "engine":"piper-vi","base_voice":"vais1000",
+               "engine":"piper-vi","base_voice":"vivos",
                "dsp":{"pitch_st":12,"speed":1.0,"brightness_db":1.2,"reverb_mix":0.05,"radio":true}},
               {"id":"sys_2","name":"T","lang":"vi","gender":"male","engine":"vizipvoice",
                "base_voice":"adam_bua","dsp":{"pitch_st":-3}},
@@ -576,7 +576,7 @@ class SpeechEngineTest {
         )
         assertEquals("87 presets plus the pack", 89, e.voices().size)
         val v = e.resolve("sys_1", "vi")!!
-        assertEquals("vais1000", v.entry.voice)
+        assertEquals("vivos", v.entry.voice)
         val out = Recorder()
         assertEquals(Outcome.DONE, e.speak("Nhiệm vụ mới đã được kích hoạt.", v, out))
         assertEquals("+6 semitones at most", (ORT_PIPER_RATE * 2.0.pow(0.5)).roundToInt(),

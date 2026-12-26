@@ -21,7 +21,8 @@ sys.path.insert(0, str(REPO))
 from router.router import load_registry, pick_voice  # noqa: E402
 
 # Licenses allowed in the registry. CC-BY-4.0 enters only with attribution
-# obligations (e.g. Piper vais1000, phase 2). CC-BY-NC / AGPL / personal-use
+# obligations (e.g. the VIVOS corpus behind Piper vivos, phase 2). CC-BY-NC /
+# AGPL / personal-use
 # licenses are forbidden — see LICENSES.md §Excluded.
 ALLOWED_LICENSES = {"Apache-2.0", "MIT", "CC-BY-4.0"}
 

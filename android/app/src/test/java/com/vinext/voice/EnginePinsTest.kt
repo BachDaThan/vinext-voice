@@ -33,7 +33,7 @@ class EnginePinsTest {
         assertEquals("MIT", EnginePins.PIPER.license)
         assertEquals("Apache-2.0", EnginePins.VIZIPVOICE.license)
         assertEquals("Apache-2.0", EnginePins.KOKORO.license)
-        assertEquals(22_050, EnginePins.PIPER.sampleRate)
+        assertEquals(16_000, EnginePins.PIPER.sampleRate)
         assertEquals(24_000, EnginePins.VIZIPVOICE.sampleRate)
     }
 

@@ -37,7 +37,7 @@ non-commercial): xem [docs/ANIME.md](docs/ANIME.md).
 | Engine | Giấy phép | Số giọng | Ngôn ngữ | Chất lượng |
 |---|---|---|---|---|
 | ViZipVoice INT8 (24 kHz) | Apache-2.0 | 33 (30 prompt + alias) | Việt (region Bắc/Trung/Nam, style tự nhiên/kể chuyện/tin tức) + **clone 3–8 s** | Truyền cảm — engine chính, flow matching 4–8 bước |
-| Piper-Vi `vais1000` (22,05 kHz) | MIT (dataset VAIS CC-BY-4.0) | 1 | Việt (mọi giọng ở trên đều đọc được bằng nó) | Siêu tốc — VITS một lượt, ~100 ms/câu |
+| Piper-Vi `vivos` (16 kHz) | MIT (engine; điều khoản corpus VIVOS chưa xác minh — xem LICENSES.md §2) | 1 | Việt (mọi giọng ở trên đều đọc được bằng nó) | Siêu tốc — VITS một lượt, ~100 ms/câu |
 | Kokoro-82M (24 kHz) | Apache-2.0 | 54 | en-US/GB, es, fr, hi, it, pt-BR, **ja (5)**, **zh (8)** | Nhỏ, đa ngôn ngữ |
 
 Tổng: **87 giọng** (54 Kokoro + 33 Việt), metadata đầy đủ cho UI:

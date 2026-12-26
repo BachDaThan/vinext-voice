@@ -28,41 +28,35 @@
           "path": "text_encoder.int8.onnx",
           "role": "text_encoder",
           "size": 5317497,
-          "sha256": null,
-          "size_source": "BachDaThan/ViZipVoice-ONNX-INT8 manifest.json (reported by the model owner)",
-          "sha_source": null
+          "sha256": "9b5edb50da67a5089a5e26af368d3919e914a2b1e3e42ba5fa6d0bbc12aa3026",
+          "size_source": "project owner, checked against the repository tree (this sandbox cannot reach huggingface.co)",
+          "sha_source": "project owner, checked against the repository tree (this sandbox cannot reach huggingface.co)"
         },
         {
           "path": "fm_decoder.int8.onnx",
           "role": "fm_decoder",
           "size": 123759585,
-          "sha256": null,
-          "size_source": "BachDaThan/ViZipVoice-ONNX-INT8 manifest.json (reported by the model owner)",
-          "sha_source": null
+          "sha256": "0cd3c6b3d34681d7b3b4e00bffb6cd5bbfecefeffc3b7b3204d1b36b339d68f7",
+          "size_source": "project owner, checked against the repository tree (this sandbox cannot reach huggingface.co)",
+          "sha_source": "project owner, checked against the repository tree (this sandbox cannot reach huggingface.co)"
         },
         {
           "path": "tokens.txt",
           "role": "tokens",
-          "size": null,
+          "size": 1600,
           "sha256": null,
-          "size_source": null,
-          "sha_source": null
-        },
-        {
-          "path": "model.json",
-          "role": "config",
-          "size": null,
-          "sha256": null,
-          "size_source": null,
-          "sha_source": null
+          "size_source": "project owner, checked against the repository tree (this sandbox cannot reach huggingface.co)",
+          "sha_source": null,
+          "note": "owner-supplied digest was 63 hex characters, not a SHA-256; left unpinned"
         },
         {
           "path": "config.json",
           "role": "config",
-          "size": null,
+          "size": 1463,
           "sha256": null,
-          "size_source": null,
-          "sha_source": null
+          "size_source": "project owner, checked against the repository tree (this sandbox cannot reach huggingface.co)",
+          "sha_source": null,
+          "note": "owner-supplied digest was 63 hex characters, not a SHA-256; left unpinned"
         },
         {
           "path": "voices",
@@ -102,29 +96,29 @@
     "piper-vi": {
       "title": "Piper VITS (single-pass, siêu tốc)",
       "license": "MIT",
-      "sample_rate": 22050,
+      "sample_rate": 16000,
       "model_type": "vits",
       "repo": "rhasspy/piper-voices",
       "revision": "main",
       "upstream": [
-        "rhasspy/piper-voices (MIT voices) + rhasspy/piper (MIT runtime)"
+        "rhasspy/piper-voices (MIT voices) + rhasspy/piper (MIT runtime), voice vi_VN-vivos-x_low (VIVOS corpus)"
       ],
-      "voice": "vais1000",
+      "voice": "vivos",
       "files": [
         {
-          "path": "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
+          "path": "vi/vi_VN/vivos/x_low/vi_VN-vivos-x_low.onnx",
           "role": "model",
-          "size": 63201294,
+          "size": null,
           "sha256": null,
-          "size_source": "byte-identical mirror smseagle/piper-voices (content-length 63201294)",
+          "size_source": "not weighed here; the Hub tree listing supplies size and hash at download time",
           "sha_source": null
         },
         {
-          "path": "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx.json",
+          "path": "vi/vi_VN/vivos/x_low/vi_VN-vivos-x_low.onnx.json",
           "role": "config",
-          "size": 4860,
+          "size": null,
           "sha256": null,
-          "size_source": "byte-identical mirror smseagle/piper-voices (content-length 4860)",
+          "size_source": "not weighed here; the Hub tree listing supplies size and hash at download time",
           "sha_source": null
         }
       ],

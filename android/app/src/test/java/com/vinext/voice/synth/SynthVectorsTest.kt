@@ -79,9 +79,9 @@ class SynthVectorsTest {
         val root = TestIo.assetJson("voices/registry.json")
         val registry = root.getJSONArray("voices")
         val piper = root.getJSONObject("engines").getJSONObject("piper-vi")
-        assertEquals("vais1000", piper.getString("default_voice"))
+        assertEquals("vivos", piper.getString("default_voice"))
         assertTrue(piper.getString("model_path"),
-            piper.getString("model_path").endsWith("vi_VN-vais1000-medium.onnx"))
+            piper.getString("model_path").endsWith("vi_VN-vivos-x_low.onnx"))
         assertEquals("no piper-vi row in voices", 0,
             (0 until registry.length()).map { registry.getJSONObject(it) }
                 .count { it.getString("engine") == "piper-vi" })

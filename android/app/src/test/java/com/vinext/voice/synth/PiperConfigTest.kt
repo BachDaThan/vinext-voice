@@ -13,8 +13,9 @@ import java.io.File
 /**
  * The Piper sidecar and the phoneme-id contract, without ONNX Runtime.
  *
- * `vi_VN-vais1000-medium.onnx.json` is a real, published file (4,860 B) in
- * `rhasspy/piper-voices`; its `phoneme_id_map` is the contract the graph was
+ * `vi_VN-vivos-x_low.onnx.json` is a real, published file in
+ * `rhasspy/piper-voices` (16 kHz x_low voice); its `phoneme_id_map` is the
+ * contract the graph was
  * exported against, and the pad symbol between every phone is what
  * `piper_phonemize` produces. Getting that wrong shifts the whole utterance by
  * one frame per phoneme — audible as a lisp, not as an exception — so it is
@@ -26,7 +27,7 @@ class PiperConfigTest {
     val tmp = TemporaryFolder()
 
     private fun config(map: String, extra: String = ""): PiperConfig =
-        PiperConfig.parse(JSONObject("""{"audio":{"sample_rate":22050},"num_speakers":1,
+        PiperConfig.parse(JSONObject("""{"audio":{"sample_rate":16000},"num_speakers":1,
             "phoneme_id_map":{$map},"phoneme_type":"espeak","num_symbols":4,
             "inference":{"noise_scale":0.667,"length_scale":1.0,"noise_w":0.8}$extra}"""))
 
@@ -35,7 +36,7 @@ class PiperConfigTest {
     @Test
     fun theSidecarIsReadAsPublished() {
         val cfg = config(simple)
-        assertEquals(22_050, cfg.sampleRate)
+        assertEquals(16_000, cfg.sampleRate)
         assertEquals(1, cfg.numSpeakers)
         assertEquals("espeak", cfg.phonemeType)
         assertEquals(listOf(2L), cfg.idsFor("a"))
@@ -79,9 +80,9 @@ class PiperConfigTest {
     @Test
     fun loadReadsTheFileItIsGiven() {
         val file = File(tmp.root, "voice.onnx.json")
-        file.writeText("""{"audio":{"sample_rate":22050},"phoneme_id_map":{$simple}}""")
+        file.writeText("""{"audio":{"sample_rate":16000},"phoneme_id_map":{$simple}}""")
         val cfg = PiperConfig.load(file)
-        assertEquals(22_050, cfg.sampleRate)
+        assertEquals(16_000, cfg.sampleRate)
         assertEquals(listOf(2L), cfg.idsFor("a"))
         // The runtime defaults match the published Vietnamese voice.
         assertEquals(0.667f, cfg.noiseScale)
@@ -104,8 +105,8 @@ class PiperConfigTest {
 
     @Test
     fun theFileNamesAreTheRegistryPaths() {
-        assertEquals("vi_VN-vais1000-medium.onnx", OrtPiperSynthesizer.MODEL)
-        assertEquals("vi_VN-vais1000-medium.onnx.json", OrtPiperSynthesizer.CONFIG)
-        assertEquals(22_050, OrtPiperSynthesizer.SAMPLE_RATE)
+        assertEquals("vi_VN-vivos-x_low.onnx", OrtPiperSynthesizer.MODEL)
+        assertEquals("vi_VN-vivos-x_low.onnx.json", OrtPiperSynthesizer.CONFIG)
+        assertEquals(16_000, OrtPiperSynthesizer.SAMPLE_RATE)
     }
 }

@@ -4,7 +4,7 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * Piper `vi_VN-vais1000-medium` on ONNX Runtime: one VITS pass, ~100 ms per
+ * Piper `vi_VN-vivos-x_low` on ONNX Runtime: one VITS pass, ~100 ms per
  * sentence on a 2020 mid-range phone. This is the "fast engine" of the registry
  * (`fast_engine: piper-vi`), used when the user asks for tốc độ or when the
  * adaptive tier decides the phone cannot afford a flow-matching render.
@@ -94,11 +94,11 @@ class OrtPiperSynthesizer private constructor(
     }
 
     companion object {
-        /** Output rate of `vi_VN-vais1000-medium` (VITS, 22.05 kHz). */
-        const val SAMPLE_RATE = 22_050
+        /** Output rate of `vi_VN-vivos-x_low` (VITS x_low, 16 kHz). */
+        const val SAMPLE_RATE = 16_000
 
-        const val MODEL = "vi_VN-vais1000-medium.onnx"
-        const val CONFIG = "vi_VN-vais1000-medium.onnx.json"
+        const val MODEL = "vi_VN-vivos-x_low.onnx"
+        const val CONFIG = "vi_VN-vivos-x_low.onnx.json"
 
         /**
          * Two files in one directory (`dir` is the model dir of the registry).
@@ -166,7 +166,7 @@ class PiperConfig(
             require(map.isNotEmpty()) { "phoneme_id_map is empty" }
             val inference = root.optJSONObject("inference")
             return PiperConfig(
-                sampleRate = audio?.optInt("sample_rate", 22050) ?: 22050,
+                sampleRate = audio?.optInt("sample_rate", SAMPLE_RATE) ?: SAMPLE_RATE,
                 numSpeakers = root.optInt("num_speakers", 1),
                 phonemeIdMap = map,
                 phonemeType = root.optString("phoneme_type", "espeak"),

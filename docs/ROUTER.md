@@ -16,11 +16,11 @@ engine (Kotlin, same JSON) both consume it.
       "role": "quality", "steps": 8, "clone_seconds": [3, 8],
       "default_voice": "adam_bua"      // preset_index 0..29 of the package
     },
-    "piper-vi": {                     // Piper VITS, 22.05 kHz, MIT
+    "piper-vi": {                     // Piper VITS, 16 kHz, MIT
       "repo": "rhasspy/piper-voices",
-      "license": "MIT", "sample_rate": 22050,
-      "role": "fast_engine", "default_voice": "vais1000",
-      "model": "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx"
+      "license": "MIT", "sample_rate": 16000,
+      "role": "fast_engine", "default_voice": "vivos",
+      "model": "vi/vi_VN/vivos/x_low/vi_VN-vivos-x_low.onnx"
     },
     "kokoro": { "repo": "onnx-community/Kokoro-82M-v1.0-ONNX",
                  "license": "Apache-2.0", "sample_rate": 24000,

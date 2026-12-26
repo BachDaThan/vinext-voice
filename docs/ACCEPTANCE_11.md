@@ -14,7 +14,7 @@ là một lệnh đã chạy và kết quả đã đọc.
 | 4 | Đồng bộ ViNext Voice SDK v11.0 (`vxs_gate_enter`, `-march=armv8-a+simd`, trang 16 KB, `-PwithNativeCore`, wrapper ctypes có fallback NumPy) | ✅ host test PASS; APK/NDK chờ CI |
 | 5 | OTA data-only, fail-closed | ✅ code + test; swap/rollback thật chờ máy |
 | 6 | Tài liệu Kaggle 2 ô (T4 x2) | ✅ tài liệu + test ràng buộc tài liệu với code |
-| 7 | Acceptance ≥132 test, host test PASS, CI sạch | ✅ 221 test Python + suite JUnit; CI xanh ở run `51899443974` (5 job, `release-apk` chỉ chạy trên `main`); bản sửa crash foreground service (§0.3) chờ run kế tiếp; hash SHA-256 thật của weight vẫn thiếu (§4.1) |
+| 7 | Acceptance ≥132 test, host test PASS, CI sạch | ✅ 225 test Python + suite JUnit; CI xanh ở run `51899443974` (5 job, `release-apk` chỉ chạy trên `main`); bản sửa crash foreground service (§0.3) chờ run kế tiếp; hash SHA-256 thật của weight vẫn thiếu (§4.1) |
 
 Các commit của đợt 11.0 nằm trên nhánh `arena/686d2751-vinext-voice` (PR #13).
 Ba commit đầu dựng tính năng — `0a62302` (engine + catalogue + OTA data-only),
@@ -25,7 +25,7 @@ và nguyên nhân trong message (bắt đầu từ `e44e38f`, kết thúc ở `3
 ### 0.1 Vì sao `piper-vi` cần một "loa mặc định" tổng hợp
 
 `piper-vi` chỉ khai báo trong khối `engines` (`repo`, `model_path`,
-`default_voice: vais1000`) và **không** có dòng nào trong `voices` — đó là engine
+`default_voice: vivos`) và **không** có dòng nào trong `voices` — đó là engine
 siêu tốc một giọng. Hệ quả đã gặp trên CI: `voiceFor(..., Tier.PIPER)` không
 tìm được giọng thay thế (`presetFor(engine = "piper-vi")` trả `null`), còn khi
 `Router.pickVoice` trả về giọng của engine khác thì `speak()` nhận một
@@ -33,14 +33,14 @@ tìm được giọng thay thế (`presetFor(engine = "piper-vi")` trả `null`)
 
 Cách sửa (đều nằm trong code, không thêm asset):
 
-* `VoiceRegistry.soloVoice(engineId)` dựng `piper-vi:vais1000` từ khối `engines`
+* `VoiceRegistry.soloVoice(engineId)` dựng `piper-vi:vivos` từ khối `engines`
   khi catalogue không có giọng nào của engine đó (engine có catalogue thì trả
   `null`).
 * `SpeechEngine.standIn()` chỉ nhận giọng thay thế **đúng engine**, sau đó mới
   tới `soloVoice()`; `voiceFor()` từ chối trả về giọng lệch engine.
 * Vòng `store.acquire()` bị chặn: 3 lần thì trả `Outcome.MODEL_MISSING` thay vì
   quay mãi (trước đây CI chỉ thấy "test timed out").
-* Pin/seed cũ kiểu `piper-vi:Adam` vẫn phân giải được về `piper-vi:vais1000`.
+* Pin/seed cũ kiểu `piper-vi:Adam` vẫn phân giải được về `piper-vi:vivos`.
 
 ### 0.2 OTA đọc registry 11.0
 
@@ -76,12 +76,53 @@ bị từ chối không làm hỏng việc tải.
 quyền, đổi type trong worker → test đỏ), vì suite Kotlin không bao giờ nhìn thấy
 manifest.
 
+### 0.4 Tải model sai đường dẫn: `vivos` thay `vais1000`, `voices/` thay `prompts/`
+
+Triệu chứng trên máy: hai dòng `Piper-Vi` và `ViZipVoice` kẹt ở `Đang tải… ? / ?`
+rồi `Tải lỗi`. Nguyên nhân là **đường dẫn trong pin không tồn tại ở repo thật**,
+nên request trả 404 trước khi có byte nào (vì thế `? / ?`), và một số file bị đặt
+sai chỗ:
+
+* `rhasspy/piper-voices` **không có** `vi/vi_VN/vais1000/medium/`. Giọng Việt nó
+  thật sự có là `vi/vi_VN/vivos/x_low/vi_VN-vivos-x_low.onnx` (+ `.onnx.json`),
+  một VITS **16 kHz** chứ không phải 22,05 kHz.
+* `BachDaThan/ViZipVoice-ONNX-INT8` để **30 clip tham chiếu trong `voices/`**,
+  không phải `prompts/`; gói này cũng **không có `model.json`**. Hai file
+  `text_encoder_int8.int8.onnx` / `fm_decoder_int8.int8.onnx` là bản quantize hai
+  lần của chính hai graph thật → nằm trong `excluded`, không tải.
+
+Sửa, đồng bộ ở cả bốn nơi (`scripts/tts_engines.py`, `scripts/gen_registry.py`,
+`voices/registry.json` + bản asset, `EnginePins.kt` / `OrtPiperSynthesizer.kt`):
+
+* Piper-Vi: `sampleRate = 16_000`, `vivos` x_low. Size/hash **không bịa**: để
+  `null`, `EngineCatalog.engineSpec` lấy từ Hub listing lúc tải, và file không có
+  trong listing là `IOException` chứ không phải một lượt tải không kiểm tra.
+* ViZipVoice: `text_encoder.int8.onnx` 5.317.497 B / `fm_decoder.int8.onnx`
+  123.759.585 B kèm SHA-256 do chủ dự án cấp; `tokens.txt` (1.600 B) và
+  `config.json` (1.463 B) **không pin hash** — digest cấp cho hai file này chỉ có
+  **63 ký tự hex**, không phải SHA-256, nên không được ghi vào (test
+  `test_sizes_and_hashes_are_plausible` sẽ đỏ).
+* Vocoder 24 kHz: `EngineCatalog.repoVocoder()` dùng file `*vocos*.onnx` /
+  `*vocoder*.onnx` **trong chính repo model** nếu listing có (size + hash lấy từ
+  listing đó), chỉ khi repo không có mới rơi về asset release `vocos_24khz.onnx`
+  đã pin (MIT, `bcb3b970…d3cc0`).
+* Lỗi mạng/404: `downloadFileResumable` đã có `connectTimeout = 15 s`,
+  `readTimeout = 30 s`; thông báo lỗi giờ nêu **tên file + mã HTTP + URL** (trước
+  chỉ có mã), và UI/notification không còn hiện `? / ?` khi chưa biết tổng dung
+  lượng (`state_downloading_unknown_fmt`).
+
+Kiểm chứng: `tests/test_models_manifest.py` khoá đường dẫn `vivos`, `voices_dir`,
+hai SHA-256 thật, việc không còn `prompts/` trong pin, và so `registry.engines`
+với `EnginePins.kt`; suite Kotlin khoá `16_000` và tên file; `OmegaStreamingTest`
+có thêm test "vocoder lấy từ repo khi repo có". Sandbox **không** tải được
+`huggingface.co`, nên việc tải thật vẫn thuộc §3.
+
 ## 1. Đã kiểm chứng trong sandbox
 
 | Việc | Lệnh | Kết quả |
 |---|---|---|
-| Toàn bộ suite Python | `python3 -m unittest discover -s tests` | **Ran 221 tests … OK (skipped=2)** |
-| Cùng suite qua pytest (đúng lệnh của CI) | `python3 -m pytest tests/ -q` | **219 passed, 2 skipped** |
+| Toàn bộ suite Python | `python3 -m unittest discover -s tests` | **Ran 225 tests … OK (skipped=2)** |
+| Cùng suite qua pytest (đúng lệnh của CI) | `python3 -m pytest tests/ -q` | **223 passed, 2 skipped** |
 | Khoảng trắng / cân bằng Kotlin | `python3 scripts/check_kotlin_structure.py` | **118/118 balanced** |
 | Native core C11 trên host (`-Werror`) | `bash scripts/host_test_voice_sdk.sh` | **HOST TEST: ALL PASS** (governor, router, FX block-invariance, VeriCode certificate: built / verifies / tampered rejected / truncated rejected) |
 | Generator tất định | `gen_registry.py && gen_packs.py && gen_ota_manifest.py && gen_android_assets.py --router-vectors` rồi `git status --porcelain voices/ …` | **không đổi một byte nào** |
@@ -131,6 +172,10 @@ Không có số đo nào dưới đây được suy ra từ lý thuyết; tất 
    `readelf -lW libvinext_voice_sdk.so` trong APK release ở CI, cộng cài thật).
 5. **OTA thật**: swap nguyên tử + rollback khi mạng đứt giữa chừng trên thiết bị.
 6. **APK cài đè** giữ đúng chữ ký (job `release-apk`).
+7. **Hai lượt tải model thật** (Piper-Vi `vivos` và ViZipVoice `voices/`): phải
+   xong không 404 và không còn `? / ?`; đây là thứ sandbox không kiểm được vì
+   `huggingface.co` bị chặn. Nếu repo model có vocoder riêng thì lượt tải chỉ đi
+   một host — kiểm bằng logcat (xem URL trong thông báo lỗi nếu có).
 
 ## 4. Quyết định đã biết, cần nhắc lại khi đọc kết quả
 
@@ -167,7 +212,7 @@ Khi có hash, thêm `piper`/`piper_reference.py` (chạy `noise_scale = 0` để
 |---|---|---|
 | `vizipvoice` | Apache-2.0 | `BachDaThan/ViZipVoice-ONNX-INT8` (ViZipVoice, char tokenizer, 24 kHz) |
 | vocoder | MIT | `vocos_24khz.onnx` — Vocos của charactr, **bắt buộc**, không thay được bằng vocoder khác |
-| `piper-vi` | MIT (+ dataset VAIS CC-BY-4.0) | `rhasspy/piper-voices` `vi_VN-vais1000-medium` |
+| `piper-vi` | MIT (engine; điều khoản corpus VIVOS **chưa xác minh**) | `rhasspy/piper-voices` `vi_VN-vivos-x_low`, 16 kHz |
 | `kokoro` | Apache-2.0 | `onnx-community/Kokoro-82M-v1.0-ONNX` |
 
 Không có engine NC/AGPL nào trong repo; chi tiết đầy đủ ở `LICENSES.md` và
@@ -187,8 +232,8 @@ git clone --branch arena/686d2751-vinext-voice \
 
 pip install --break-system-packages -r requirements.txt pytest
 
-python3 -m unittest discover -s tests          # 213 test
-python3 -m pytest tests/ -q                    # 212 passed, 1 skipped
+python3 -m unittest discover -s tests          # 225 test
+python3 -m pytest tests/ -q                    # 223 passed, 2 skipped
 python3 scripts/check_kotlin_structure.py      # 118/118
 bash scripts/host_test_voice_sdk.sh            # HOST TEST: ALL PASS
 

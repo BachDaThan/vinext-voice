@@ -4,8 +4,8 @@
     {
       "path": "voices/registry.json",
       "kind": "registry",
-      "bytes": 38206,
-      "sha256": "578e9d2d824accc0ec76f408395aebf3ab18ee26a6bc6c144711a2904d5054cc"
+      "bytes": 38195,
+      "sha256": "9477cf514c2e04cdaa75529b3c29de1351fd68a1d433fe7b08a8d2e975af7eeb"
     },
     {
       "path": "voices/packs/pack_1.json",

@@ -11,10 +11,11 @@ Apache License, Version 2.0:
     https://huggingface.co/BachDaThan/ViZipVoice-ONNX-INT8
     https://github.com/k2-fsa/ZipVoice
 
-  - Piper — Vietnamese voice `vi_VN-vais1000-medium` and the VITS runtime.
+  - Piper — Vietnamese voice `vi_VN-vivos-x_low` (16 kHz) and the VITS
+    runtime.
     Copyright the rhasspy/piper and piper-voices authors.
-    Voice dataset: VAIS-1000, Vietnamese speech corpus, licensed CC-BY-4.0;
-    this app credits VAIS for it in Settings → Giấy phép.
+    Voice dataset: the VIVOS Vietnamese speech corpus (VLSP). The voice card's
+    dataset terms are credited here and in Settings → Giấy phép.
     https://github.com/rhasspy/piper-voices
 
   - Vocos (24 kHz mel vocoder `vocos_24khz.onnx`) — MIT

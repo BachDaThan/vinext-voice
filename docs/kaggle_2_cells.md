@@ -23,7 +23,7 @@ cài trong một `venv` Python **3.12** riêng, không đụng vào Python hệ 
 |---|---|---|---|
 | `vizipvoice` (ViZipVoice INT8, 24 kHz, flow matching 8 bước) | 844 | 33 (30 preset + alias) | GPU `cuda:0` |
 | `kokoro` (Kokoro-82M, 24 kHz) | 156 | 54 | GPU `cuda:1` |
-| `piper-vi` (VITS một lượt, 22.05 kHz) | 0 (engine siêu tốc của mọi giọng Việt) | 1 | **CPU** — `onnxruntime` |
+| `piper-vi` (VITS một lượt, 16 kHz) | 0 (engine siêu tốc của mọi giọng Việt) | 1 | **CPU** — `onnxruntime` |
 
 - Mỗi giọng gốc chỉ render **một lần**, sau đó `apply_dsp_seed` tạo ra từng seed
   (87 lần suy luận cho 1000 giọng). DSP chạy bằng numpy/scipy trên CPU, và ưu tiên
@@ -376,6 +376,6 @@ print("ĐÃ PUSH docs/kaggle_render_report.json")
 |---|---|---|---|---|
 | Cách sinh | tự hồi quy từng token | tự hồi quy từng token | flow matching 8 bước cho cả câu | VITS một lượt |
 | Thời gian mỗi câu (Snapdragon 730) | 16–22 s | ~8 s | mục tiêu 1–3 s | ~0,1 s |
-| Tần số | 48 kHz | 24 kHz | 24 kHz | 22,05 kHz |
+| Tần số | 48 kHz | 24 kHz | 24 kHz | 16 kHz |
 | Clone giọng | có (ref_audio) | không | **3–8 s**, 30 preset | không (1 giọng) |
-| License | Apache-2.0 | Apache-2.0 | Apache-2.0 | MIT (dataset VAIS CC-BY-4.0) |
+| License | Apache-2.0 | Apache-2.0 | Apache-2.0 | MIT (điều khoản corpus VIVOS chưa xác minh) |

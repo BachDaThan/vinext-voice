@@ -33,6 +33,9 @@ object EngineCatalog {
 
     const val KOKORO = "kokoro"
 
+    /** File name of the 24 kHz mel vocoder the flow matcher needs. */
+    const val VOCODER = "vocos_24khz.onnx"
+
     /** Engine ids in control-panel order (see [EnginePins.ENGINES]). */
     val ENGINES: List<String> = EnginePins.ENGINES.map { it.id }
 
@@ -140,6 +143,22 @@ object EngineCatalog {
             files = listOf(ModelStore.FileSpec("${pack.id}.json", "$base/${pack.file}", null)),
         )
 
+    /**
+     * A vocoder file published inside [VIZIPVOICE_REPO] (`*vocos*.onnx` or
+     * `*vocoder*.onnx`), or null when the repo carries none - then the pinned
+     * sherpa-onnx release asset is used. The smallest candidate wins, so a
+     * stray archive or test graph cannot shadow the 24 kHz model.
+     */
+    fun repoVocoder(listed: Collection<RemoteFile>): RepoFile? =
+        listed.filter { file ->
+            val name = file.path.substringAfterLast('/')
+            name.endsWith(".onnx") && name.length > ".onnx".length &&
+                (name.contains("vocos", ignoreCase = true) ||
+                    name.contains("vocoder", ignoreCase = true))
+        }.minByOrNull { it.size }?.let { file ->
+            RepoFile(VIZIPVOICE_REPO, file.path, file.size, file.sha256)
+        }
+
     /** [sha256] is null for small files that are not in Git LFS. */
     data class RemoteFile(val path: String, val size: Long, val sha256: String?)
 
@@ -189,8 +208,15 @@ object EngineCatalog {
         val listings = HashMap<Repo, Map<String, RemoteFile>>()
         fun byPath(repo: Repo): Map<String, RemoteFile> =
             listings.getOrPut(repo) { list(repo).associateBy { it.path } }
+        // The vocoder may be published inside the model repo itself. Prefer
+        // that copy - its size and hash come from the same listing - and keep
+        // the pinned release asset only as the fallback for a repo without one.
+        val pinnedFiles = files(id, registry.voices)
+        val inRepo = if (id == VIZIPVOICE) repoVocoder(byPath(VIZIPVOICE_REPO).values) else null
+        val chosen = if (inRepo == null) pinnedFiles
+        else pinnedFiles.filterNot { it.name == VOCODER } + inRepo
         // A directory pin is expanded through the same listing, fetched once.
-        val files = expand(files(id, registry.voices)) { repo -> byPath(repo).values.toList() }
+        val files = expand(chosen) { repo -> byPath(repo).values.toList() }
         return ModelStore.EngineSpec(
             id = id,
             license = registry.enginesLicense(id).orEmpty(),

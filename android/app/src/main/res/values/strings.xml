@@ -39,6 +39,8 @@
     <string name="packs_download_all">Tải tất cả gói giọng</string>
     <string name="state_not_downloaded">Chưa tải</string>
     <string name="state_downloading_fmt">Đang tải… %1$s / %2$s</string>
+    <!-- Until the first byte tells us the size: no "? / ?" placeholder. -->
+    <string name="state_downloading_unknown_fmt">Đang tải… %1$s</string>
     <string name="state_failed_fmt">Tải lỗi: %1$s</string>
     <string name="state_ready_fmt">Sẵn sàng · %1$s</string>
     <string name="state_in_use_fmt">Đang đọc · %1$s</string>

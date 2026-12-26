@@ -1,6 +1,6 @@
 > **Engine note (11.0).** This document was written when the Vietnamese engines
 > were VieNeu v3 Turbo / v3 Nano. Both are retired: the flow-matching ViZipVoice
-> (24 kHz, `OrtZipVoiceSynthesizer.kt`) and the one-pass Piper-Vi (22.05 kHz,
+> (24 kHz, `OrtZipVoiceSynthesizer.kt`) and the one-pass Piper-Vi (16 kHz,
 > `OrtPiperSynthesizer.kt`) replaced them, and the names below have been updated.
 > Latency and temperature figures in §"field logs" were measured on the old
 > engines; treat them as history, not as claims about the new ones.
@@ -114,7 +114,7 @@ Key classes (Kotlin):
 1. App calls `TextToSpeech.speak(text, …, voiceName)`.
 2. `onSynthesizeText` → `Chunker` (≤240 chars, sentence boundaries).
 3. For each chunk: `EngineRouter`-selected session produces PCM @ engine rate
-   (24 kHz ViZipVoice + Kokoro / 22.05 kHz Piper-Vi); resample to the callback's requested
+   (24 kHz ViZipVoice + Kokoro / 16 kHz Piper-Vi); resample to the callback's requested
    rate via `AudioTrack`/SoX-lite or report 24/48 kHz as supported rates.
 4. 0.30 s silence inserted between chunks (same as `scripts/synth_vi.py`).
 5. Callback receives partial audio as it is produced → apps get streaming
