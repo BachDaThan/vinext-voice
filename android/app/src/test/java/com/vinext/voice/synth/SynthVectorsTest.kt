@@ -87,7 +87,7 @@ class SynthVectorsTest {
             .filter { it.getString("engine") == "vizipvoice" }
         assertEquals(33, zip.size)
         for (voice in zip) {
-            assertTrue(voice.has("preset_index"), voice.getString("id"))
+            assertTrue("preset_index of ${voice.getString("id")}", voice.has("preset_index"))
             val index = voice.getInt("preset_index")
             assertTrue("$index in 0..29", index in 0..29)
             assertTrue(voice.getBoolean("clone"))

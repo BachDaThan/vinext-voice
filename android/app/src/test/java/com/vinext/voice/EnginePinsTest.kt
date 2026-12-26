@@ -113,8 +113,9 @@ class EnginePinsTest {
         val tokens = EnginePins.VIZIPVOICE.files.single { it.name == "tokens.txt" }
         assertNull(tokens.size)
         assertNull(tokens.sha256)
-        assertEquals("the panel must show '?' rather than a guess", "?", EnginePins.pinnedSize("vizipvoice"))
-        assertEquals("63 MB", EnginePins.pinnedSize("piper-vi"))
+        assertEquals("the panel must show '?' rather than a guess", "?",
+            EngineCatalog.pinnedSize("vizipvoice"))
+        assertEquals("63 MB", EngineCatalog.pinnedSize("piper-vi"))
     }
 
     @Test

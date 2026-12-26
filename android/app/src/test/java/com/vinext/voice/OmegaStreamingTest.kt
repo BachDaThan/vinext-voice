@@ -1,6 +1,7 @@
 package com.vinext.voice
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -157,7 +158,7 @@ class OmegaStreamingTest {
         val licenses = EngineCatalog.ENGINES.associateWith { EnginePins.of(it).license }
         assertEquals(mapOf("piper-vi" to "MIT", "vizipvoice" to "Apache-2.0", "kokoro" to "Apache-2.0"),
             licenses)
-        fun urls(id: String) = EngineCatalog.files(id, registry.voices).map { it.url }
+        fun urls(id: String) = EngineCatalog.files(id, registry.voices).mapNotNull { it.url }
         assertEquals(
             "https://huggingface.co/rhasspy/piper-voices/resolve/main/" +
                 "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
@@ -170,7 +171,8 @@ class OmegaStreamingTest {
         assertTrue(urls("vizipvoice").none { it.contains("fm_decoder_int8.int8.onnx") })
         // The flow matcher emits log-mel, so the Vocos vocoder is mandatory.
         val vocoder = urls("vizipvoice").single { it.endsWith("vocos_24khz.onnx") }
-        assertTrue(vocoder, vocoder.startsWith("https://github.com/k2-fsa/sherpa-onnx/releases/download/"))
+        assertTrue("the vocoder comes from the sherpa-onnx release, not the Hub",
+            vocoder.startsWith("https://github.com/k2-fsa/sherpa-onnx/releases/download/"))
         assertEquals(54, urls("kokoro").count { it.endsWith(".bin") })
     }
 
