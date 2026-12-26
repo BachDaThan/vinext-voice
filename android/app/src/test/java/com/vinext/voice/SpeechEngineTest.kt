@@ -94,7 +94,7 @@ class SpeechEngineTest {
     private val registry = VoiceRegistry.fromJson(TestIo.asset("voices/registry.json").readText())
     private var loads = 0
 
-    /** Turbo and Kokoro: every chunk is three pieces of a tone. */
+    /** The quality engine and Kokoro: every chunk is three pieces of a tone. */
     private inner class FakeModel(private val sampleRate: Int) : SpeechModel {
         override fun render(request: SpeechModel.Request, emit: (FloatArray) -> Unit): Boolean {
             requests += request
@@ -198,11 +198,11 @@ class SpeechEngineTest {
     }
 
     @Test
-    fun pinnedNanoSurvivesVoiceAndEngineChanges() {
+    fun pinnedFastEngineSurvivesVoiceAndEngineChanges() {
         val e = readyEngine().also("vizipvoice")
         e.pin("piper-vi")
-        val adam = e.resolve("piper-vi:Adam", "vi")!!
-        val maiAnh = e.resolve("piper-vi:Mai Anh", "vi")!!
+        val adam = e.resolve("vizipvoice:adam", "vi")!!
+        val maiAnh = e.resolve("vizipvoice:mai_anh", "vi")!!
 
         assertEquals(
             Outcome.DONE,
@@ -216,13 +216,13 @@ class SpeechEngineTest {
             Outcome.DONE,
             e.speak("Xin chào Mai Anh.", maiAnh, Recorder(), tier = Tier.PIPER, adaptive = false),
         )
-        assertEquals("Nano and Turbo each load once", 2, loads)
+        assertEquals("the fast engine and the quality engine each load once", 2, loads)
 
         e.unloadIfIdle()
-        assertFalse("pinned Nano stays resident", fast.closed)
+        assertFalse("the pinned fast engine stays resident", fast.closed)
         e.unpin("piper-vi")
         e.unloadIfIdle()
-        assertTrue("unpin releases Nano on idle", fast.closed)
+        assertTrue("unpin releases the fast engine on idle", fast.closed)
     }
 
     @Test
@@ -244,7 +244,7 @@ class SpeechEngineTest {
             Outcome.DONE,
             e.speak("Xin chào preview lần hai.", e.defaultVoice, Recorder(), tier = Tier.VIZIPVOICE, adaptive = false),
         )
-        assertEquals("the current preview lease kept Turbo resident", 1, loads)
+        assertEquals("the current preview lease kept the engine resident", 1, loads)
 
         currentLease.close()
         e.unloadIfIdle()
@@ -252,7 +252,7 @@ class SpeechEngineTest {
             Outcome.DONE,
             e.speak("Xin chào preview lần ba.", e.defaultVoice, Recorder(), tier = Tier.VIZIPVOICE, adaptive = false),
         )
-        assertEquals("release returns Turbo to on-demand loading", 2, loads)
+        assertEquals("release returns the engine to on-demand loading", 2, loads)
         currentLease.close() // closing a lease twice is harmless
     }
 
@@ -274,7 +274,7 @@ class SpeechEngineTest {
             Outcome.DONE,
             e.speak("Xin chào preview lần hai.", e.defaultVoice, Recorder(), tier = Tier.VIZIPVOICE, adaptive = false),
         )
-        assertEquals("loading Kokoro did not evict the preview Turbo", 2, loads)
+        assertEquals("loading Kokoro did not evict the preview engine", 2, loads)
         retention.close()
         e.unloadIfIdle()
     }
@@ -373,9 +373,9 @@ class SpeechEngineTest {
     fun everyLanguageOfTheRegistryHasAVoice() {
         val e = engine()
         assertEquals(87, e.voices().size)
-        assertEquals("vizipvoice:Hải Đăng", e.resolve(null, "vi-VN")!!.id)
-        assertEquals("vizipvoice:Hải Đăng", e.resolve(null, "")!!.id)
-        assertEquals("piper-vi:Adam", e.resolve("piper-vi:Adam", "vi")!!.id)
+        assertEquals(e.defaultVoice.id, e.resolve(null, "vi-VN")!!.id)
+        assertEquals(e.defaultVoice.id, e.resolve(null, "")!!.id)
+        assertEquals("piper-vi:vais1000", e.resolve("piper-vi:Adam", "vi")!!.id)
         assertEquals("kokoro:af_heart", e.resolve(null, "en-US")!!.id)
         assertEquals("en-GB", e.resolve(null, "en-GB")!!.entry.lang)
         for (lang in listOf("ja", "zh", "es", "fr", "hi", "it", "pt")) {
@@ -389,27 +389,29 @@ class SpeechEngineTest {
     }
 
     @Test
-    fun theTierSelectsTurboOrNano() {
+    fun theTierSelectsTheQualityOrTheFastEngine() {
         val e = readyEngine()
         val haiDang = e.defaultVoice
         fun engineFor(tier: Tier) = e.voiceFor(haiDang, tier, adaptive = true)!!.engine
-        assertEquals("without Turbo", "piper-vi", engineFor(Tier.VIZIPVOICE))
+        assertEquals("without the quality engine", "piper-vi", engineFor(Tier.VIZIPVOICE))
         e.also("vizipvoice")
         assertEquals("vizipvoice", engineFor(Tier.VIZIPVOICE))
         assertEquals("piper-vi", engineFor(Tier.PIPER))
-        // A Nano voice stays what the user picked.
-        assertEquals("Ái Hân", e.voiceFor(e.resolve("piper-vi:Ái Hân", "vi")!!, Tier.VIZIPVOICE, true)!!.entry.voice)
+        // A quality-engine voice stays what the user picked.
+        assertEquals("ai_han",
+            e.voiceFor(e.resolve("vizipvoice:ai_han", "vi")!!, Tier.VIZIPVOICE, true)!!.entry.voice)
 
         for (turbo in registry.voices.filter { it.engine == "vizipvoice" }) {
             val v = e.voiceFor(e.resolve(turbo.id, turbo.lang)!!, Tier.PIPER, true)!!
             assertEquals(turbo.id, turbo.gender, v.entry.gender)
         }
-        val adam = e.voiceFor(e.resolve("vizipvoice:Adam", "vi")!!, Tier.PIPER, true)!!
-        assertEquals("piper-vi:Adam", adam.id)
+        val adam = e.voiceFor(e.resolve("vizipvoice:adam", "vi")!!, Tier.PIPER, true)!!
+        assertEquals("piper-vi:vais1000", adam.id)
 
         e.store.delete("piper-vi")
-        assertEquals("only Turbo is there", "vizipvoice", engineFor(Tier.PIPER))
-        assertEquals("vizipvoice", e.voiceFor(e.resolve("piper-vi:Ái Hân", "vi")!!, Tier.VIZIPVOICE, true)!!.engine)
+        assertEquals("only the quality engine is there", "vizipvoice", engineFor(Tier.PIPER))
+        assertEquals("vizipvoice",
+            e.voiceFor(e.resolve("vizipvoice:ai_han", "vi")!!, Tier.VIZIPVOICE, true)!!.engine)
     }
 
     @Test
@@ -419,12 +421,12 @@ class SpeechEngineTest {
         assertEquals(Outcome.DONE, e.speak(text, e.defaultVoice, out, rate = 1.25))
         assertEquals(24_000, out.sampleRate)
         assertEquals(SpeechPlan.of(text).map { it.text }, requests.map { it.text })
-        assertTrue(requests.all { it.tempo == 1.25 && it.voice.voice == "Hải Đăng" })
+        assertTrue(requests.all { it.tempo == 1.25 && it.voice.voice == e.defaultVoice.entry.voice })
         assertTrue("${out.writes} writes", out.writes >= 3 * requests.size)
     }
 
     @Test
-    fun aPhoneTooSlowForTurboUsesNanoNextTime() {
+    fun aPhoneTooSlowForTheQualityEngineUsesTheFastOneNextTime() {
         val e = readyEngine().also("vizipvoice")
         renderMillis = 700
         e.speak(text, e.defaultVoice, Recorder(), rate = 4.0)
@@ -438,7 +440,7 @@ class SpeechEngineTest {
                 onEngineSelected = { selected = it },
             ),
         )
-        assertEquals("the adaptive callback reports Nano too", "piper-vi", selected)
+        assertEquals("the adaptive callback reports the fast engine too", "piper-vi", selected)
     }
 
     @Test
@@ -560,20 +562,20 @@ class SpeechEngineTest {
             e.store, "pack_system", "pack_system.json",
             """{"voices":[
               {"id":"sys_1","name":"Hệ Thống","lang":"vi","gender":"male","age":"teens","style":"x",
-               "engine":"piper-vi","base_voice":"Adam",
+               "engine":"piper-vi","base_voice":"vais1000",
                "dsp":{"pitch_st":12,"speed":1.0,"brightness_db":1.2,"reverb_mix":0.05,"radio":true}},
               {"id":"sys_2","name":"T","lang":"vi","gender":"male","engine":"vizipvoice",
-               "base_voice":"Hải Đăng","dsp":{"pitch_st":-3}},
+               "base_voice":"adam_bua","dsp":{"pitch_st":-3}},
               {"id":"sys_3","name":"?","lang":"vi","engine":"vizipvoice","base_voice":"Ai đó","dsp":{}}]}""",
         )
         assertEquals("87 presets plus the pack", 89, e.voices().size)
         val v = e.resolve("sys_1", "vi")!!
-        assertEquals("Adam", v.entry.voice)
+        assertEquals("vais1000", v.entry.voice)
         val out = Recorder()
         assertEquals(Outcome.DONE, e.speak("Nhiệm vụ mới đã được kích hoạt.", v, out))
         assertEquals("+6 semitones at most", (ORT_PIPER_RATE * 2.0.pow(0.5)).roundToInt(),
             out.sampleRate)
-        // On Nano a Turbo seed keeps its colour and gets a similar speaker.
+        // On the fast engine a quality-engine seed keeps its colour and gets a speaker.
         val low = Recorder()
         assertEquals(Outcome.DONE, e.speak("Xin chào các bạn.", e.resolve("sys_2", "vi")!!, low))
         assertEquals((ORT_PIPER_RATE * 2.0.pow(-0.25)).roundToInt(), low.sampleRate)
@@ -591,13 +593,13 @@ class SpeechEngineTest {
     }
 
     @Test
-    fun engineSelectionCallbackReportsNanoForTurboPackFallback() {
+    fun engineSelectionCallbackReportsTheFastEngineForAMissingPack() {
         val e = readyEngine()
         install(
             e.store, "pack_system", "pack_system.json",
             """{"voices":[
-              {"id":"sys_turbo","name":"Turbo pack","lang":"vi","gender":"male",
-               "engine":"vizipvoice","base_voice":"Hải Đăng","dsp":{"pitch_st":-3}}]}""",
+              {"id":"sys_turbo","name":"Pack","lang":"vi","gender":"male",
+               "engine":"vizipvoice","base_voice":"adam_bua","dsp":{"pitch_st":-3}}]}""",
         )
         val packed = e.resolve("sys_turbo", "vi")!!
         val out = Recorder()
@@ -609,7 +611,7 @@ class SpeechEngineTest {
                 onEngineSelected = { selected = it },
             ),
         )
-        assertEquals("the missing Turbo pack falls back to the installed Nano", "piper-vi", selected)
+        assertEquals("the missing quality engine falls back to the installed fast one", "piper-vi", selected)
         assertEquals("the pack's DSP colour is retained",
             (ORT_PIPER_RATE * 2.0.pow(-0.25)).roundToInt(), out.sampleRate)
     }

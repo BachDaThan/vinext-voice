@@ -24,19 +24,39 @@ Ba commit trên nhánh `arena/686d2751-vinext-voice`:
 c2f2a69 fix: multilingual CLI on all three engines, CI matrix off retired tests, stale prose
 ```
 
+### 0.1 Vì sao `piper-vi` cần một "loa mặc định" tổng hợp
+
+`piper-vi` chỉ khai báo trong khối `engines` (`repo`, `model_path`,
+`default_voice: vais1000`) và **không** có dòng nào trong `voices` — đó là engine
+siêu tốc một giọng. Hệ quả đã gặp trên CI: `voiceFor(..., Tier.PIPER)` không
+tìm được giọng thay thế (`presetFor(engine = "piper-vi")` trả `null`), còn khi
+`Router.pickVoice` trả về giọng của engine khác thì `speak()` nhận một
+`SpeechVoice` thuộc engine chưa cài và **quay vô hạn** ở vòng `store.acquire()`.
+
+Cách sửa (đều nằm trong code, không thêm asset):
+
+* `VoiceRegistry.soloVoice(engineId)` dựng `piper-vi:vais1000` từ khối `engines`
+  khi catalogue không có giọng nào của engine đó (engine có catalogue thì trả
+  `null`).
+* `SpeechEngine.standIn()` chỉ nhận giọng thay thế **đúng engine**, sau đó mới
+  tới `soloVoice()`; `voiceFor()` từ chối trả về giọng lệch engine.
+* Vòng `store.acquire()` bị chặn: 3 lần thì trả `Outcome.MODEL_MISSING` thay vì
+  quay mãi (trước đây CI chỉ thấy "test timed out").
+* Pin/seed cũ kiểu `piper-vi:Adam` vẫn phân giải được về `piper-vi:vais1000`.
+
 ## 1. Đã kiểm chứng trong sandbox
 
 | Việc | Lệnh | Kết quả |
 |---|---|---|
-| Toàn bộ suite Python | `python3 -m unittest discover -s tests` | **Ran 213 tests … OK (skipped=1)** |
-| Cùng suite qua pytest (đúng lệnh của CI) | `python3 -m pytest tests/ -q` | **212 passed, 1 skipped** |
+| Toàn bộ suite Python | `python3 -m unittest discover -s tests` | **Ran 214 tests … OK (skipped=1)** |
+| Cùng suite qua pytest (đúng lệnh của CI) | `python3 -m pytest tests/ -q` | **213 passed, 1 skipped** |
 | Khoảng trắng / cân bằng Kotlin | `python3 scripts/check_kotlin_structure.py` | **118/118 balanced** |
 | Native core C11 trên host (`-Werror`) | `bash scripts/host_test_voice_sdk.sh` | **HOST TEST: ALL PASS** (governor, router, FX block-invariance, VeriCode certificate: built / verifies / tampered rejected / truncated rejected) |
 | Generator tất định | `gen_registry.py && gen_packs.py && gen_ota_manifest.py && gen_android_assets.py --router-vectors` rồi `git status --porcelain voices/ …` | **không đổi một byte nào** |
 | Registry | `voices/registry.json` | 87 giọng (33 `vizipvoice` + 54 `kokoro`), 14 gói, **1.000 seed**, `defaults.vi = vizipvoice:adam_bua`, `defaults.en = kokoro:af_heart` |
 | OTA manifest | `voices/ota_manifest.json` | schema `vinext-voice.ota/1`, **15 file**, chỉ `REGISTRY`/`PACK`/`DICTIONARY` |
 | Mọi `import com.vinext.voice.X` trỏ tới khai báo có thật | quét 208 khai báo trong `android/app/src` | không còn import treo sau khi xoá engine cũ |
-| Workflow chỉ gọi file có thật | `python3 -m unittest tests.test_ci_workflow` | 7/7 pass (script, lớp JUnit, asset APK, generator, `-PwithNativeCore`) |
+| Workflow chỉ gọi file có thật | `python3 -m unittest tests.test_ci_workflow` | 8/8 pass (script, lớp JUnit, asset APK, generator, `-PwithNativeCore`, danh sách nguồn C của CMake khớp host test) |
 | Tài liệu Kaggle khớp code | `python3 -m unittest tests.test_kaggle_doc` | 11/11 pass, gồm parse **mọi ô Python** của tài liệu |
 | Kích thước file | `wc -l` các file mới | `OtaContentUpdater` 234, `OtaManifest` 236, `OtaVerifier` 69, `OtaRuntime` 59, `OrtZipVoiceSynthesizer` 259, `ZipVoiceVoices` 216, `ZipVoiceFrontEnd` 231, `OrtPiperSynthesizer` 180, `CharTokenizer` 41, `synth_multi.py` 221, `vizipvoice_engine.py` 268, `vizipvoice_features.py` 145, `voice_preset.py` 84 |
 

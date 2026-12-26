@@ -364,6 +364,13 @@ class SpeechEngine(
         // Old ids remain valid for clients which cached them before the
         // Android-visible, descriptive name was introduced.
         it.byId[id] ?: it.byPlatformName[id]
+    } ?: soloSpeech(id)
+
+    /** `piper-vi:<speaker>` from a pin or pack still names the one fast speaker. */
+    private fun soloSpeech(id: String?): SpeechVoice? {
+        val engine = id?.substringBefore(':')?.takeIf { it.isNotEmpty() } ?: return null
+        val solo = registry.soloVoice(engine) ?: return null
+        return SpeechVoice(solo, VoiceDsp())
     }
 
     /** The pack a voice came with, null for a preset voice. */
@@ -386,7 +393,11 @@ class SpeechEngine(
     private fun parsePack(json: String): List<SpeechVoice> {
         val seeds = JSONObject(json).getJSONArray("voices")
         return (0 until seeds.length()).map { seeds.getJSONObject(it) }.mapNotNull { seed ->
-            val base = registry.byId("${seed.optString("engine")}:${seed.getString("base_voice")}")
+            val engine = seed.optString("engine")
+            // A catalogue-less fast engine has one speaker, so a seed that
+            // names any base voice of it still renders.
+            val base = registry.byId("$engine:${seed.getString("base_voice")}")
+                ?: registry.soloVoice(engine)
                 ?: return@mapNotNull null
             SpeechVoice(
                 RegistryVoice.fromJson(seed).copy(voice = base.voice, region = base.region),
@@ -410,6 +421,8 @@ class SpeechEngine(
         val stand = standIns[engine to voice.entry]
             ?: standIn(voice.entry, engine)?.also { standIns[engine to voice.entry] = it }
             ?: return null
+        // Never hand back a voice of a third engine: speak() acquires by engine.
+        if (stand.engine != engine) return null
         return SpeechVoice(stand, voice.dsp)
     }
 
@@ -419,7 +432,11 @@ class SpeechEngine(
     /** The same speaker when both engines have him, else someone alike. */
     private fun standIn(voice: RegistryVoice, engine: String): RegistryVoice? =
         (presetVoices.firstOrNull { it.engine == engine && it.entry.voice == voice.voice }
-            ?: presetFor("vi", like = voice, engine = engine))?.entry
+            // The router may answer with a voice of another engine: keep the
+            // stand-in on [engine] or speak() cannot acquire it.
+            ?: presetFor("vi", like = voice, engine = engine)?.takeIf { it.engine == engine })
+            ?.entry
+            ?: registry.soloVoice(engine)
 
     // --------------------------------------------------------------- speech
 
@@ -599,9 +616,17 @@ class SpeechEngine(
         var plan = plan(text, requested, autoCast)
         if (plan.isEmpty()) return Outcome.DONE
         var voice: SpeechVoice
-        do { // again when the engine was removed just now: the other one may do
+        var attempt = 0
+        while (true) {
+            // Asking again lets the other engine answer when the first was
+            // removed mid-flight - but never in a busy loop. `speak()` on a
+            // voice whose engine is not installed used to spin here forever
+            // (CI saw only a test timeout); it now says MODEL_MISSING at once.
             voice = voiceFor(requested, tier, adaptive) ?: return Outcome.MODEL_MISSING
-        } while (!store.acquire(voice.engine))
+            if (store.acquire(voice.engine)) break
+            if (++attempt >= 3) return Outcome.MODEL_MISSING
+            Thread.yield()
+        }
         if (autoCast && voice.id != requested.id) {
             // Engine fell back (ViZipVoice->Piper-Vi stand-in): segment voices belong
             // to the requested engine's pool, so re-plan plainly with the

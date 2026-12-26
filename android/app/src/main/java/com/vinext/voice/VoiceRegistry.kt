@@ -155,6 +155,41 @@ class VoiceRegistry private constructor(private val root: JSONObject) {
         root.optJSONObject("engines")?.optJSONObject(engineId)?.optString("license")
             ?.takeIf { it.isNotEmpty() }
 
+    /**
+     * The speaker an engine ships when the catalogue lists no voices for it.
+     *
+     * Piper-Vi is a one-speaker fast engine declared only in `engines` (repo,
+     * model_path, default_voice), so `piper-vi:<default_voice>` has no entry in
+     * `voices`. The stand-in and the pack seeds need it anyway: without it the
+     * battery-saver fallback had nothing to render and `voiceFor()` answered
+     * with a voice of another engine, which `speak()` then could not acquire.
+     * Engines with a catalogue return null — the catalogue is the answer.
+     */
+    fun soloVoice(engineId: String): RegistryVoice? {
+        if (voices.any { it.engine == engineId }) return null
+        val spec = root.optJSONObject("engines")?.optJSONObject(engineId) ?: return null
+        val key = spec.optString("default_voice").takeIf { it.isNotEmpty() } ?: return null
+        byId["$engineId:$key"]?.let { return it }
+        return solo[id + key] ?: RegistryVoice(
+            id = "$engineId:$key",
+            engine = engineId,
+            name = key,
+            voice = key,
+            // Every catalogue-less engine today is the Vietnamese fast one.
+            lang = "vi",
+            gender = null,
+            region = null,
+            style = null,
+            age = null,
+            license = spec.optString("license", ""),
+            description = "fast fallback speaker",
+            source = spec.optString("repo", ""),
+            featured = null,
+        ).also { solo[engineId + key] = it }
+    }
+
+    private val solo = HashMap<String, RegistryVoice>()
+
     /** The raw registry JSON for [Router] (copy — Router must not mutate). */
     fun jsonForRouting(): JSONObject = JSONObject(root.toString())
 
