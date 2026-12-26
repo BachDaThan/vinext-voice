@@ -166,7 +166,10 @@ class PiperConfig(
             require(map.isNotEmpty()) { "phoneme_id_map is empty" }
             val inference = root.optJSONObject("inference")
             return PiperConfig(
-                sampleRate = audio?.optInt("sample_rate", SAMPLE_RATE) ?: SAMPLE_RATE,
+                // PiperConfig is top-level, so the companion constant must be
+                // qualified; the published x_low sidecar says 16 000 anyway.
+                sampleRate = audio?.optInt("sample_rate", OrtPiperSynthesizer.SAMPLE_RATE)
+                    ?: OrtPiperSynthesizer.SAMPLE_RATE,
                 numSpeakers = root.optInt("num_speakers", 1),
                 phonemeIdMap = map,
                 phonemeType = root.optString("phoneme_type", "espeak"),
