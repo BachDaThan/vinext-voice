@@ -79,8 +79,8 @@ Filter the pool by lang ∧ gender ∧ region ∧ style ∧ engine; take the fir
 **B. Hard filter on language (+engine), weighted score on soft attributes** ← **chosen**
 Language is a capability boundary (a Kokoro voice cannot read Vietnamese), so it
 stays a hard filter. Everything else is a preference: score each candidate and
-take the max; ties break by engine rank (turbo beats nano at equal evidence),
-then deterministically by id.
+take the max; ties break by engine rank (vizipvoice beats kokoro beats piper-vi at equal
+evidence), then deterministically by id.
 
 - ✅ Never fails on soft constraints: you always get the closest voice.
 - ✅ Deterministic: same request → same voice (tested with 20 replays).
@@ -115,7 +115,7 @@ engine — tested). Scoring table:
 | language mismatch | **filter out** | not a score |
 | engine mismatch (when requested) | **filter out** | not a score |
 
-Tie-break order after the score: **engine rank** (turbo → kokoro → nano; at
+Tie-break order after the score: **engine rank** (vizipvoice → kokoro → piper-vi; at
 equal evidence the quality engine wins, never the id order) → id (lexicographic,
 deterministic).
 

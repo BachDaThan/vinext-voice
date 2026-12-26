@@ -7,8 +7,8 @@ cùng các giọng character khác theo demographic (trẻ/già, nam/nữ).
 
 | # | Phương án | Giấy phép | Trạng thái | Đánh giá |
 |---|---|---|---|---|
-| **A** | **VieNeu instant cloning** — ref clip 3–8s của nhân vật → `infer(text, ref_audio=..., denoise=True)` đọc tiếng Việt bằng đúng tinh sắc giọng ref | Apache-2.0 | **CHỌN — sẵn sàng** (`scripts/synth_anime.py`) | Không extra dep, API đã verify từ wheel, clone tức thì, emotion cues `[cười]` chạy cùng lúc. Giới hạn: tinh sắc giống nhưng *cách nói* (prosody) vẫn là chất đọc tự nhiên VieNeu, không phải performance anime cường điệu. |
-| **B** | **RVC post-conversion** — VieNeu đọc VN → convert giọng bằng model RVC train trên audio nhân vật (≤10 phút) | **MIT** (RVC-Project) | Giai đoạn 2 — tool external, không bundle | Giọng "anime" mạnh hơn hẳn (giữ được cách nhả chữ đặc trưng). Chi phí: train model riêng cho mỗi nhân vật (RVC WebUI, GPU khuyến nghị). |
+| **A** | **ViZipVoice zero-shot clone** — ref clip 3–8s của nhân vật → prompt mel một lần, engine đọc tiếng Việt bằng đúng tinh sắc giọng ref | Apache-2.0 | **CHỌN — đã tích hợp** (`scripts/synth_anime.py`) | Không extra dep (chỉ `onnxruntime`), clone 3–8 s không cần train, emotion cues `[cười]` chạy cùng lúc. Giới hạn: tinh sắc giống nhưng *cách nói* (prosody) vẫn là chất đọc tự nhiên của model, không phải performance anime cường điệu. |
+| **B** | **RVC post-conversion** — ViZipVoice đọc VN → convert giọng bằng model RVC train trên audio nhân vật (≤10 phút) | **MIT** (RVC-Project) | Giai đoạn 2 — tool external, không bundle | Giọng "anime" mạnh hơn hẳn (giữ được cách nhả chữ đặc trưng). Chi phí: train model riêng cho mỗi nhân vật (RVC WebUI, GPU khuyến nghị). |
 | **C** | Seed-VC (zero-shot, không train) | **GPL-3.0** | **Loại** | Chất lượng zero-shot tốt nhưng GPL gắn vào gói MIT = rủi ro pháp lý. |
 | C' | so-vits-svc | AGPL-3.0 | **Loại** | |
 | C'' | XTTS / viXTTS | CPML (non-commercial) | **Loại** | |
@@ -37,21 +37,21 @@ python scripts/synth_anime.py --ref refs/char.wav \
 
 ## 3. Làm ref clip cho đúng (3–8 giây)
 
-- **Một người nói duy nhất**, không nhạc nền/hiệu ứng (engine tự denoise
-  `denoise=True` mặc định, nhưng clip sạch vẫn cho kết quả tốt hơn).
+- **Một người nói duy nhất**, không nhạc nền/hiệu ứng (engine tự chuẩn hoá RMS
+  prompt và cắt khoảng lặng, nhưng clip sạch vẫn cho kết quả tốt hơn).
 - 3–8 giây — ngắn hơn thì không đủ tinh sắc, dài hơn engine tự cắt về 8s.
 - Nguồn hợp lệ: clip bạn tự thu, thoại nhân vật trong game/visual novel bạn
   có quyền dùng, anime Việt hóa bạn làm, corpus tổng hợp dạng
   `itoolsjp/Style-Bert-VITS2-Voice-Assets` (xem LICENSES.md §Planned).
 - **Không** clone giọng người thật chưa đồng ý; không mạo danh (điều khoản
-  Apache-2.0 của VieNeu và chính sách_usage đều cấm).
+  Apache-2.0 của ViZipVoice và chính sách sử dụng của repo này đều cấm).
 
 ## 4. Text tiếng Việt cho đỡ "cấn"
 
-`scripts/synth_anime.py` (và `synth_vi.py`) tự cảnh báo các bẫy đọc theo
-tài liệu VieNeu: chuỗi số dài, ngày `dd/mm/yyyy`, giờ `hh:mm`, viết tắt
-(TP.HCM, UBND, CSKH...), đoạn >1500 ký tự. Xử lý: viết ra chữ, hoặc dùng
-`infer(text_overrides={"BTC": "bitcoin"})` khi tên riêng đặc thù.
+`scripts/synth_anime.py` (và `synth_vi.py`) tự cảnh báo các bẫy đọc: chuỗi số
+dài, ngày `dd/mm/yyyy`, giờ `hh:mm`, viết tắt (TP.HCM, UBND, CSKH...), đoạn
+>1500 ký tự. Xử lý: viết hẳn ra chữ trong text nguồn — `ViNormalizer` /
+`vi_text.py` lo phần số và ngày, còn tên riêng đặc thù thì bạn tự viết.
 
 ## 5. Nâng cấp phương án B (RVC, MIT) — giai đoạn 2
 
@@ -60,7 +60,7 @@ Không bundle vào repo (tool riêng, model riêng). Quy trình tham khảo:
 1. Cài RVC WebUI: `github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI` (MIT).
 2. Chuẩn bị ≥10 phút audio nhân vật (1 nhân vật = 1 model).
 3. Train → có `model.pth` riêng cho nhân vật.
-4. Pipeline: `synth_anime.py --preset-voice ... --out raw.wav` →
+4. Pipeline: `synth_anime.py --ref refs/char.wav --out raw.wav` →
    `inference -i raw.wav -m <char_model.pth> -out anime.wav`.
 5. Giấy phép model: train từ nguồn bạn có quyền → bạn sở hữu; tải model
    người khác → kiểm tra license từng model trước khi dùng/lưu trữ

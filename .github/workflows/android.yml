@@ -166,17 +166,22 @@ jobs:
   model:
     # The real weights: the Kotlin port must render the same audio as Python.
     # The WAV files it reads aloud are uploaded for listening.
+    #
+    # Only Kokoro runs here today. The 11.0 engines need two things first, and
+    # both are tracked in the README/report rather than faked here:
+    #   * vizipvoice: the flow matcher starts from Gaussian noise, so a
+    #     sample-exact comparison needs the same noise on both sides (an
+    #     injectable seed/noise API, not a Kotlin/Python RNG guess);
+    #   * piper-vi + vizipvoice weights still have no pinned SHA-256 in
+    #     voices/model_manifest.json (huggingface.co is unreachable from the
+    #     sandbox that wrote them), and ModelStore only enforces what is pinned.
+    # When those land, add matrix rows vizipvoice/VizipVoiceModelParityTest and
+    # piper/PiperModelParityTest with their own *_reference.py.
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - engine: nano
-            test: NanoModelParityTest
-            packages: sea-g2p==0.13.0
-          - engine: turbo
-            test: TurboModelParityTest
-            packages: sea-g2p==0.13.0 tokenizers==0.22.1
           - engine: kokoro
             test: KokoroModelParityTest
             packages: ""
@@ -199,7 +204,6 @@ jobs:
           gradle-version: "8.9"
       - name: Render the reference with Python
         run: |
-          pip install --no-deps vieneu==3.9.0
           pip install numpy onnxruntime==1.20.0 huggingface_hub ${{ matrix.packages }}
           python scripts/${{ matrix.engine }}_reference.py "$VINEXT_MODEL_DIR" 2>&1 | tee model.log
       - name: Compare the Kotlin port

@@ -49,10 +49,10 @@ decoder trả về. Đoạn đã đọc nằm trong cache LRU 64 MB; sau 30 giâ
 và các model không có pin service hoặc lease preview được đóng, trong khi một
 render đang chạy vẫn được bảo vệ. Service giữ Piper-Vi sau lần nạp đầu để đổi giọng
 không reload. Màn preview giữ tối đa một engine được chọn thực tế sau fallback, không tải trước model;
-callback báo engine cuối cùng nên một voice pack Turbo fallback sang Nano sẽ giữ Nano,
-không giữ engine Turbo chưa có. Lease được release khi Activity đóng và idle policy
+callback báo engine cuối cùng nên một voice pack ViZipVoice fallback sang Piper-Vi sẽ
+giữ Piper-Vi, không giữ engine ViZipVoice chưa có. Lease được release khi Activity đóng và idle policy
 tiếp tục quản lý RAM.
-Turbo/Kokoro khác vẫn load theo nhu cầu. `QUEUE_FLUSH` hủy request theo generation
+Engine còn lại vẫn load theo nhu cầu. `QUEUE_FLUSH` hủy request theo generation
 và dừng hand-off PCM ngay. Chưa tải gói thì service trả `ERROR_NOT_INSTALLED_YET`.
 
 **TTFA** là milliseconds từ lúc `SpeechEngine.speak` nhận yêu cầu đến lần PCM
@@ -77,7 +77,7 @@ chất lượng nào trên điện thoại thật trong pass này.
   và không ghi cache; model lease được release sau warm-up. Request
   thật hoặc `cancelAll()` hủy warm-up chờ.
 * **Preview retention**: chỉ engine của voice preview vừa dùng được giữ tối đa
-  một lease, độc lập với pin Nano của service. Nó không preload/warm-up và được
+  một lease, độc lập với pin engine của service. Nó không preload/warm-up và được
   release khi Activity đóng; model store lease và render đang chạy vẫn được bảo
   vệ. Không tăng idle timeout toàn cục.
 * **Low-latency AudioTrack**: preview dùng `PERFORMANCE_MODE_LOW_LATENCY` chỉ
@@ -97,17 +97,20 @@ thermal/pin và chất lượng âm trên từng device trước khi tuyên bố
 
 ## Acceleration and quantization
 
-* Turbo đã tải backbone từ `onnx_int8/`; Kokoro dùng `model_uint8.onnx`. Đây là
-  asset có sẵn, không phải một cờ runtime tự “bật INT8”.
-* Trên Android 8.1+ (API 27) ARM, các graph quantized của Turbo/Kokoro thử NNAPI
-  trước rồi fallback CPU nếu đăng ký hoặc tạo session thất bại. Graph float của
-  Nano/codec giữ CPU mặc định. NNAPI fallback theo operator vẫn có thể chậm hơn
+* ViZipVoice tải sẵn `text_encoder.int8.onnx` + `fm_decoder.int8.onnx` (INT8) và
+  vocoder float `vocos_24khz.onnx`; Piper-Vi là `vi_VN-vais1000-medium.onnx`
+  (float); Kokoro dùng `model_uint8.onnx`. Đây là asset có sẵn, không phải một cờ
+  runtime tự “bật INT8”.
+* Trên Android 8.1+ (API 27) ARM, các graph quantized của ViZipVoice/Kokoro thử
+  NNAPI trước rồi fallback CPU nếu đăng ký hoặc tạo session thất bại. Graph float
+  (vocoder `vocos_24khz.onnx`, Piper-Vi) giữ CPU mặc định. NNAPI fallback theo operator vẫn có thể chậm hơn
   CPU tối ưu; cần benchmark từng model.
 * `addXnnpack` và NNAPI FP16 đều có trong API Java 1.20.0, nhưng XNNPACK chỉ là
   opt-in cho graph float và FP16 mặc định tắt để không đổi chất lượng giọng.
   XNNPACK có thread pool riêng; cấu hình ORT/XNNPACK phải được đo cùng nhau.
   ARM NEON được ORT sử dụng bên trong CPU/XNNPACK, không có cờ Java riêng.
-* Chưa thêm asset FP16 cho Nano/Kokoro vì chưa có bản parity được kiểm chứng.
+* Chưa thêm asset FP16 cho ViZipVoice/Piper-Vi/Kokoro vì chưa có bản parity được
+  kiểm chứng.
   Không suy ra cải thiện latency, nhiệt hoặc chất lượng từ việc bật provider.
 
 ## Build
@@ -251,7 +254,8 @@ android/
         │       ├── SpeechFx.kt               (hiệu ứng từng câu cho app thuyết minh)
         │       ├── Router.kt / Chunker.kt / VoiceRegistry.kt
         │       ├── g2p/                      (tiếng Việt, IntlG2p cho 8 ngôn ngữ Kokoro)
-        │       └── synth/                    (Turbo, Nano, Kokoro, DSP, PCM)
+        │       ├── ota/                      (cập nhật data-only, verify + rollback)
+        │       └── synth/                    (ViZipVoice, Piper-Vi, Kokoro, DSP, PCM)
         ├── espeak/cpp/                       (chỉ build khi -PwithEspeakNg)
         │   ├── CMakeLists.txt
         │   ├── espeak_ng_jni.cpp             (speak_lib.h rev 13 signatures)

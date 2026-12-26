@@ -42,9 +42,9 @@ interface SpeechModel : AutoCloseable {
 }
 
 /** Emit decoded PCM in small pieces so a callback can start playing while the
- *  rest of the chunk is still being copied/queued. The sample rate of both
- *  Nano and Kokoro is 24 kHz; 100 ms keeps the first piece short without
- *  creating thousands of Binder calls. */
+ *  rest of the chunk is still being copied/queued. 2400 samples is 100 ms at
+ *  24 kHz (ViZipVoice, Kokoro) and 109 ms at 22.05 kHz (Piper-Vi), which keeps
+ *  the first piece short without creating thousands of Binder calls. */
 internal fun emitChunked(
     wav: FloatArray,
     cancelled: () -> Boolean,
@@ -144,11 +144,6 @@ class ZipVoiceModel(
         // The flow matcher runs at its own tempo, so the user's speed setting is
         // applied by the stretcher (same approach the retired engine used).
         val stretch = TimeStretch(request.tempo, OrtZipVoiceSynthesizer.SAMPLE_RATE)
-        var speaking = false
-        fun pass(wav: FloatArray) {
-            if (wav.isNotEmpty()) emit(wav)
-            speaking = true
-        }
         val steps = if (request.light) OrtZipVoiceSynthesizer.STEPS_FAST
         else OrtZipVoiceSynthesizer.STEPS_DEFAULT
         val wav = synthesizer.synthesize(
@@ -158,9 +153,11 @@ class ZipVoiceModel(
         // word starts, and SpeechEngine starts playing at the first sample.
         val start = Pcm.leadingSilence(wav, OrtZipVoiceSynthesizer.SAMPLE_RATE) ?: return true
         val trimmed = if (start == 0) wav else wav.copyOfRange(start, wav.size)
-        if (speaking) return true
-        pass(stretch.push(trimmed))
-        pass(stretch.finish())
+        if (request.cancelled()) return false
+        // The stretcher buffers, so its tail has to be flushed before returning.
+        for (piece in arrayOf(stretch.push(trimmed), stretch.finish())) {
+            if (piece.isNotEmpty()) emit(piece)
+        }
         return !request.cancelled()
     }
 
